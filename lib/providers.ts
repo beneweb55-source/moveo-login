@@ -176,7 +176,7 @@ export interface ProviderDefinition {
  * player with Chromium's « Ce contenu est bloqué » page. This constant is the
  * single place the host is written down; everything else derives from it.
  */
-const FREMBED_ORIGIN = "https://frembed.shop";
+const FREMBED_ORIGIN = "https://frembed.pics";
 
 /**
  * The provider's previous entry host. It still answers, with a 302 to
@@ -188,7 +188,7 @@ const FREMBED_ORIGIN = "https://frembed.shop";
  * Only relevant if a build is ever rolled back to a frembed.uno URL; the app now
  * frames FREMBED_ORIGIN directly, so this hop is not normally taken.
  */
-const FREMBED_REDIRECT_ORIGIN = "https://frembed.uno";
+const FREMBED_REDIRECT_ORIGIN = "https://frembed.shop";
 
 /**
  * Provider ids arrive from route params (`/movie/[id]`) and are interpolated
