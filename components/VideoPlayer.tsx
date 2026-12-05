@@ -19,6 +19,7 @@ import Image from "next/image";
 
 import { saveWatchHistory } from "@/utils/historyManager";
 import { getProviderAvailability, type ProviderAvailability } from "@/lib/providerAvailability";
+import { rankProviders } from "@/lib/providerRanking";
 import { isVidukiAllServersFailed } from "@/lib/vidukiMessages";
 import { clearPlaybackObserved, markPlaybackObserved } from "@/lib/playbackSignal";
 import { useLanguage } from "@/context/LanguageContext";
@@ -148,12 +149,17 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 }) => {
   const { t, language } = useLanguage();
   const [providerLanguages, setProviderLanguages] = useState<Record<string, ProviderAvailability>>({});
+  const [providerLanguagesLoading, setProviderLanguagesLoading] = useState(true);
   useEffect(() => {
     let cancelled = false;
     setProviderLanguages({});
+    setProviderLanguagesLoading(true);
     const media = {type, id, season, episode};
     Promise.all([getProviderAvailability("moviez", media), getProviderAvailability("anicloud", media), getProviderAvailability("frembed", media)]).then(results => {
-      if (!cancelled) setProviderLanguages(Object.fromEntries(results.map(result => [result.providerId, result])));
+      if (!cancelled) {
+        setProviderLanguages(Object.fromEntries(results.map(result => [result.providerId, result])));
+        setProviderLanguagesLoading(false);
+      }
     });
     return () => { cancelled = true; };
   }, [id, type, season, episode]);
@@ -222,6 +228,35 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     () => ({ contentClass, specials: season === 0 }),
     [contentClass, season],
   );
+
+  const providerGroups = useMemo(() => {
+    const names = offeredProviderNames(strategy).filter(name => getProvider(name));
+    const ranked = rankProviders(names.map(name => {
+      const definition = getProvider(name)!;
+      const availabilityId = name === "Moviez" ? "moviez" : name === "AniCloud" ? "anicloud" : name === "Frembed" ? "frembed" : null;
+      const data = availabilityId ? providerLanguages[availabilityId] : undefined;
+      const observed = definition.capabilities.playbackObserved;
+      return {
+        id: name,
+        availability: data?.status ?? "UNKNOWN",
+        language: data?.badge ?? (name === "Nyxora" ? "VF PRIORITAIRE" : "LANGUE NON VÉRIFIÉE"),
+        reliability: observed === "yes" ? 0.85 : observed === "no" ? 0 : null,
+        latencyMs: null,
+      };
+    }), "fr");
+    const ordered = ranked.map(item => item.id);
+    const badgeFor = (name: string) => {
+      const availabilityId = name === "Moviez" ? "moviez" : name === "AniCloud" ? "anicloud" : name === "Frembed" ? "frembed" : null;
+      return (availabilityId ? providerLanguages[availabilityId]?.badge : undefined) ?? (availabilityId && providerLanguagesLoading ? "VÉRIFICATION…" : name === "Nyxora" ? "VF PRIORITAIRE" : "LANGUE NON VÉRIFIÉE");
+    };
+    const groups = [
+      {id: "fr-audio", title: "🇫🇷 Audio français confirmé", names: ordered.filter(name => ["FRANÇAIS", "TRUEFRENCH"].includes(badgeFor(name)))},
+      {id: "fr-subs", title: "VOSTFR · Sous-titres français", names: ordered.filter(name => ["VOSTFR", "SOUS-TITRES FR"].includes(badgeFor(name)))},
+      {id: "original", title: "Version originale", names: ordered.filter(name => badgeFor(name) === "VO")},
+      {id: "other", title: "Autres lecteurs", names: ordered.filter(name => !["FRANÇAIS", "TRUEFRENCH", "VOSTFR", "SOUS-TITRES FR", "VO"].includes(badgeFor(name)))},
+    ].filter(group => group.names.length > 0);
+    return {groups, recommended: ranked.find(item => item.availabilityScore > 0)?.id ?? null};
+  }, [strategy, providerLanguages, providerLanguagesLoading]);
 
   /**
    * Server selection, phase and attempt all live in one reducer, because four
@@ -1147,6 +1182,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
             One map instead of two near-identical blocks, so the two buttons cannot
             drift apart in styling or behaviour.
           */}
+          {(isSibnetLoading || sibnetVfUrl || sibnetVostfrUrl) && (
+            <h4 className="w-full px-2 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">Sibnet · versions séparées</h4>
+          )}
           {sibnetOrder(language).map((name) => {
             const url = name === SBNET_VF_NAME ? sibnetVfUrl : sibnetVostfrUrl;
             const isActive = player.server === name;
@@ -1191,65 +1229,77 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
             );
           })}
 
-          {offeredProviderNames(strategy).map((name) => {
-            const provider = getProvider(name);
-            // A name in the strategy with no registry entry could not be built
-            // into a URL, so it is skipped rather than rendered as a dead button.
-            // providerOrder already filters these out; this is the type narrowing,
-            // and a second line of defence behind it.
-            if (!provider) return null;
-            const isActive = player.server === provider.name;
-            // Exhaustive by type: no fallback needed, and none is wanted — a
-            // fallback is what let the old name-keyed map drift unnoticed.
-            const Icon = PROVIDER_ICON_COMPONENTS[provider.iconKey];
+          {providerGroups.groups.map((group, index) => {
+            const theme = group.id === "fr-audio"
+              ? {panel: "border-emerald-300/15 from-emerald-400/[0.09] to-emerald-300/[0.02]", icon: "bg-emerald-300/15 text-emerald-200", pip: "bg-emerald-300", label: "AUDIO FR"}
+              : group.id === "fr-subs"
+                ? {panel: "border-sky-300/15 from-sky-400/[0.09] to-sky-300/[0.02]", icon: "bg-sky-300/15 text-sky-200", pip: "bg-sky-300", label: "SOUS-TITRÉ"}
+                : group.id === "original"
+                  ? {panel: "border-violet-300/15 from-violet-400/[0.09] to-violet-300/[0.02]", icon: "bg-violet-300/15 text-violet-200", pip: "bg-violet-300", label: "ORIGINAL"}
+                  : {panel: "border-white/10 from-white/[0.055] to-white/[0.015]", icon: "bg-white/10 text-white/60", pip: "bg-white/50", label: "AUTRES"};
             return (
-              <button
-                key={provider.name}
-                onClick={() => handleServerChange(provider.name)}
-                // The role is exposed for verification, not decoration: it is the
-                // same value lib/playerStrategy computes, so a browser check can
-                // confirm which sources are automatic for THIS content class
-                // without reading the source. Order alone would leave "is the
-                // fourth button a fallback or manual-only?" ambiguous.
-                data-role={roleOf(provider.name, strategy)}
-                title={
-                  provider.warningKey ? providerWarningText(provider.warningKey) : undefined
-                }
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium transition-all duration-300 ${
-                    isActive
-                      ? "bg-white/10 text-white shadow-sm ring-1 ring-white/10"
-                      : "bg-transparent text-white/40 hover:bg-white/5 hover:text-white/70"
-                  }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${isActive ? "text-white" : "text-white/30"}`} />
-                <span>{provider.name}</span>
-                {(["Moviez", "AniCloud", "Nyxora", "VidRift", "Viduki", "Frembed"].includes(provider.name)) && (
-                  <span className={`rounded-full px-2 py-0.5 text-[9px] tracking-wide ${
-                    (["FRANÇAIS", "TRUEFRENCH"].includes(providerLanguages[provider.name === "Moviez" ? "moviez" : provider.name === "Frembed" ? "frembed" : "anicloud"]?.badge ?? ""))
-                      ? "bg-emerald-400/15 text-emerald-300"
-                      : "bg-white/5 text-white/45"
-                  }`}>
-                    {providerLanguages[provider.name === "Moviez" ? "moviez" : provider.name === "Frembed" ? "frembed" : "anicloud"]?.badge ??
-                      (provider.name === "Nyxora" ? "VF PRIORITAIRE" : "LANGUE NON VÉRIFIÉE")}
+            <section key={group.id} className={`w-full min-w-0 overflow-hidden rounded-2xl border bg-gradient-to-br p-3 sm:p-4 ${theme.panel}`}>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <h4 className="flex min-w-0 items-center gap-2.5 text-[11px] font-bold tracking-wide text-white/85 sm:text-xs">
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-sm shadow-inner ${theme.icon}`}>
+                    {group.id === "fr-audio" ? "🇫🇷" : group.id === "fr-subs" ? "CC" : group.id === "original" ? "◉" : "✦"}
                   </span>
-                )}
-                {(["Moviez", "AniCloud", "Frembed"].includes(provider.name)) && (() => {
-                  const result = providerLanguages[provider.name === "Moviez" ? "moviez" : provider.name === "Frembed" ? "frembed" : "anicloud"];
-                  return result?.status !== "UNKNOWN" && result ? (
-                    <span className={`text-[9px] ${result.status === "AVAILABLE" ? "text-emerald-300/70" : "text-rose-300/70"}`}>
-                      {result.status === "AVAILABLE" ? "disponible" : "indisponible"}
-                    </span>
-                  ) : null;
-                })()}
-                {provider.name === "AniCloud" && providerLanguages.anicloud?.readerCount !== undefined && (
-                  <span className="text-[9px] text-white/40">{providerLanguages.anicloud.readerCount} lecteur(s)</span>
-                )}
-              </button>
-            );
+                  <span className="truncate">{group.title}</span>
+                </h4>
+                <span className="shrink-0 rounded-full border border-white/10 bg-black/20 px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] text-white/50">{group.names.length} {group.names.length === 1 ? "LECTEUR" : "LECTEURS"}</span>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                {group.names.map(name => {
+                  const provider = getProvider(name);
+                  if (!provider) return null;
+                  const isActive = player.server === provider.name;
+                  const Icon = PROVIDER_ICON_COMPONENTS[provider.iconKey];
+                  const availabilityId = name === "Moviez" ? "moviez" : name === "AniCloud" ? "anicloud" : name === "Frembed" ? "frembed" : null;
+                  const result = availabilityId ? providerLanguages[availabilityId] : undefined;
+                  const badge = result?.badge ?? (availabilityId && providerLanguagesLoading ? "VÉRIFICATION…" : name === "Nyxora" ? "VF PRIORITAIRE" : "LANGUE NON VÉRIFIÉE");
+                  const confirmedFrench = badge === "FRANÇAIS" || badge === "TRUEFRENCH";
+                  const badgeStyle = confirmedFrench
+                    ? "border-emerald-300/20 bg-gradient-to-r from-emerald-300/15 to-teal-300/10 text-emerald-100 shadow-[0_0_14px_rgba(52,211,153,0.08)]"
+                    : badge === "VOSTFR" || badge === "SOUS-TITRES FR"
+                      ? "border-sky-300/20 bg-gradient-to-r from-sky-300/15 to-cyan-300/10 text-sky-100"
+                      : badge === "VO"
+                        ? "border-violet-300/20 bg-gradient-to-r from-violet-300/15 to-fuchsia-300/10 text-violet-100"
+                        : "border-white/10 bg-white/[0.055] text-white/55";
+                  const canRecommend = name === providerGroups.recommended;
+                  return (
+                    <button
+                      key={provider.name}
+                      onClick={() => handleServerChange(provider.name)}
+                      data-role={roleOf(provider.name, strategy)}
+                      data-language={badge}
+                      aria-pressed={isActive}
+                      title={provider.warningKey ? providerWarningText(provider.warningKey) : `${badge}. ${result?.status === "AVAILABLE" ? "Disponibilité annoncée pour ce titre." : result?.status === "UNAVAILABLE" ? "L'API ne signale pas ce titre." : "Disponibilité non vérifiée."}`}
+                      className={`group flex min-h-12 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-xs font-medium transition-all duration-200 sm:px-4 ${
+                        isActive
+                          ? "border-white/25 bg-white/10 text-white shadow-[0_0_20px_rgba(255,255,255,0.06)]"
+                          : "border-white/5 bg-white/[0.02] text-white/65 hover:border-white/15 hover:bg-white/[0.06] hover:text-white"
+                      }`}
+                    >
+                      <Icon className={`h-3.5 w-3.5 shrink-0 ${isActive ? "text-white" : "text-white/40"}`} />
+                      <span>{provider.name}</span>
+                      <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[9px] font-bold tracking-[0.08em] ${badgeStyle}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${confirmedFrench ? "bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.9)]" : badge === "VOSTFR" || badge === "SOUS-TITRES FR" ? "bg-sky-300" : badge === "VO" ? "bg-violet-300" : "bg-white/35"}`} />
+                        {badge}
+                      </span>
+                      {result?.status === "AVAILABLE" && <span className="text-[9px] text-emerald-200/75">dispo.</span>}
+                      {result?.status === "UNAVAILABLE" && <span className="text-[9px] text-white/35">non signalé</span>}
+                      {name === "AniCloud" && result?.readerCount !== undefined && <span className="text-[9px] text-white/40">{result.readerCount} lecteurs</span>}
+                      {canRecommend && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-200/25 bg-gradient-to-r from-amber-300/20 to-orange-300/10 px-2.5 py-1 text-[9px] font-bold tracking-wide text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.1)]"><span>✦</span> PREMIER ESSAI</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
           })}
         </div>
-        <p className="text-[10px] text-white/20 px-2 mt-2 uppercase tracking-wider">
-          Les sources alternatives proviennent de serveurs tiers publics.
+        <p className="px-2 text-[10px] leading-relaxed text-white/35">
+          Ordre suggéré selon la langue confirmée, la disponibilité annoncée et les mesures connues. La vitesse de lecture réelle dépend du titre et du réseau; elle n’est pas mesurée ici. Les sources proviennent de services tiers.
         </p>
       </div>
     </div>
