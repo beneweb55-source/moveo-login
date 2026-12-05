@@ -76,6 +76,12 @@ const VIDEO_FRAME_DOMAINS = [
   // frame was blocked by our own policy, one hop after we let it start.
   'https://frembed.rest',
   'https://frembed.pics',
+  // Official documented embed origins for the additional providers.
+  'https://api.moviez.ac',
+  'https://api.nyxora.tv',
+  'https://anicloud.top',
+  'https://embed.vidrift.net',
+  'https://www.viduki.net',
   // REMOVED 2026-09-21 — multiembed.mov and streamingnow.mov, the SuperEmbed
   // pair. Both existed for exactly one provider, and that provider has been
   // removed from PROVIDERS. The reason is recorded in full there and in

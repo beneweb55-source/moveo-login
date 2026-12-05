@@ -18,6 +18,8 @@ import {
 import Image from "next/image";
 
 import { saveWatchHistory } from "@/utils/historyManager";
+import { getProviderAvailability, type ProviderAvailability } from "@/lib/providerAvailability";
+import { isVidukiAllServersFailed } from "@/lib/vidukiMessages";
 import { clearPlaybackObserved, markPlaybackObserved } from "@/lib/playbackSignal";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -145,6 +147,16 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   onPrev,
 }) => {
   const { t, language } = useLanguage();
+  const [providerLanguages, setProviderLanguages] = useState<Record<string, ProviderAvailability>>({});
+  useEffect(() => {
+    let cancelled = false;
+    setProviderLanguages({});
+    const media = {type, id, season, episode};
+    Promise.all([getProviderAvailability("moviez", media), getProviderAvailability("anicloud", media), getProviderAvailability("frembed", media)]).then(results => {
+      if (!cancelled) setProviderLanguages(Object.fromEntries(results.map(result => [result.providerId, result])));
+    });
+    return () => { cancelled = true; };
+  }, [id, type, season, episode]);
 
   /**
    * Resolves a provider's declared caveat to its user-facing text.
@@ -533,6 +545,13 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   // ---------------------------------------------------------------------------
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
+      // Viduki's documented failure signal is accepted only from its exact
+      // origin, active frame, and matching media/episode tuple.
+      if (serverRef.current === "Viduki" && isVidukiAllServersFailed(event.origin, event.data, {type, id, season, episode})) {
+        const next = nextProviderName("Viduki", strategy);
+        if (next && next !== "Viduki") handleServerChange(next);
+        return;
+      }
       if (!title) return;
 
       const progress = parsePlaybackProgress(event.data, {
@@ -631,7 +650,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [id, type, title, posterPath, season, episode]);
+  // handleServerChange is declared below; the listener is rebuilt on media changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, type, title, posterPath, season, episode, strategy]);
 
   // ---------------------------------------------------------------------------
   // 6. User actions.
@@ -1201,7 +1222,28 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   }`}
               >
                 <Icon className={`w-3.5 h-3.5 ${isActive ? "text-white" : "text-white/30"}`} />
-                {provider.name}
+                <span>{provider.name}</span>
+                {(["Moviez", "AniCloud", "Nyxora", "VidRift", "Viduki", "Frembed"].includes(provider.name)) && (
+                  <span className={`rounded-full px-2 py-0.5 text-[9px] tracking-wide ${
+                    (["FRANÇAIS", "TRUEFRENCH"].includes(providerLanguages[provider.name === "Moviez" ? "moviez" : provider.name === "Frembed" ? "frembed" : "anicloud"]?.badge ?? ""))
+                      ? "bg-emerald-400/15 text-emerald-300"
+                      : "bg-white/5 text-white/45"
+                  }`}>
+                    {providerLanguages[provider.name === "Moviez" ? "moviez" : provider.name === "Frembed" ? "frembed" : "anicloud"]?.badge ??
+                      (provider.name === "Nyxora" ? "VF PRIORITAIRE" : "LANGUE NON VÉRIFIÉE")}
+                  </span>
+                )}
+                {(["Moviez", "AniCloud", "Frembed"].includes(provider.name)) && (() => {
+                  const result = providerLanguages[provider.name === "Moviez" ? "moviez" : provider.name === "Frembed" ? "frembed" : "anicloud"];
+                  return result?.status !== "UNKNOWN" && result ? (
+                    <span className={`text-[9px] ${result.status === "AVAILABLE" ? "text-emerald-300/70" : "text-rose-300/70"}`}>
+                      {result.status === "AVAILABLE" ? "disponible" : "indisponible"}
+                    </span>
+                  ) : null;
+                })()}
+                {provider.name === "AniCloud" && providerLanguages.anicloud?.readerCount !== undefined && (
+                  <span className="text-[9px] text-white/40">{providerLanguages.anicloud.readerCount} lecteur(s)</span>
+                )}
               </button>
             );
           })}

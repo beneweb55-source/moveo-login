@@ -203,6 +203,10 @@ const CAPABILITIES: readonly ResumeCapability[] = [
       "the provider reporting a position, not acting on one. One browser " +
       "observation of a returning viewer would settle it. Until then: unmeasured.",
   },
+  ...["Moviez", "Nyxora", "AniCloud", "VidRift", "Viduki"].map((provider): ResumeCapability => ({
+    provider, content: true, episode: true, position: "no-channel",
+    evidence: "No position has ever been observed from this provider. Its documented embed URL identifies the title and (for TV) episode but exposes no playback-position parameter; no inbound message origin is trusted for position restoration.",
+  })),
   // Sibnet is NOT in PROVIDERS — it is resolved by our own /api/sibnet scrape —
   // but both of its names are in STORABLE_SERVERS, so a history entry can carry
   // either one and the record has to cover them. Two entries and not one shared

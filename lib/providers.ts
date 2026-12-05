@@ -564,7 +564,24 @@ export const PROVIDERS: readonly ProviderDefinition[] = [
         : `https://vidlink.pro/tv/${safeId}/${toSeasonNumber(season, 1)}/${toPositiveInt(episode, 1)}`;
     },
   },
+  ...[
+    {name: "Moviez", origin: "https://api.moviez.ac", build: ({type, id, season, episode}: ProviderUrlParams) => type === "movie" ? `${MOVIEZ_ORIGIN}/${encodeId(id)}` : `${MOVIEZ_ORIGIN}/serie/${encodeId(id)}/${toSeasonNumber(season, 1)}/${toPositiveInt(episode, 1)}`},
+    {name: "Nyxora", origin: "https://api.nyxora.tv", build: ({type, id, season, episode}: ProviderUrlParams) => type === "movie" ? `${NYXORA_ORIGIN}/movie/${encodeId(id)}` : `${NYXORA_ORIGIN}/tv/${encodeId(id)}/${toSeasonNumber(season, 1)}/${toPositiveInt(episode, 1)}`},
+    {name: "AniCloud", origin: "https://anicloud.top", build: ({type, id, season, episode}: ProviderUrlParams) => type === "movie" ? `${ANICLOUD_ORIGIN}/embed/movie/${encodeId(id)}` : `${ANICLOUD_ORIGIN}/embed/serie/${encodeId(id)}/${toSeasonNumber(season, 1)}/${toPositiveInt(episode, 1)}`},
+    {name: "VidRift", origin: "https://embed.vidrift.net", build: ({type, id, season, episode}: ProviderUrlParams) => type === "movie" ? `${VIDRIFT_ORIGIN}/embed/movie/${encodeId(id)}` : `${VIDRIFT_ORIGIN}/embed/tv/${encodeId(id)}/${toSeasonNumber(season, 1)}/${toPositiveInt(episode, 1)}`},
+    {name: "Viduki", origin: "https://www.viduki.net", build: ({type, id, season, episode}: ProviderUrlParams) => type === "movie" ? `${VIDUKI_ORIGIN}/1/movie/${encodeId(id)}` : `${VIDUKI_ORIGIN}/1/tv/${encodeId(id)}/${toSeasonNumber(season, 1)}/${toPositiveInt(episode, 1)}`},
+  ].map(({name, origin, build}) => ({
+    name, group: "Alternative", iconKey: "server" as const,
+    capabilities: {playbackObserved: "unknown" as const, specials: "unknown" as const, subtitles: "unknown" as const, adultAdvertising: "unknown" as const, mobile: "unknown" as const},
+    frameOrigins: [origin], messageOrigins: [], buildUrl: build,
+  })),
 ];
+
+const MOVIEZ_ORIGIN = "https://api.moviez.ac";
+const NYXORA_ORIGIN = "https://api.nyxora.tv";
+const ANICLOUD_ORIGIN = "https://anicloud.top";
+const VIDRIFT_ORIGIN = "https://embed.vidrift.net";
+const VIDUKI_ORIGIN = "https://www.viduki.net";
 
 /**
  * Every origin ANY provider can place in a frame document — the union of the
