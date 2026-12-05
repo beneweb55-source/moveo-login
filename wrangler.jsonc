@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "moveo-login",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-08-04",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "moveo-login"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+  // Add account-specific Hyperdrive bindings after creating them in Cloudflare:
+  // "hyperdrive": [
+  //   { "binding": "HYPERDRIVE", "id": "<main-db-hyperdrive-id>" },
+  //   { "binding": "SCRAPER_HYPERDRIVE", "id": "<scraper-db-hyperdrive-id>" }
+  // ]
+}
