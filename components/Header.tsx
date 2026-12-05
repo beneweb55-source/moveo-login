@@ -307,6 +307,7 @@ const Header = () => {
             <li><Link href="/series" className="hover:text-white transition-colors">{t.nav.tvShows}</Link></li>
             <li><Link href="/animes" className="hover:text-white transition-colors">{t.nav.animes}</Link></li>
             <li><Link href="/kdrama" className="hover:text-white transition-colors">{t.nav.kdramas}</Link></li>
+            <li><Link href="/turkiye" className="hover:text-white transition-colors">Turquie</Link></li>
             {user && (
               <li><Link href="/my-list" className="hover:text-white transition-colors">{t.nav.myList}</Link></li>
             )}
@@ -714,6 +715,10 @@ const Header = () => {
                 <Link href="/kdrama" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
                   <Globe className="w-5 h-5 text-white/50" />
                   <span className="font-medium">{t.nav.kdramas}</span>
+                </Link>
+                <Link href="/turkiye" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
+                  <Globe className="w-5 h-5 text-amber-200/70" />
+                  <span className="font-medium">Turquie</span>
                 </Link>
                 
                 {user && (

@@ -5,3 +5,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Cloudflare Workers / OpenNext generated files
+.open-next/
+.wrangler/
+.dev.vars
+cloudflare-env.d.ts

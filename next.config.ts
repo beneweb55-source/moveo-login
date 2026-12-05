@@ -1,4 +1,5 @@
 import type {NextConfig} from 'next';
+import {initOpenNextCloudflareForDev} from '@opennextjs/cloudflare';
 
 // All iframe video domains the application can actually target.
 //
@@ -158,7 +159,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  output: 'standalone',
   transpilePackages: ['motion'],
   async headers() {
     return [
@@ -182,3 +182,6 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Enables Wrangler-compatible local bindings when running `next dev`.
+initOpenNextCloudflareForDev();
