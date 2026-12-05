@@ -1,5 +1,4 @@
 import type {Metadata} from 'next';
-import { Inter } from 'next/font/google';
 import './globals.css'; // Global styles
 import StoreProvider from './StoreProvider';
 import Header from '@/components/Header';
@@ -7,8 +6,6 @@ import Footer from '@/components/Footer';
 import { LanguageProvider } from '@/context/LanguageContext';
 import PingTracker from '@/components/PingTracker';
 import GuestHistorySync from '@/components/GuestHistorySync';
-
-const inter = Inter({ subsets: ['latin'] });
 
 // Measured before this: every route — /, /films, /movie/550, /search/dune —
 // served this same title and description, and no route carried any
@@ -53,7 +50,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
   // language, including after the toggle.
   return (
     <html lang="fr" className="dark">
-      <body className={`${inter.className} bg-black text-white antialiased overflow-x-hidden`} suppressHydrationWarning>
+      <body className="font-sans bg-black text-white antialiased overflow-x-hidden" suppressHydrationWarning>
         <LanguageProvider>
           <StoreProvider>
             <PingTracker />
