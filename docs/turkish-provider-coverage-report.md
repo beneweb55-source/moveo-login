@@ -69,3 +69,9 @@ The requirement for FR+AR+EN together has been removed. One confirmed language (
 | Real title quota progress | 0/20 films; 0/20 series |
 
 The empty result is not caused by a simultaneous-trilingual gate anymore. There is simply no verified source record in the audit that meets the remaining lawful integration, listing, identity and actual subtitle-rendering evidence. The tests above exercise policy only; they are not real content or player tests.
+
+## Phase 4.5 audit and empty-state diagnostic (2026-12-05)
+
+Pipeline finding: the API's zero is a successful empty result, not a failed request or stale-cache symptom. `TURKISH_PROVIDER_CATALOG` is hard-coded to an empty array; there are 0 catalogue rows and therefore 0 eligible titles (0 films, 0 series), 0 integrated providers and 0 verified exact episodes/tracks. TMDB enrichment is not a discovery source in this endpoint. The page's poster requirement is a secondary display filter only and is not the root cause. The API now returns explicit row/eligibility/provider counts, and `/turkiye` distinguishes a request error from a successful but empty verified catalogue and from active filters producing no matches.
+
+The Phase 4.5 public-source review was non-exhaustive: public listing/episode pages were observed on TurkishSerie, 3isk, Qeseh, Krmzy, LodyNet, DiziMagic, ShoofLive and AlooyTV, with TopCinema and the Bölüm project noted as discovery leads. These observations are not a complete listing census, do not establish reuse rights or exact-unit subtitle playback, and do not change the zero production-qualified count. 3isk terms expressly prohibit data extraction/republication; it is excluded. No player was opened and no subtitle/stream was tested or extracted. No records or invented counts were added. Synthetic tests cover the successful-empty API diagnostic; they are not real title evidence.

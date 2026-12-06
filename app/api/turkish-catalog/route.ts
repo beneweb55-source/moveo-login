@@ -47,5 +47,12 @@ export async function GET(request: Request) {
     total,
     totalPages: Math.ceil(total / PAGE_SIZE),
     catalogSource: "verified-turkish-aggregator-offers",
+    diagnostics: {
+      catalogRows: TURKISH_PROVIDER_CATALOG.length,
+      eligibleTitles: filterTurkishCatalog(TURKISH_PROVIDER_CATALOG).length,
+      eligibleMovies: filterTurkishCatalog(TURKISH_PROVIDER_CATALOG).filter(record => record.type === "movie").length,
+      eligibleSeries: filterTurkishCatalog(TURKISH_PROVIDER_CATALOG).filter(record => record.type === "tv").length,
+      ingestedProviders: new Set(TURKISH_PROVIDER_CATALOG.flatMap(record => record.offers.map(offer => offer.providerId))).size,
+    },
   }, {headers: {"Cache-Control": "public, max-age=60, stale-while-revalidate=300"}});
 }

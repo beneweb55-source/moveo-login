@@ -1,8 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {filterTurkishCatalog, isQualifiedOffer, type SubtitleLanguage, type TurkishCatalogRecord, type TurkishProviderOffer} from "../lib/turkishCatalog";
+import {filterTurkishCatalog, isQualifiedOffer, TURKISH_PROVIDER_CATALOG, type SubtitleLanguage, type TurkishCatalogRecord, type TurkishProviderOffer} from "../lib/turkishCatalog";
+import {GET} from "../app/api/turkish-catalog/route";
 
 const LANGS: SubtitleLanguage[] = ["fr", "ar", "en"];
+
+test("successful empty API response distinguishes catalogue from eligible results", async () => {
+  const response = await GET(new Request("http://localhost/api/turkish-catalog?type=tv"));
+  const data = await response.json();
+  assert.equal(response.status, 200);
+  assert.deepEqual(data.results, []);
+  assert.deepEqual(data.diagnostics, {
+    catalogRows: TURKISH_PROVIDER_CATALOG.length,
+    eligibleTitles: 0,
+    eligibleMovies: 0,
+    eligibleSeries: 0,
+    ingestedProviders: 0,
+  });
+});
 function offer(overrides: Partial<TurkishProviderOffer> = {}, confirmed: SubtitleLanguage[] = ["fr"]): TurkishProviderOffer {
   const episodeId = "episode-1";
   return {

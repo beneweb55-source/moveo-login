@@ -29,6 +29,7 @@ export default function TurkiyePage() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [diagnostics, setDiagnostics] = useState<{catalogRows: number; eligibleTitles: number; eligibleMovies: number; eligibleSeries: number; ingestedProviders: number} | null>(null);
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedQuery(query.trim()), 300);
     return () => window.clearTimeout(timer);
@@ -58,6 +59,7 @@ export default function TurkiyePage() {
       }));
       setItems(prev => append ? [...prev, ...result] : result);
       setTotalPages(data.totalPages ?? 1); setPage(nextPage);
+      setDiagnostics(data.diagnostics ?? null);
       const genreNames = [...new Set<string>((data.results ?? []).flatMap((record: TurkishTitle) => (record.genres ?? []).filter((name: unknown): name is string => typeof name === "string")))].map((name, id) => ({id: id + 1, name}));
       setGenres(genreNames);
     } catch (e) {
@@ -113,7 +115,7 @@ export default function TurkiyePage() {
         </div>
         {error && <div className="mt-8 rounded-2xl border border-rose-300/15 bg-rose-400/5 p-5 text-sm text-rose-100">Le catalogue vérifié n’a pas pu être chargé. <button onClick={() => void load(1, false)} className="ml-2 underline">Réessayer</button></div>}
         {loading && displayed.length === 0 && <div className="flex min-h-64 items-center justify-center text-white/55"><Loader2 className="mr-2 animate-spin"/>Chargement du catalogue vérifié…</div>}
-        {!loading && !error && displayed.length === 0 && <div className="py-20 text-center text-white/50">Aucun résultat. Essayez un autre titre ou filtre.</div>}
+        {!loading && !error && displayed.length === 0 && <div className="mt-8 rounded-2xl border border-amber-200/15 bg-amber-200/[.04] p-6 text-center text-white/65"><p className="font-semibold text-white">{items.length ? "Aucun résultat avec cette sélection." : "Le catalogue vérifié ne contient actuellement aucun titre."}</p><p className="mx-auto mt-2 max-w-2xl text-sm leading-6">{items.length ? "Aucun titre ne correspond à la recherche ou aux filtres actifs." : diagnostics?.eligibleTitles === 0 ? `La requête a réussi : ${diagnostics.catalogRows} fiche(s) catalogue intégrée(s), mais ${diagnostics.eligibleTitles} titre(s) satisfont les critères de droits, d’intégration et de sous-titres confirmés. ${diagnostics.ingestedProviders} fournisseur(s) intégré(s).` : "La requête a réussi, mais aucun titre affichable ne possède les métadonnées d’affiche requises."}</p><p className="mt-2 text-xs text-white/40">Ce n’est pas une erreur de chargement. Les contenus sans preuve vérifiée ne sont pas affichés.</p></div>}
         {displayed.length > 0 && <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5 xl:grid-cols-6">{displayed.map(item => {
           const mediaType = item.media_type || kind;
           const languageLabel = (code: string) => ({fr: "FR", ar: "AR", en: "EN"}[code] ?? code.toUpperCase());
