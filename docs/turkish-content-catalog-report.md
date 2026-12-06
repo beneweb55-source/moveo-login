@@ -1,26 +1,24 @@
-# Turkish content catalog — Phase 4
+# Turkish content catalog — Phase 4.2
 
 Date: 2026-12-05 (UTC)
 
-## Implementation
+## Admission policy and implementation
 
-- New first-class `/turkiye` page linked from desktop and mobile navigation. It has separate Turkish TV and movie modes, a TMDB-backed featured backdrop, original-title line, poster grid, rating/year, genre selector, popularity/rating/recency sort, title search, and paged “Charger plus”.
-- Catalog requests use Moveo's existing `/api/tmdb-proxy` and existing TMDB credentials through `fetchDataFromApi`; no second API key or copied title dataset is introduced.
-- Discover searches `with_original_language=tr` and `with_origin_country=TR` separately and merges/deduplicates by TMDB id. The search mode uses official TMDB `/search/multi`, preserves localized search behavior, and only retains movie/TV results whose source metadata says `original_language=tr` or `origin_country` contains `TR`. A Turkish translation alone does not qualify.
-- French TMDB localization is requested when Moveo is in French, otherwise English. TMDB's translated `title`/`name` remains primary while original Turkish title is displayed separately by the existing card; existing movie/TV detail routes, metadata, seasons/episodes, credits, trailer, watch history and VideoPlayer remain the destination.
-- Genre list is fetched from TMDB by media type. Browse calls request one page from each discovery predicate at a time, merge/dedupe IDs, and lazy-load subsequent pages on user action. No full seasons/episodes are loaded on the catalog page.
-- Images remain remote TMDB image URLs and use Next Image, matching existing image usage; no poster bulk-download/storage.
+- `/turkiye` no longer queries TMDB discover/search or displays TMDB-only titles. It requests `/api/turkish-catalog`, which admits only records referenced by a Turkish-provider offer passing the strict legal authorization, documented embed integration, exact listing, and FR/AR/EN same-unit evidence gates.
+- TMDB IDs and metadata are optional enrichment on an already qualified provider record. Matching is only by exact supplied TMDB identity; otherwise identity remains provider-scoped. Duplicate qualified offers for an exact TMDB match are merged.
+- The current verified provider feed is intentionally empty: no candidate provider passed rights, integration and actual playback/subtitle verification. Thus the catalog correctly shows no titles instead of promoting unverified listings. No fabricated 20-film/20-series quota.
+- New API is paginated, cached briefly, and supports type, search, genre and sort. No provider scraping, stream extraction, proxy, DRM circumvention, subtitle file downloads, or parallel player was added. Existing detail/player features are untouched.
 
-## Scope / count evidence
+## Audit findings
 
-The catalog is live/query-driven; no static title count is asserted. No TMDB credentials are available to this report writer for a reproducible measured count of all results. Each response's `total_pages` is retained for pagination; the current UI shows the number of unique poster-bearing titles currently loaded, not a fabricated total. The live API is not sampled from the browser in this turn.
+Public pages observed current series/episode listings on 3isk, Krmzy and LodyNet (resolved to lodynet.top). CimaLight's inspected domain was parked; oscartv.com was listed for sale. These observations do not establish lawful availability, authorized embedding, accessible episodes, subtitle tracks or playback. Eseek remains unestablished. See `turkish-provider-discovery-report.md` and `turkish-provider-validation-report.md`.
 
-## Explicit limitations
+## Verification and explicit limitations
 
-- Dedicated facets such as classics, popular, currently airing, ended, and every genre are represented through sort, genre selector, and TMDB metadata—not separately preloaded rows in this first implementation. Search is a query-first interface.
-- Subtitle-language filters are intentionally absent for now: no audited provider currently supplies title/episode-specific, independently verified FR/AR/EN subtitle evidence. The catalogue does not label whole rows with unsupported language claims.
-- Detail pages already expose TMDB season/episode IDs and the existing player. They were reused rather than forked. Per-episode provider resolution for the new Turkish candidate is not activated (see discovery report).
+Automated unit tests cover empty/TMDB-only admission, evidence on the same episode, authorization gates, exact-ID deduplication and missing episode identity. Automated checks do not prove provider access. No live iframe/player, real playback, episode subtitle rendering, 20-film/20-series campaign, or title/season/episode coverage was completed. Zero providers are TRILINGUAL CONFIRMED. Exact-title language claims remain absent until evidence exists.
 
-## Source
+## Related reports
 
-TMDB discover/search/details through Moveo's pre-existing proxy. Refer to [TMDB finding data](https://developer.themoviedb.org/docs/finding-data), [Discover Movie](https://developer.themoviedb.org/reference/discover-movie), and [Discover TV](https://developer.themoviedb.org/reference/discover-tv). TMDB is the metadata source, not proof of a streaming license.
+- `docs/turkish-provider-discovery-report.md`
+- `docs/turkish-provider-validation-report.md`
+- `docs/turkish-provider-coverage-report.md`

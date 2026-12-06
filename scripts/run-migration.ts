@@ -89,7 +89,16 @@ async function migrate() {
         current_movie_title VARCHAR(255)
       );
     `);
-    
+
+    // The ping route uses ON CONFLICT (user_id) to collapse concurrent sessions
+    // for an authenticated account. Older installations created this table
+    // without that constraint; add it idempotently while preserving multiple
+    // anonymous rows (Postgres permits multiple NULLs in a unique index).
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS online_users_user_id_unique_idx
+      ON online_users (user_id)
+    `);
+
     // Create default Admin role if it doesn't exist
     const adminRoleRes = await pool.query(`SELECT id FROM roles WHERE name = 'Admin'`);
     if (adminRoleRes.rows.length === 0) {

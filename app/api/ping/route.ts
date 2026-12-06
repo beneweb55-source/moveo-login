@@ -28,6 +28,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 
 export async function POST(req: Request) {
+  let failureStage = 'request';
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get('auth_token')?.value;
@@ -63,6 +64,7 @@ export async function POST(req: Request) {
     const { currentMovieId, currentMovieTitle, currentPath } = await req.json().catch(() => ({}));
 
     if (userId) {
+      failureStage = 'authenticated-session-upsert';
       // Check if user already has an active session
       const existingSession = await pool.query(
         'SELECT session_id FROM online_users WHERE user_id = $1',
@@ -92,6 +94,7 @@ export async function POST(req: Request) {
         `, [sessionId, userId, currentMovieId, currentMovieTitle]);
       }
     } else {
+      failureStage = 'anonymous-session-upsert';
       // Anonymous user: upsert based on session_id
       await pool.query(`
         INSERT INTO online_users (session_id, user_id, last_ping, current_movie_id, current_movie_title)
@@ -106,6 +109,7 @@ export async function POST(req: Request) {
 
     // Append path to pages_visited if not already there
     if (currentPath) {
+      failureStage = 'page-visit-update';
       await pool.query(`
         UPDATE online_users 
         SET pages_visited = COALESCE(pages_visited, '[]'::jsonb) || $1::jsonb
@@ -115,7 +119,14 @@ export async function POST(req: Request) {
 
     return response;
   } catch (error: any) {
-    console.error('Error in /api/ping:', error);
+    const dbError = error as {code?: unknown; message?: unknown};
+    // Include the SQLSTATE and operation stage: the previous log printed only
+    // the stack, which hid the actual PostgreSQL error in Cloudflare logs.
+    console.error('Error in /api/ping:', {
+      stage: failureStage,
+      code: typeof dbError?.code === 'string' ? dbError.code : undefined,
+      message: typeof dbError?.message === 'string' ? dbError.message : String(error),
+    });
     // Generic on the wire. This route accepts anonymous callers by design, and
     // the driver's message carries table and column detail. Its only in-repo
     // caller (PingTracker) ignores the response body, so nothing reads this.
