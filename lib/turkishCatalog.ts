@@ -1,32 +1,34 @@
 export type TurkishMediaType = "movie" | "tv";
 export type TurkishQualification =
-  | "TRILINGUAL_CONFIRMED"
+  | "TRILINGUAL_CONFIRMED" // retained for old evidence records; no longer required
   | "PARTIAL"
   | "ANNOUNCED_UNTESTED"
   | "NOT_COMPATIBLE"
   | "UNKNOWN"
-  | "NOT_INTEGRABLE";
+  | "NOT_INTEGRABLE"
+  | "AUTHORIZED_CONFIRMED";
 export type SubtitleLanguage = "fr" | "ar" | "en";
 
 export interface SubtitleEvidence {
   status: "CONFIRMED" | "UNKNOWN" | "UNAVAILABLE";
-  /** Evidence-unit key for the exact same film or episode. */
+  /** Exact movie or episode key; never a season-wide assertion. */
   unitId?: string;
   evidenceUrl?: string;
   checkedAt?: string;
 }
 
+/** One offer represents one specific movie or one specific episode. */
 export interface TurkishProviderOffer {
   providerId: string;
   qualification: TurkishQualification;
   rightsAuthorized: boolean;
   embedIntegrationVerified: boolean;
   catalogListingVerified: boolean;
-  /** The provider's own stable title/episode reference, never guessed. */
   providerTitleId: string;
-  /** Only set after an exact metadata match; otherwise omit it. */
+  /** Set only after an exact provider-to-TMDB metadata match is reviewed. */
   tmdbId?: number;
-  /** Series offers must be tied to a verified episode for language assertions. */
+  tmdbMatchVerified?: boolean;
+  /** Required for TV offers and identifies this exact episode. */
   verifiedEpisodeId?: string;
   subtitleEvidence: Record<SubtitleLanguage, SubtitleEvidence>;
 }
@@ -41,23 +43,20 @@ export interface TurkishCatalogRecord {
   backdropPath?: string;
   voteAverage?: number;
   genres: string[];
-  /** The provider listing, not TMDB discover/search, establishes catalog presence. */
+  /** Provider listing establishes presence; TMDB is enrichment only. */
   offers: TurkishProviderOffer[];
 }
 
-const REQUIRED_LANGUAGES: SubtitleLanguage[] = ["fr", "ar", "en"];
+const LANGUAGES: SubtitleLanguage[] = ["fr", "ar", "en"];
 
 /**
- * Strict admission: the provider, embed authorization and exact catalog listing
- * must be validated, and FR/AR/EN must all have rendered on the same title or
- * episode. A generic provider-level language menu cannot admit a record.
+ * Admission is per exact offer unit, not an all-three-languages gate.
+ * Movies and individual episodes pass with one or more confirmed FR/AR/EN
+ * subtitle tracks. TV evidence must match the precise episode ID on the offer.
  */
-export function isTrilingualConfirmedOffer(
-  type: TurkishMediaType,
-  offer: TurkishProviderOffer,
-): boolean {
+export function isQualifiedOffer(type: TurkishMediaType, offer: TurkishProviderOffer): boolean {
   if (
-    offer.qualification !== "TRILINGUAL_CONFIRMED" ||
+    !["AUTHORIZED_CONFIRMED", "TRILINGUAL_CONFIRMED"].includes(offer.qualification) ||
     !offer.rightsAuthorized ||
     !offer.embedIntegrationVerified ||
     !offer.catalogListingVerified ||
@@ -65,25 +64,37 @@ export function isTrilingualConfirmedOffer(
     !offer.providerTitleId.trim()
   ) return false;
 
-  const languageEvidence = REQUIRED_LANGUAGES.map(language => offer.subtitleEvidence[language]);
-  if (languageEvidence.some(item => item.status !== "CONFIRMED" || !item.unitId?.trim())) return false;
-  const evidenceUnitIds = new Set(languageEvidence.map(item => item.unitId));
-  if (evidenceUnitIds.size !== 1) return false;
-
-  // A TV title's evidence is episode-scoped, so preserve its exact episode key.
-  if (type === "tv" && (!offer.verifiedEpisodeId || offer.verifiedEpisodeId !== languageEvidence[0].unitId)) return false;
-  return true;
+  if (type === "tv" && (!offer.verifiedEpisodeId?.trim() || !offer.tmdbId || offer.tmdbMatchVerified !== true)) return false;
+  if (offer.tmdbId !== undefined && offer.tmdbMatchVerified !== true) return false;
+  const unitId = type === "tv" ? offer.verifiedEpisodeId : offer.providerTitleId;
+  return LANGUAGES.some(language => {
+    const evidence = offer.subtitleEvidence[language];
+    return evidence.status === "CONFIRMED" && evidence.unitId?.trim() === unitId;
+  });
 }
 
-/** Keep only catalog listings backed by an individually qualified offer. */
-export function filterTurkishCatalog(records: TurkishCatalogRecord[]): TurkishCatalogRecord[] {
+function supportsLanguage(type: TurkishMediaType, offer: TurkishProviderOffer, language: SubtitleLanguage): boolean {
+  const evidence = offer.subtitleEvidence[language];
+  const expectedUnit = type === "tv" ? offer.verifiedEpisodeId : offer.providerTitleId;
+  return evidence.status === "CONFIRMED" && evidence.unitId?.trim() === expectedUnit;
+}
+
+/**
+ * Filter only on evidence for one or more individual offers, then merge exact
+ * title matches. Per-episode offers remain distinct; no language is propagated
+ * from one episode to another. Unmatched titles stay provider-scoped.
+ */
+export function filterTurkishCatalog(
+  records: TurkishCatalogRecord[],
+  language?: SubtitleLanguage,
+): TurkishCatalogRecord[] {
   const visible = records.flatMap(record => {
-    const offers = record.offers.filter(offer => isTrilingualConfirmedOffer(record.type, offer));
+    const offers = record.offers.filter(offer =>
+      isQualifiedOffer(record.type, offer) && (!language || supportsLanguage(record.type, offer, language)),
+    );
     return offers.length ? [{...record, offers}] : [];
   });
 
-  // Merge duplicate TMDB matches, preserving all qualified offers. Without an
-  // exact TMDB match, do not guess cross-provider identity from similar titles.
   const merged = new Map<string, TurkishCatalogRecord>();
   for (const record of visible) {
     const matchingOffer = record.offers.find(offer => offer.tmdbId !== undefined);
@@ -97,7 +108,7 @@ export function filterTurkishCatalog(records: TurkishCatalogRecord[]): TurkishCa
     }
     const offers = new Map<string, TurkishProviderOffer>();
     for (const offer of [...previous.offers, ...record.offers]) {
-      offers.set(`${offer.providerId}:${offer.providerTitleId}`, offer);
+      offers.set(`${offer.providerId}:${offer.providerTitleId}:${offer.verifiedEpisodeId ?? "movie"}`, offer);
     }
     merged.set(key, {
       ...previous,
@@ -111,5 +122,5 @@ export function filterTurkishCatalog(records: TurkishCatalogRecord[]): TurkishCa
   return [...merged.values()];
 }
 
-/** No catalog feed currently passes the strict legal + episode-test gate. */
+/** No entries pass today: no public candidate has verified Moveo rights + embed. */
 export const TURKISH_PROVIDER_CATALOG: TurkishCatalogRecord[] = [];

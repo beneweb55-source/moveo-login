@@ -51,3 +51,21 @@ Phase 4.3 now excludes commercial distribution research and outreach. Merzigo/Me
 | Official YouTube channels | Individual broadcaster/series channels, not one verified aggregator catalog | Not established in this audit | Official YouTube iframe is public | None tested in this phase | Channel-level official provenance must be verified per item; no generic Turkish catalog permission | PARTIEL; not counted |
 
 Verified coverage remains unchanged: 0 authorized trilingual providers, 0 validated Turkish films, 0 validated Turkish series, 0 multi-episode trials, and 0 tested title records with an authorized embed URL. No player/stream was opened in this research-only pass; no candidate adds entries to `/turkiye`.
+
+## Phase 4.4 revised criteria and verified coverage (2026-12-06 UTC)
+
+The requirement for FR+AR+EN together has been removed. One confirmed language (FR **or** AR **or** EN) on an exact listed movie/episode is sufficient, subject to rights, authorized integration, real provider listing, and identity validation. For series, language checks are episode-scoped; no season-wide propagation. TMDB is enrichment and matching only, never a source of availability. `/turkiye` provides all / FR / AR / EN subtitle filters and reports language evidence per provider episode.
+
+| Measure | Result after criteria change |
+|---|---:|
+| Eligible Turkish films | 0 |
+| Eligible Turkish series | 0 |
+| Exact episodes tested in a permitted player | 0 |
+| FR-confirmed films/episodes | 0 |
+| AR-confirmed films/episodes | 0 |
+| EN-confirmed films/episodes | 0 |
+| Providers integrated with rights + actual playback evidence | 0 |
+| Synthetic admission combinations tested | 8 (FR, AR, EN, FR+AR, FR+EN, AR+EN, all, none) |
+| Real title quota progress | 0/20 films; 0/20 series |
+
+The empty result is not caused by a simultaneous-trilingual gate anymore. There is simply no verified source record in the audit that meets the remaining lawful integration, listing, identity and actual subtitle-rendering evidence. The tests above exercise policy only; they are not real content or player tests.

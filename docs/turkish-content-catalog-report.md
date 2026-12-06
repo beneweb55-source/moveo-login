@@ -22,3 +22,15 @@ Automated unit tests cover empty/TMDB-only admission, evidence on the same episo
 - `docs/turkish-provider-discovery-report.md`
 - `docs/turkish-provider-validation-report.md`
 - `docs/turkish-provider-coverage-report.md`
+
+## Phase 4.4 — admission corrected to one-or-more confirmed subtitle languages
+
+Date: 2026-12-06 (UTC)
+
+The previous same-unit FR+AR+EN requirement is superseded. A verified movie or individual episode is now eligible if it has **at least one** confirmed subtitle language from FR, AR, EN, and also passes the authorized-rights, embed-integration, provider-listing, and identity gates. Additional confirmed languages are represented independently. A Turkish series listing is not admitted solely from TMDB; a TV offer must identify the exact verified episode and carry a reviewed exact TMDB match. Episode language evidence is never carried to another episode or to the season.
+
+`lib/turkishCatalog.ts` keeps a provider offer at movie/episode granularity, filters by optional `lang=fr|ar|en`, and merges title-level duplicates only on exact verified TMDB identity (or keeps unmatched offers provider-scoped). The API returns language summaries and per-provider episode language records. `/turkiye` has a subtitle-language filter for all / FR / AR / EN and displays per-episode language chips for the verified episode references returned. TMDB remains metadata enrichment only.
+
+No actual provider record is inserted: after the existing audit, there is still no public provider with verified rights and allowed playback plus at least one title/episode with rendered FR/AR/EN subtitles. Consequently current counts remain 0 eligible films, 0 eligible series, 0 checked episodes, 0 integrated qualified providers. This is a blocker from evidence, not the old three-language rule. No catalog titles have been fabricated.
+
+Automated tests use synthetic fixtures solely to exercise the admission logic, including each singleton language, all pairs, all three, no language, episode isolation, movie evidence, rights/integration/listing gates, and deduplication. They are not provider playback tests or real title evidence. The full suite now reports 713 passing tests (0 failing), including these added cases. TypeScript, targeted ESLint on changed TypeScript files, and the production build pass. A local HTTP smoke check returned `/turkiye` 200 and the expected empty catalog API response. No interactive browser was available, so that is not a genuine browser/visual test. See provider validation and coverage reports for exact limits.
