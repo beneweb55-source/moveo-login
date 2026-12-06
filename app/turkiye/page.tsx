@@ -19,6 +19,7 @@ const IMAGE = "https://image.tmdb.org/t/p/";
 export default function TurkiyePage() {
   const [kind, setKind] = useState<Kind>("tv");
   const [sort, setSort] = useState(SORTS[0].value);
+  const [subtitleLanguage, setSubtitleLanguage] = useState<"all" | "fr" | "ar" | "en">("all");
   const [genre, setGenre] = useState("");
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -39,6 +40,7 @@ export default function TurkiyePage() {
       const params = new URLSearchParams({type: kind, page: String(nextPage), sort: sort === "vote_average.desc" ? "rating" : sort.includes("date") ? "newest" : "popular"});
       if (debouncedQuery) params.set("q", debouncedQuery);
       if (genre) params.set("genre", genre);
+      if (subtitleLanguage !== "all") params.set("lang", subtitleLanguage);
       const response = await fetch(`/api/turkish-catalog?${params}`);
       if (!response.ok) throw new Error(`catalogue HTTP ${response.status}`);
       const data = await response.json();
@@ -63,7 +65,7 @@ export default function TurkiyePage() {
       setError(true);
       if (!append) setItems([]);
     } finally { setLoading(false); }
-  }, [kind, sort, genre, debouncedQuery]);
+  }, [kind, sort, genre, debouncedQuery, subtitleLanguage]);
 
   useEffect(() => { void load(1, false); }, [load]);
   const featured = items[0];
@@ -100,6 +102,10 @@ export default function TurkiyePage() {
             <label className="flex h-11 items-center gap-2 rounded-xl border border-white/10 bg-white/[.04] px-3"><span className="text-xs text-white/45">Genre</span><select value={genre} onChange={e => setGenre(e.target.value)} className="max-w-40 bg-transparent text-sm outline-none"><option className="bg-[#151515]" value="">Tous</option>{genres.map(g => <option className="bg-[#151515]" key={g.id} value={g.name}>{g.name}</option>)}</select><ChevronDown size={13} className="text-white/40"/></label>
           </div>
         </div>
+        <div className="flex flex-wrap items-center gap-2 border-b border-white/10 py-4" role="group" aria-label="Filtrer par sous-titres">
+          <span className="mr-1 text-xs text-white/45">Sous-titres :</span>
+          {([{id: "all", label: "Tous les contenus disponibles"}, {id: "fr", label: "Français"}, {id: "ar", label: "العربية"}, {id: "en", label: "English"}] as const).map(option => <button key={option.id} type="button" aria-pressed={subtitleLanguage === option.id} onClick={() => setSubtitleLanguage(option.id)} className={`min-h-10 rounded-full border px-3 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${subtitleLanguage === option.id ? "border-rose-200/50 bg-rose-200/10 text-rose-50" : "border-white/10 bg-white/[.025] text-white/55 hover:text-white"}`}>{option.label}</button>)}
+        </div>
 
         <div className="mt-8 flex items-end justify-between gap-4">
           <div><p className="text-[10px] font-bold uppercase tracking-[.23em] text-red-200/70">Catalogue fournisseurs · preuves vérifiées</p><h2 className="mt-1 text-2xl font-bold sm:text-3xl">{query ? `Résultats pour « ${query} »` : title}</h2></div>
@@ -110,7 +116,15 @@ export default function TurkiyePage() {
         {!loading && !error && displayed.length === 0 && <div className="py-20 text-center text-white/50">Aucun résultat. Essayez un autre titre ou filtre.</div>}
         {displayed.length > 0 && <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5 xl:grid-cols-6">{displayed.map(item => {
           const mediaType = item.media_type || kind;
-          return <div key={`${mediaType}-${item.id}`} className="min-w-0"><MovieCard data={{...item, media_type: mediaType}}/><p className="-mt-2 truncate px-1 text-[11px] text-white/40" title={item.original_title || item.original_name}>Original : {item.original_title || item.original_name || "—"}</p></div>;
+          const languageLabel = (code: string) => ({fr: "FR", ar: "AR", en: "EN"}[code] ?? code.toUpperCase());
+          return <div key={`${mediaType}-${item.id}`} className="min-w-0"><MovieCard data={{...item, media_type: mediaType}}/><p className="-mt-2 truncate px-1 text-[11px] text-white/40" title={item.original_title || item.original_name}>Original : {item.original_title || item.original_name || "—"}</p>
+            <div className="mt-2 space-y-1 px-1" aria-label="Sous-titres confirmés">
+              {mediaType === "movie" ? <div className="flex flex-wrap gap-1">{(item.subtitleLanguages ?? []).map((code: string) => <span key={code} className="rounded border border-white/10 px-1.5 py-0.5 text-[9px] font-semibold text-white/70">{languageLabel(code)}</span>)}</div> : <>
+                {(item.episodeSubtitles ?? []).slice(0, 3).map((episode: {providerId: string; episodeId: string; languages: string[]}) => <div key={`${episode.providerId}:${episode.episodeId}`} className="flex items-center justify-between gap-1 text-[9px] text-white/50"><span className="truncate" title={`${episode.providerId} · ${episode.episodeId}`}>{episode.providerId} · {episode.episodeId}</span><span className="flex shrink-0 gap-1">{episode.languages.map(code => <span key={code} className="rounded border border-white/10 px-1 py-0.5 text-white/70">{languageLabel(code)}</span>)}</span></div>)}
+                {(item.episodeSubtitles?.length ?? 0) > 3 && <p className="text-[9px] text-white/35">+{item.episodeSubtitles.length - 3} épisodes vérifiés</p>}
+              </>}
+            </div>
+          </div>;
         })}</div>}
         {page < totalPages && <div className="mt-12 flex justify-center"><button disabled={loading} onClick={() => void load(page + 1, true)} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.05] px-6 py-3 text-sm font-semibold transition hover:border-white/30 hover:bg-white/10 disabled:opacity-50">{loading ? <Loader2 size={16} className="animate-spin"/> : <ArrowRight size={16}/>} Charger plus</button></div>}
         <p className="mt-12 border-t border-white/10 pt-5 text-xs leading-5 text-white/35">Seuls les titres appuyés par une intégration autorisée et des preuves vérifiées par titre/épisode peuvent apparaître. TMDB ne sert qu’à enrichir ces entrées; aucun fournisseur ne satisfait actuellement tous les critères.</p>
