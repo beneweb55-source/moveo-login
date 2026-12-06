@@ -65,3 +65,50 @@ The expanded candidate search found no provider meeting the strict gate. **No pr
 ## Decision
 
 No new video provider is activated. Public player features and technical URL forms do not prove authority to redistribute or embed underlying works. There is no verified per-episode FR/AR/EN matrix or authorized provider agreement in the workspace. Activating candidate URLs or adding their hosts would violate the project's conservative integration requirement. The existing Moveo player and registry remain unchanged.
+
+## Phase 4.3 update — discovery and rights screening (2026-12-05 UTC)
+
+This update supplements Phase 4.2; it does not change the admission gate. The exact classification vocabulary for this campaign is: **TRILINGUE AUTORISÉ ET CONFIRMÉ; PARTIEL; LANGUES ANNONCÉES NON TESTÉES; NON COMPATIBLE; NON AUTORISÉ; NON VÉRIFIABLE.** No candidate qualifies as TRILINGUE AUTORISÉ ET CONFIRMÉ.
+
+| Candidate / lead | Phase 4.3 classification | New evidence and exclusion/next step |
+|---|---|---|
+| DiziTurkish / TurkishSerie Player | LANGUES ANNONCÉES NON TESTÉES | Existing player language menu and player page remain discovery clues only. A fetched Yeraltı episode page displayed “Finding your episode…”; no playback or subtitle rendering. No re-embedding authorization. |
+| 3isk / قصة عشق | NON VÉRIFIABLE | Public listings from prior discovery; no permitted player test, language-track proof, or embed grant. |
+| AlooyTV | LANGUES ANNONCÉES NON TESTÉES | Site claims translated/dubbed Turkish content; not same-episode subtitle evidence, no embed grant. |
+| CimaLight | NON VÉRIFIABLE | Inspected domain returned a parked-domain page. |
+| LodyNet | NON VÉRIFIABLE | Prior public listing observation only; no qualifying evidence. |
+| Krmzy | NON VÉRIFIABLE | Prior public listing observation only; no qualifying evidence. |
+| Eseek | NON VÉRIFIABLE | No qualifying catalogue/player/rights evidence located. |
+| OscarTV | NON VÉRIFIABLE | `oscartv.com` returned a domain-for-sale page. |
+| Turkish123 | NON AUTORISÉ | Catalogue/subtitle marketing is not authority. The previously inspected community integration describes scraping, extraction and proxying (out of scope); no rights-holder permission for Moveo. Lawful direct licensing enquiry only. |
+| FNTV (new lead) | NON AUTORISÉ | Terms limit use to personal/non-commercial use; other use requires request to support. No Moveo commercial embed/distribution permission was found. Source: https://www.fn-tv.com/terms |
+| TurkFlix (new lead) | NON AUTORISÉ | Terms expressly say TurkFlix does not own video rights and permission to reproduce must come from the copyright holder. No Moveo permission. Source: https://turk-flix.com/terms |
+| KayiFamily | LANGUES ANNONCÉES NON TESTÉES | Catalogue and language-channel claims observed previously, but no same-episode FR/AR/EN rendering or embed authorization. |
+| tabii / TRT (specialized official service lead) | PARTIEL | Corporate FAQ describes Turkish originals and Turkish/English/Urdu/Arabic/Spanish options and web/app availability limited to Türkiye and Qatar. French is not listed; no external embed authorization or episode-level test. Source: https://corporate.tabii.com/contact |
+| Merzigo / Medyapım (rights/distribution lead) | PARTIEL | Merzigo describes monetization/distribution/localization services; Key Networks reports a Medyapım global monetization deal with 20+ language options. This is a business lead, not a public player/API or Moveo embed grant. Sources: https://merzigo.com/services/ and https://keynetworksgroup.com/merzigomedyapim/ |
+| WatchTurks | NON COMPATIBLE | Observed offering is subtitling/captioning services, not an authorized consumer Turkish catalogue/player. |
+| GoQuest Media, Eccho Rights, SPI/Dizi, Kanal D International | PARTIEL | Distribution/catalogue leads only; no publicly documented Moveo player integration or authorization located. |
+
+No newly discovered lead meets the campaign gate. No video, player source, stream, or subtitle file was extracted; no access restriction was bypassed. “NON AUTORISÉ” here means no permission for this integration was established (or terms expressly constrain use), not a legal conclusion about the provider's general operation.
+
+## Périmètre révisé Phase 4.3 — fournisseurs publics uniquement
+
+À la demande du produit, la recherche de cette phase porte uniquement sur les agrégateurs/lecteurs accessibles publiquement, les documentations et APIs publiques et les projets publics. Les démarches commerciales, distributeurs privés, négociations de licence et APIs partenaires privées sont suspendus; les anciens noms Merzigo/Medyapım, GoQuest Media, Eccho Rights, SPI/Dizi et Kanal D International restent archivés comme pistes futures seulement, sans recherche ni démarche dans le périmètre courant.
+
+### Nouveau candidat : FRVIDEOSRC
+
+| Site public | Documentation | Catalogue turc | Films | Séries/saisons/épisodes | Iframe/API | FR / AR / EN | Même épisode | Conditions et statut |
+|---|---|---|---|---|---|---|---|---|
+| https://frvideosrc.co/ | Page d'accueil décrit des routes `/movie/{id}`, `/serial/{id}`, `/custom/serial/{id}/{season}/{episode}` et un iframe à copier; aucune API JSON publique détaillée ni conditions d'utilisation distinctes n'ont été trouvées lors de cette vérification. | Non établi comme spécialiste turc; page annonce agrégat général (20,645 films, 141 séries, 3,372 épisodes au moment de la consultation), sans inventaire turc audité. | Général, quantité annoncée; aucune liste de films turcs vérifiée. | Séries/épisodes annoncés avec saisons/descriptions; aucune série turque vérifiée. | Iframe documenté par la page, techniquement oui. | Non établi / Non établi / Non établi. | Non testé. | La page indique un « scraping automatisé de sources multiples » et des hébergeurs tiers (Dropload, Supervideo, Doodstream, Mixdrop) et prétend que les URLs peuvent être intégrées « sur n'importe quel site ». Cela ne prouve pas les droits des sources ni une autorisation du titulaire de droits à redistribuer. Classement: NON VÉRIFIABLE; pas d'intégration ou d'essai de flux. Ne pas traiter la formulation d'intégration comme licence. |
+
+Cette page a été examinée après la question de l'utilisateur sur frvideosrc.co. L'examen était documentaire seulement: aucun iframe, flux, téléchargement, page de titre ni lecteur vidéo n'a été ouvert/testé. Aucune opération de scraping, extraction ou proxy n'a été effectuée.
+
+### Nouvelles pistes publiques trouvées
+
+| Candidat | Public / intégration | Catalogue et langues | Statut / limite |
+|---|---|---|---|
+| Bölüm (`https://github.com/srbinzaprimer/analiza`) | Projet public GitHub décrivant un catalogue alimenté par YouTube Data API, avec player YouTube officiel intégré et addon Stremio; liste manuelle de chaînes officielles. | Séries/épisodes d'éditeurs turcs; correspondance TMDB et versions officielles; sous-titres de la chaîne ou traduction automatique YouTube. Films turcs et couverture FR/AR/EN sur le même épisode non prouvés. | PARTIEL; piste prometteuse pour découverte de vidéos officielles, mais le dépôt dit que son module captions est non officiellement documenté. Aucun test dans l'interface, aucun déploiement d'addon, aucun résultat trilingue reproductible effectué. Le player YouTube officiel est distinct d'une autorisation générale à réutiliser le projet/catalogue. |
+| DiziMagic (`https://dizimagic.com/`) | Catalogue public avec pages d'épisodes et bouton Play Now; aucune doc d'API/iframe publique ni permission trouvée. | Séries turques et épisodes listés; la page liste parfois English/Arabic/etc. Films turcs non établis dans l'échantillon observé. | LANGUES ANNONCÉES NON TESTÉES; aucune preuve d'intégration autorisée ou de sous-titres sélectionnables. Aucun lecteur ouvert. |
+| Chaînes YouTube officielles des diffuseurs (piste publique, non agrégateur autonome) | Lecteur iframe YouTube officiellement disponible; intégration selon les règles YouTube. Projet Bölüm indique une sélection de chaînes vérifiées manuellement. | Séries turques disponibles selon chaîne/territoire; aucun catalogue unifié de films turcs trilingues démontré. Les observations de presse sur certains épisodes citent souvent uniquement les sous-titres turcs automatiques; traduction automatique varie par vidéo et ne vaut pas trois pistes natives. | PARTIEL; candidat à une étude d'API YouTube officielle, pas fournisseur déjà qualifié. Aucune campagne même épisode FR/AR/EN dans cette phase. |
+
+Découverte négative: la recherche ciblée de catalogues publics, GitHub et APIs ouvertes n'a pas fait émerger de nouvel agrégateur turc disposant d'une autorisation publique claire d'embed et d'un player vérifié FR+AR+EN. Les listes SEO de sites de visionnage ne sont pas considérées comme preuve de droits ou d'intégration.

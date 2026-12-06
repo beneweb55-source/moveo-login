@@ -150,6 +150,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const { t, language } = useLanguage();
   const [providerLanguages, setProviderLanguages] = useState<Record<string, ProviderAvailability>>({});
   const [providerLanguagesLoading, setProviderLanguagesLoading] = useState(true);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [sourceLanguage, setSourceLanguage] = useState<"fr" | "vostfr" | "original">("fr");
   useEffect(() => {
     let cancelled = false;
     setProviderLanguages({});
@@ -243,20 +245,25 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         reliability: observed === "yes" ? 0.85 : observed === "no" ? 0 : null,
         latencyMs: null,
       };
-    }), "fr");
+    }), sourceLanguage);
     const ordered = ranked.map(item => item.id);
     const badgeFor = (name: string) => {
       const availabilityId = name === "Moviez" ? "moviez" : name === "AniCloud" ? "anicloud" : name === "Frembed" ? "frembed" : null;
       return (availabilityId ? providerLanguages[availabilityId]?.badge : undefined) ?? (availabilityId && providerLanguagesLoading ? "VÉRIFICATION…" : name === "Nyxora" ? "VF PRIORITAIRE" : "LANGUE NON VÉRIFIÉE");
     };
+    const recommendation = ranked.find(item => item.availabilityScore === 100 && item.languageScore === 100)?.id ?? null;
+    const availabilityIdFor = (name: string) => name === "Moviez" ? "moviez" : name === "AniCloud" ? "anicloud" : name === "Frembed" ? "frembed" : null;
+    const visibleNames = ordered.filter(name => {
+      const availabilityId = availabilityIdFor(name);
+      return !availabilityId || providerLanguages[availabilityId]?.status !== "UNAVAILABLE";
+    });
     const groups = [
-      {id: "fr-audio", title: "🇫🇷 Audio français confirmé", names: ordered.filter(name => ["FRANÇAIS", "TRUEFRENCH"].includes(badgeFor(name)))},
-      {id: "fr-subs", title: "VOSTFR · Sous-titres français", names: ordered.filter(name => ["VOSTFR", "SOUS-TITRES FR"].includes(badgeFor(name)))},
-      {id: "original", title: "Version originale", names: ordered.filter(name => badgeFor(name) === "VO")},
-      {id: "other", title: "Autres lecteurs", names: ordered.filter(name => !["FRANÇAIS", "TRUEFRENCH", "VOSTFR", "SOUS-TITRES FR", "VO"].includes(badgeFor(name)))},
+      {id: "recommended", title: "Recommandé", names: recommendation && visibleNames.includes(recommendation) ? [recommendation] : []},
+      {id: "available", title: "Autres sources disponibles", names: visibleNames.filter(name => name !== recommendation && providerLanguages[availabilityIdFor(name) ?? ""]?.status === "AVAILABLE")},
+      {id: "unknown", title: "Langue non vérifiée", names: visibleNames.filter(name => name !== recommendation && providerLanguages[availabilityIdFor(name) ?? ""]?.status !== "AVAILABLE")},
     ].filter(group => group.names.length > 0);
-    return {groups, recommended: ranked.find(item => item.availabilityScore > 0)?.id ?? null};
-  }, [strategy, providerLanguages, providerLanguagesLoading]);
+    return {groups, recommended: recommendation};
+  }, [strategy, providerLanguages, providerLanguagesLoading, sourceLanguage]);
 
   /**
    * Server selection, phase and attempt all live in one reducer, because four
@@ -699,6 +706,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       // Never select or persist a name we cannot resolve to a real source.
       if (!isStorableServer(serverName)) return;
       dispatch({ type: "SELECT_MANUAL", server: serverName });
+      setSourcesOpen(false);
       setRequestStatus("idle");
       resetPlaybackObservation();
       if (typeof window !== "undefined") {
@@ -1147,26 +1155,26 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         </div>
       )}
 
-      {/* --- CONTRÔLES (DARK LUXURY) --- */}
-      <div className="w-full flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-white/30 uppercase tracking-widest ml-1">
-            Sources Alternatives
-          </h3>
-          {videoUrl && (
-            <a
-              href={videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-white/5 text-xs font-medium text-white/40 hover:text-white/80 transition-all group"
-            >
-              <span>{t.details.openInNewTab || "Ouvrir"}</span>
-              <ExternalLink className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-            </a>
-          )}
+      {/* Unified source selector: compact current-source summary, details on demand. */}
+      <section className="w-full rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.045] to-transparent p-3 sm:p-4" aria-label="Sources de lecture">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Sources de lecture</p>
+            <p className="mt-1 truncate text-sm font-semibold text-white">{player.server}</p>
+            <p className="mt-0.5 text-xs text-white/45">{providerLanguagesLoading ? "Vérification des informations…" : providerLanguages[player.server.toLowerCase()]?.badge ?? "Langue non vérifiée pour ce titre"}</p>
+          </div>
+          <button type="button" aria-expanded={sourcesOpen} aria-controls="moveo-source-options" onClick={() => setSourcesOpen(open => !open)} className="min-h-11 shrink-0 rounded-xl border border-white/15 bg-white/[0.06] px-4 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
+            {sourcesOpen ? "Fermer" : "Changer de lecteur"}
+          </button>
         </div>
-
-        <div className="bg-black border border-white/5 rounded-xl p-2 flex flex-wrap gap-2">
+        {sourcesOpen && <div id="moveo-source-options" className="mt-4 space-y-4 border-t border-white/10 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2" role="group" aria-label="Préférence de langue">
+              {([{id: "fr", label: "VF"}, {id: "vostfr", label: "VOSTFR"}, {id: "original", label: "VO"}] as const).map(option => <button key={option.id} type="button" aria-pressed={sourceLanguage === option.id} onClick={() => setSourceLanguage(option.id)} className={`min-h-10 rounded-full border px-3 text-[11px] font-bold tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${sourceLanguage === option.id ? "border-white/40 bg-white text-black" : "border-white/10 bg-white/[0.03] text-white/65 hover:text-white"}`}>{option.label}</button>)}
+            </div>
+            {videoUrl && <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 px-2 text-xs text-white/50 transition hover:text-white"><span>{t.details.openInNewTab || "Ouvrir"}</span><ExternalLink className="h-3 w-3" /></a>}
+          </div>
+          <div className="bg-black/30 rounded-xl p-2 flex flex-wrap gap-2">
           {/*
             The two Sibnet variants, ORDERED by the viewer's language — see
             lib/playerStrategy.sibnetOrder. A French viewer sees VF first; everyone
@@ -1213,20 +1221,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
               );
             }
 
-            // The scrape resolved nothing for this variant on this title. It is
-            // shown as unavailable rather than hidden: a missing button reads as an
-            // option that was never offered, which is a different and less honest
-            // signal than "this source has nothing for this title".
-            return (
-              <button
-                key={name}
-                disabled
-                className="flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-transparent text-white/20 opacity-30 cursor-not-allowed"
-              >
-                <Globe className="w-3.5 h-3.5 text-white/20" />
-                {name} (Indisponible)
-              </button>
-            );
+            // A missing Sibnet variant is omitted from the public source list.
+            return null;
           })}
 
           {providerGroups.groups.map((group, index) => {
@@ -1297,11 +1293,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
             </section>
           );
           })}
-        </div>
-        <p className="px-2 text-[10px] leading-relaxed text-white/35">
-          Ordre suggéré selon la langue confirmée, la disponibilité annoncée et les mesures connues. La vitesse de lecture réelle dépend du titre et du réseau; elle n’est pas mesurée ici. Les sources proviennent de services tiers.
-        </p>
-      </div>
+          </div>
+          <p className="px-1 text-[10px] leading-relaxed text-white/35">
+            Le classement privilégie la langue demandée et la disponibilité vérifiée. Les lecteurs tiers peuvent varier selon le titre et le réseau.
+          </p>
+        </div>}
+      </section>
     </div>
   );
 };

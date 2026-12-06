@@ -70,3 +70,20 @@ Official sample responses inspected through page retrieval: Moviez `/api/check/1
 9. Rights/terms verified: NO.
 
 Further live verification requires a rights-cleared content list and an authorized browser test environment with access to the provider frames and APIs.
+
+## Phase 5 validation supplement — FRVIDEOSRC and UX selection panel (2026-12-05)
+
+| Check | Result |
+|---|---|
+| Public documentation page fetched | Yes: `https://frvideosrc.co/` and `/download/`; latter returned the same player/API description |
+| Claimed ID type | IMDb IDs stated in page prose; numeric sample route conflicts with that; unresolved |
+| Standard/custom movie/series routes | Documented by the page, not runtime-tested |
+| Season/episode UI | Claimed for standard series; custom route includes season and episode; not runtime-tested |
+| Third-party servers | Four names listed in demo; no per-content data/playback test |
+| FR/AR/EN or VF | No evidence; not tested |
+| Terms/rights | No underlying content rights or Moveo permission established |
+| Production registry/CSP | Not changed for FRVIDEOSRC; correctly not activated |
+| Iframe loaded / playback confirmed | No / No |
+| API schema and IMDb↔TMDB mapping | Not documented/verified sufficiently; no endpoint invented |
+
+UX patch: the existing provider picker was reorganized in the existing `VideoPlayer`, not a parallel player. `npx tsc --noEmit`, targeted ESLint (`components/VideoPlayer.tsx`), `npm test` (710 passed, 0 failed) and `npm run build` passed. `npm run lint` global was attempted and ended in Node out-of-memory while ESLint traversed the generated `.open-next` bundle; targeted lint on the modified component passes. No browser automation package exists in declared project dependencies or node_modules (`playwright`, `@playwright`, `puppeteer` absent); no desktop/mobile screenshots or visual browser results are claimed. Existing integrations and iframe lazy selection were not intentionally removed. See `docs/player-ux-redesign-report.md` for audit and implementation summary.
