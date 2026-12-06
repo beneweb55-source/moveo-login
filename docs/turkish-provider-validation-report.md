@@ -61,3 +61,35 @@ These are code checks, not tests of external player subtitles.
 ## Gate for future admission
 
 Before a candidate is ever called compatible, archive evidence for: (1) rights holder/provider terms permitting the exact integration; (2) official documented player/embed/interface; (3) real Turkish catalog and mapping; (4) selected TMDB or documented external series/season/episode identity; (5) FR, AR and EN individually selected and visibly rendered on that same episode; (6) repeat on multiple episodes; (7) a per-episode availability mechanism or verified per-episode checks. Keep unsupported values UNKNOWN. Until all gates pass, do not add a registry entry, iframe host, language badge, or compatible-provider claim.
+
+## Phase 4.3 update — candidate outcomes and observed evidence (2026-12-05 UTC)
+
+Use exactly these campaign outcomes: **TRILINGUE AUTORISÉ ET CONFIRMÉ; PARTIEL; LANGUES ANNONCÉES NON TESTÉES; NON COMPATIBLE; NON AUTORISÉ; NON VÉRIFIABLE.** This exact rubric supersedes legacy shorthand in earlier tables for current campaign reporting.
+
+| Candidate | Classification | Real episode / languages rendered | Authorization / errors |
+|---|---|---|---|
+| DiziTurkish / TurkishSerie Player | LANGUES ANNONCÉES NON TESTÉES | None. Yeraltı page `/watch/yeralti/25` fetched; player showed “Finding your episode…” placeholder. FR/AR/EN selection/rendering not tested. | No embed permission established. Error/outcome: playback unresolved, not a confirmed failure. |
+| 3isk, LodyNet, Krmzy, Eseek | NON VÉRIFIABLE | None | No player testing or authorization evidence. |
+| AlooyTV, KayiFamily | LANGUES ANNONCÉES NON TESTÉES | None; marketing/category claims only | No embed permission established. |
+| CimaLight, OscarTV | NON VÉRIFIABLE | None | CimaLight domain parked; oscartv.com for sale. |
+| Turkish123 | NON AUTORISÉ | None | No rights evidence; community extraction/proxy approach is excluded. |
+| FNTV | NON AUTORISÉ | None | Terms reserve content rights and permit personal, non-commercial use only; request needed for other use. No commercial Moveo embed grant. |
+| TurkFlix | NON AUTORISÉ | None | Terms disclaim ownership of video rights and require permission from copyright holder to reproduce material. |
+| tabii | PARTIEL | No episode-level tests; official FAQ lists Turkish, English, Urdu, Arabic, Spanish, not French | No external embed permission found; availability described for Türkiye and Qatar. |
+| Merzigo / Medyapım, GoQuest, Eccho Rights, SPI/Dizi, Kanal D International | PARTIEL | No player/episode tests | Distribution/rights enquiry leads only, not integration approval. |
+| WatchTurks | NON COMPATIBLE | No streaming episode tested | Subtitle-service offer, not a player/catalogue supply for this requirement. |
+
+**TRILINGUE AUTORISÉ ET CONFIRMÉ: 0.** Tests performed in this phase: 0 successful episode playbacks; 0 FR subtitle renderings; 0 AR subtitle renderings; 0 EN subtitle renderings; 0 multi-episode or film trials. No title/TMDB ID/provider-approved embed URL can be recorded as tested. No test was undertaken without lawful access. The Yeraltı page observation is a page-level discovery record only, not an episode playback result.
+
+## Scope revision and public-candidate screening (Phase 4.3)
+
+Commercial/rights-holder outreach and private distribution leads are out of scope for the current phase. Merzigo/Medyapım, GoQuest Media, Eccho Rights, SPI/Dizi and Kanal D International are retained only as future-phase notes; no further work is recorded here.
+
+| Public candidate | Site/docs/catalogue | Films / series | Iframe/API and integration conditions | FR / AR / EN same episode | Final status |
+|---|---|---|---|---|---|
+| FRVIDEOSRC | Public page claims general streaming embed service and 20,645 films, 141 series, 3,372 episodes; no Turkish catalogue audit or separately located ToS/API schema. | Turkish titles/films not established; broad series/episode catalog claims only. | Page documents iframe routes and says automated scraping of multiple sources; lists third-party hosts. No underlying rights evidence. No embed loaded. | Not tested or documented. | NON VÉRIFIABLE; no integration. Public embed instructions are not proof of rights. |
+| Bölüm public GitHub project | `https://github.com/srbinzaprimer/analiza`; describes curated official broadcaster/producer YouTube channels, YouTube Data API refresh, TMDB metadata, series and episode organization. | Turkish series from official channels; Turkish films not established. | Official YouTube iframe player described; catalog is a public project. Its own documentation notes caption selection uses an undocumented YouTube captions module with fallback. No deployment/API test performed. | Not tested. Docs describe channel captions or automatic translation, not verified FR/AR/EN rendering together on one episode. | PARTIEL; discovery/metadata lead only, not admitted. |
+| DiziMagic | `https://dizimagic.com/` public series/episode pages; no public integration documentation located. | Series and episode pages observed, e.g. Kızılcık Şerbeti ep.149 and Yeraltı ep.25. No films verified. | Play Now page link observed, but player not opened; no iframe/API permission evidence. | Homepage lists language names on some episode cards, without title-specific FR, no same-episode player test. | LANGUES ANNONCÉES NON TESTÉES |
+| Official broadcaster YouTube channels | Public official channels and YouTube iframe documentation available. | Series episodes; film coverage not assessed/established. | YouTube's own embed mechanism only; channel authorization and territorial availability are title-specific. | No tests in this phase; automatic translation, if present, is not evidence of three native selectable tracks. | PARTIEL |
+
+No provider passed. Specifically, this phase opened no video player for FRVIDEOSRC or DiziMagic, and did not test or extract any source. FRVIDEOSRC is not categorized NON INTÉGRABLE because no explicit prohibition in terms was established; it is NON VÉRIFIABLE due to absent underlying content-rights evidence and its stated multi-source scraping model. If a provider's terms explicitly prohibit embedding, record NON INTÉGRABLE (not established for these candidates).
