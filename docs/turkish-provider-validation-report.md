@@ -1,4 +1,4 @@
-# Turkish provider validation — strict FR / AR / EN qualification
+# Turkish provider validation — strict FR / AR / EN qualification (updated 2026-12-05)
 
 Date: 2026-12-05 (UTC)
 
@@ -43,6 +43,10 @@ The mandated sequence for each candidate is: choose a real Turkish series and ep
 - **KayiFamily** was found during expanded discovery. Its site shows episode-level Turkish series listings and a page categorized as English, Spanish, French and Arabic subtitle channels. Those are separate channel/category claims; they do not prove all three tracks on the same episode, an embeddable player, or authorization. Do not mark compatible.
 - **tabii** is an official Turkish content service and its public site advertises series and films, but no allowed external iframe integration and no same-episode FR/AR/EN test were established. It is not a compatible Moveo provider based on this evidence.
 - Search results also surfaced official YouTube/broadcaster content and licensed VOD platforms; not treated as specialized aggregators with authorized Moveo player embeds. Automatic translation tools are not native verified subtitle tracks and do not meet this requirement.
+
+## Phase 4.2 catalog gate implementation
+
+`/turkiye` now calls only the internal verified-provider catalog API. Its feed currently contains zero records because no provider has passed the legal authorization, embed integration, exact listing, and real same-episode FR/AR/EN evidence requirements. TMDB is optional metadata enrichment only and cannot seed admission. See `docs/turkish-content-catalog-report.md` and `docs/turkish-provider-coverage-report.md`.
 
 ## Automated code validation (not provider playback)
 

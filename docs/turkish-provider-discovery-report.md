@@ -1,4 +1,4 @@
-# Turkish provider discovery — Phase 4
+# Turkish provider discovery — Phase 4.2 (updated 2026-12-05)
 
 Date: 2026-12-05 (UTC)
 
@@ -24,7 +24,7 @@ Status vocabulary: CONFIRMÉ means directly observed on the source in this limit
 - **Turkish123**'s GitHub project is active in the source page inspected (latest commit shown Aug 8, 2026). Repository content explicitly describes scraping a catalog and stream extraction using third-party hosts, plus an HLS proxy/rewrite. This is technical context only; those extraction/proxy mechanisms are out of scope and were not copied or run. No rights were established.
 - **3isk** public homepage presented Turkish series and numbered episode links in Arabic. This does not validate subtitle tracks, provider terms or an official player integration. No scraping, playback or stream access was attempted.
 - **AlooyTV** publicly describes Turkish series as dubbed and translated and has a Turkish-series category. That is not evidence of subtitle tracks (especially not FR/EN) and no official embed/API was established.
-- **CimaLight, LodyNet, Krmzy, Eseek, OscarTV** were supplied as leads via Arabic-Nuvio; their individual capabilities/terms have not been independently established in this work. They remain NON VÉRIFIÉ.
+- **CimaLight, LodyNet, Krmzy, Eseek, OscarTV** were supplied as leads via Arabic-Nuvio; their individual capabilities/terms have not been independently established. Updated spot checks: 3isk, Krmzy and LodyNet (resolved to lodynet.top) showed public series/episode listings only; CimaLight's inspected domain was parked; oscartv.com was for sale; Eseek remains unestablished. No rights, integration, track, or playback evidence follows from these observations. They remain NON VÉRIFIÉ.
 - **Viu** home URL returned a “service not available in your country” landing page in the retrieval environment. That alone does not establish catalog absence or lawful integration. It is not used and no geo restriction was bypassed.
 - **Izlemeli/Nuvio** documents separate Turkish Movies and Turkish TV collections, but says it is a catalog/collection addon rather than playback. It is a useful classification lead only; no dependency or community code was imported.
 - **Dizibase** displays a specialized Turkish-series catalog with broadcaster, status, type, genre and distribution metadata. Its site advertises Pro-only extended filters. No public API or reuse license was established; no data was copied or integrated.
