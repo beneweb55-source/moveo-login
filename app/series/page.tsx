@@ -22,10 +22,13 @@ const Series = () => {
   const [data, setData] = useState<any>(null);
   const [pageNum, setPageNum] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [initialLoadFailed, setInitialLoadFailed] = useState(false);
+  const [initialLoadAttempt, setInitialLoadAttempt] = useState(0);
   const [sortBy, setSortBy] = useState<string>("popularity.desc");
   const [watchedIds, setWatchedIds] = useState<Set<string>>(new Set());
   const userGenresRef = useRef<Set<number>>(new Set());
   const [genres, setGenres] = useState<any[]>([]);
+  const [genreLoadFailed, setGenreLoadFailed] = useState(false);
   const [selectedGenre, setSelectedGenre] = useState<string>("");
   const pageRef = useRef(1);
   // Pagination failure handling — same defect and same guards as /films. See the
@@ -38,10 +41,15 @@ const Series = () => {
 
   useEffect(() => {
     const fetchGenres = async () => {
-      const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
+      try {
+        setGenreLoadFailed(false);
+        const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
       const res = await fetchDataFromApi(`/genre/tv/list`, { language: langParam });
-      if (res?.genres) {
-        setGenres(res.genres.filter((g: any) => g.id !== 16)); // Exclude Animation (16) if desired, user said without_genres: 16
+      if (!Array.isArray(res?.genres) || res.genres.length === 0) throw new Error("TMDB did not return genre options");
+      setGenres(res.genres.filter((g: any) => g.id !== 16));
+      } catch (error) {
+        setGenreLoadFailed(true);
+        console.error("[series] failed to load genre filters:", error);
       }
     };
     fetchGenres();
@@ -56,6 +64,7 @@ const Series = () => {
   useEffect(() => {
     const fetchInitialData = () => {
       setLoading(true);
+      setInitialLoadFailed(false);
       setData(null);
       pageRef.current = 1;
       setPageNum(1);
@@ -110,13 +119,14 @@ const Series = () => {
         // unhandled AND setLoading(false) never ran, because it sat inside the
         // .then — so the page showed skeletons forever, with no error and no retry.
         console.error("[series] failed to load the initial catalogue:", error);
+        setInitialLoadFailed(true);
       }).finally(() => {
         setLoading(false);
       });
     };
 
     fetchInitialData();
-  }, [language, sortBy, watchedIds, selectedGenre]);
+  }, [language, sortBy, watchedIds, selectedGenre, initialLoadAttempt]);
 
   const fetchNextPageData = () => {
     // Guard 1: one in-flight request at a time. InfiniteScroll can fire `next`
@@ -196,12 +206,12 @@ const Series = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A]">
+    <div className="moveo-catalog min-h-screen bg-[#0A0A0A]">
       <HeroBanner endpoint="/discover/tv" params={{ without_genres: "16", "vote_count.gte": 20 }} />
-      <div className="pt-10 pb-10">
+      <div className="moveo-catalog-content pt-10 pb-10">
         <ContentWrapper>
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
-          <h1 className="text-3xl md:text-4xl font-bold text-white capitalize tracking-tight">
+          <h1 className="moveo-page-title text-3xl md:text-4xl font-bold text-white capitalize tracking-tight">
             {t.nav.tvShows}
           </h1>
           
@@ -209,11 +219,13 @@ const Series = () => {
             {/* Genre Select */}
             <div className="relative group">
               <select
+                aria-label={genreLoadFailed ? (language === "fr" ? "Genres indisponibles" : "Genres unavailable") : (language === "fr" ? "Filtrer par genre" : "Filter by genre")}
+                disabled={genreLoadFailed}
                 value={selectedGenre}
                 onChange={(e) => setSelectedGenre(e.target.value)}
                 className="appearance-none bg-zinc-900 text-white px-6 py-3 pr-12 rounded-xl border border-zinc-800 focus:border-[#E50914] focus:outline-none cursor-pointer hover:bg-zinc-800 transition-all duration-300 text-sm font-medium min-w-[160px] shadow-lg"
               >
-                <option value="">{t.explore.allGenres}</option>
+                <option value="">{genreLoadFailed ? (language === "fr" ? "Genres indisponibles" : "Genres unavailable") : t.explore.allGenres}</option>
                 {genres.map((genre) => (
                   <option key={genre.id} value={genre.id}>
                     {genre.name}
@@ -226,6 +238,7 @@ const Series = () => {
             {/* Sort By Select */}
             <div className="relative group">
               <select
+                aria-label={language === "fr" ? "Trier les résultats" : "Sort results"}
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="appearance-none bg-zinc-900 text-white px-6 py-3 pr-12 rounded-xl border border-zinc-800 focus:border-[#E50914] focus:outline-none cursor-pointer hover:bg-zinc-800 transition-all duration-300 text-sm font-medium min-w-[160px] shadow-lg"
@@ -241,6 +254,15 @@ const Series = () => {
           </div>
         </div>
 
+        <div className="moveo-catalog-summary mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div>
+            <p className="text-sm text-white/55">{language === "fr" ? "Parcours le catalogue avec les genres et le tri." : "Browse series by genre or change the sort order."}</p>
+            <p className="mt-1 text-xs font-medium tracking-wide text-white/65" aria-live="polite">
+              {loading ? (language === "fr" ? "Chargement du catalogue…" : "Loading catalogue…") : initialLoadFailed ? (language === "fr" ? "Catalogue indisponible" : "Catalogue unavailable") : `${(data?.total_results ?? data?.results?.length ?? 0).toLocaleString(language === "fr" ? "fr-FR" : "en-US")} ${language === "fr" ? "titres" : "titles"}`}
+            </p>
+          </div>
+          {selectedGenre && <button type="button" onClick={() => setSelectedGenre("")} className="rounded border border-white/15 px-3 py-2 text-xs font-semibold text-white/75 transition-colors hover:border-white/40 hover:text-white">{language === "fr" ? "Effacer le genre" : "Clear genre"} · {genres.find((genre: any) => String(genre.id) === selectedGenre)?.name}</button>}
+        </div>
         {loading && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 md:gap-8">
             {[...Array(10)].map((_, i) => (
@@ -251,7 +273,12 @@ const Series = () => {
         
         {!loading && (
           <>
-            {data?.results?.length > 0 ? (
+            {initialLoadFailed ? (
+              <div className="my-12 flex flex-col items-center gap-4 rounded-xl border border-red-400/25 bg-red-950/20 px-6 py-10 text-center" role="alert">
+                <p className="max-w-xl text-white/80">{language === "fr" ? "Le catalogue n’a pas pu être chargé. Vérifie ta connexion ou la configuration du service, puis réessaie." : "The catalogue could not be loaded. Check the service connection or configuration, then try again."}</p>
+                <button type="button" onClick={() => setInitialLoadAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-md border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{language === "fr" ? "Réessayer" : "Try again"}</button>
+              </div>
+            ) : data?.results?.length > 0 ? (
               <InfiniteScroll
                 dataLength={data?.results?.length || 0}
                 next={fetchNextPageData}

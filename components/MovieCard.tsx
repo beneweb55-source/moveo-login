@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Play, Star } from "lucide-react";
+import { Play, Star, Film } from "lucide-react";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSelector } from "react-redux";
@@ -16,8 +16,8 @@ const MovieCard = ({ data, mediaType }: MovieCardProps) => {
   const { t } = useLanguage();
   const { genres } = useSelector((state: any) => state.home);
 
-  const getPosterUrl = (path: string | null, id: string | number) => 
-    path ? `https://image.tmdb.org/t/p/w500${path}` : `https://picsum.photos/seed/${id}/400/600`;
+  const getPosterUrl = (path: string | null) =>
+    path ? `https://image.tmdb.org/t/p/w500${path}` : null;
 
   const [errored, setErrored] = useState(false);
 
@@ -28,15 +28,13 @@ const MovieCard = ({ data, mediaType }: MovieCardProps) => {
     setErrored(false);
   }
 
-  const posterUrl = errored 
-    ? `https://picsum.photos/seed/${data.id}/400/600` 
-    : getPosterUrl(data.poster_path, data.id);
+  const posterUrl = errored ? null : getPosterUrl(data.poster_path);
 
-  const releaseYear = data.release_date
-    ? new Date(data.release_date).getFullYear()
-    : data.first_air_date
-    ? new Date(data.first_air_date).getFullYear()
-    : "N/A";
+  const releaseDate = data.release_date || data.first_air_date;
+  const parsedReleaseDate = releaseDate ? new Date(releaseDate) : null;
+  const releaseYear = parsedReleaseDate && !Number.isNaN(parsedReleaseDate.getTime())
+    ? parsedReleaseDate.getFullYear()
+    : null;
 
   const rating = data.vote_average ? data.vote_average.toFixed(1) : "NR";
   const type = data.media_type || mediaType || "movie";
@@ -51,18 +49,25 @@ const MovieCard = ({ data, mediaType }: MovieCardProps) => {
   return (
     <Link
       href={`/${type}/${data.id}`}
-      className="relative flex flex-col gap-4 cursor-pointer group/card w-full flex-shrink-0 transition-transform duration-200"
+      className="moveo-card relative flex flex-col gap-4 cursor-pointer group/card w-full flex-shrink-0 transition-transform duration-200"
     >
       {/* Poster Container */}
       <div className="relative w-full aspect-[2/3] rounded-2xl overflow-hidden shadow-2xl bg-[#1a1a1a] transition-all duration-500 ease-in-out group-hover/card:shadow-[0_0_30px_rgba(229,9,20,0.3)] group-hover/card:scale-105 border border-white/5">
-        <Image
-          src={errored ? `https://picsum.photos/seed/${data.id}/400/600` : posterUrl}
-          alt={data.title || data.name || t.details.noPoster}
-          fill
-          className="object-cover transition-transform duration-700 ease-in-out group-hover/card:scale-110"
-          referrerPolicy="no-referrer"
-          onError={() => setErrored(true)}
-        />
+        {posterUrl ? (
+          <Image
+            src={posterUrl}
+            alt={data.title || data.name || t.details.noPoster}
+            fill
+            sizes="(max-width: 640px) 42vw, (max-width: 1024px) 28vw, 18vw"
+            className="object-cover transition-transform duration-700 ease-in-out group-hover/card:scale-110"
+            referrerPolicy="no-referrer"
+            onError={() => setErrored(true)}
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-[linear-gradient(145deg,#202321,#101211)] text-white/25" aria-label={t.details.noPoster}>
+            <Film className="h-10 w-10" aria-hidden="true" />
+          </div>
+        )}
 
         {/* Dark Overlay & Play Button on Hover */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent opacity-0 sm:group-hover/card:opacity-100 transition-opacity duration-300 flex items-center justify-center">
@@ -83,8 +88,8 @@ const MovieCard = ({ data, mediaType }: MovieCardProps) => {
         <h3 className="text-lg sm:text-xl font-black text-white truncate group-hover/card:text-[#E50914] transition-colors duration-300 tracking-tight">
           {data.title || data.name}
         </h3>
-        <div className="flex items-center justify-between mt-1.5 opacity-50 group-hover/card:opacity-100 transition-opacity duration-300">
-          <span className="text-xs sm:text-sm font-bold text-white/70">{releaseYear}</span>
+        <div className="flex items-center justify-between mt-1.5 opacity-65 group-hover/card:opacity-100 transition-opacity duration-300">
+          {releaseYear !== null ? <span className="text-xs sm:text-sm font-bold text-white/70">{releaseYear}</span> : <span aria-hidden="true" />}
           <div className="hidden sm:flex items-center gap-1.5">
             <Star className="w-4 h-4 text-yellow-500 fill-current" />
             <span className="text-sm font-black text-white">{rating}</span>

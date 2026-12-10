@@ -24,20 +24,20 @@ const Footer = () => {
             <li className="hover:text-[#E50914] transition-colors cursor-pointer">{t.footer.faq}</li>
           </ul>
 
-          <p className="text-xs text-white/40 max-w-2xl mb-8 leading-relaxed">
+          <p className="text-xs text-white/65 max-w-2xl mb-8 leading-relaxed">
             {t.footer.description}
           </p>
 
           <div className="flex items-center gap-6">
-            <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#E50914] hover:text-white transition-all duration-300">
+            <span aria-hidden="true" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/70">
               <Instagram className="w-5 h-5" />
-            </a>
-            <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#E50914] hover:text-white transition-all duration-300">
+            </span>
+            <span aria-hidden="true" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/70">
               <Twitter className="w-5 h-5" />
-            </a>
-            <a href="#" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-[#E50914] hover:text-white transition-all duration-300">
+            </span>
+            <span aria-hidden="true" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/70">
               <Github className="w-5 h-5" />
-            </a>
+            </span>
           </div>
         </div>
       </div>

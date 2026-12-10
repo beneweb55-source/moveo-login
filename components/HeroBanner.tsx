@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { fetchDataFromApi } from "@/utils/api";
 import { Play, Info, Star, Calendar, Film, Pencil, Check, X } from "lucide-react";
 import { motion, useScroll, useTransform } from "motion/react";
@@ -11,6 +12,9 @@ import { useLanguage } from "@/context/LanguageContext";
 const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { endpoint?: string, params?: any, headline?: string, themeColor?: string, customMovie?: any }) => {
   const [background, setBackground] = useState("");
   const [movie, setMovie] = useState<any>(null);
+  const [heroLoading, setHeroLoading] = useState(true);
+  const [heroError, setHeroError] = useState(false);
+  const [heroRequestId, setHeroRequestId] = useState(0);
   const [user, setUser] = useState<any>(null);
   const [isUserLoading, setIsUserLoading] = useState(true);
   const [customGreetingColor, setCustomGreetingColor] = useState<string | null>(null);
@@ -18,7 +22,7 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
   const [tempColor, setTempColor] = useState<string>("#ffffff");
   const router = useRouter();
   const { genres } = useSelector((state: any) => state.home);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 1000], [0, 400]);
   const opacity = useTransform(scrollY, [0, 500], [1, 0]);
@@ -50,62 +54,58 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
     fetchUser();
   }, []);
 
+  const paramsKey = JSON.stringify(params || {});
+  const excludesAnimation = Boolean(params?.without_genres?.includes("16"));
+
   useEffect(() => {
+    let cancelled = false;
+    setMovie(null);
+    setBackground("");
+    setHeroLoading(true);
+    setHeroError(false);
+
     if (customMovie) {
       setMovie(customMovie);
       setBackground(customMovie.backdrop_path ? `https://image.tmdb.org/t/p/original${customMovie.backdrop_path}` : "");
-      return;
+      setHeroLoading(false);
+      return () => { cancelled = true; };
     }
 
     const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
     const fetchEndpoint = endpoint || "/trending/all/day";
-    const fetchParams = { language: langParam, ...params };
+    const fetchParams = { language: langParam, ...JSON.parse(paramsKey) };
 
     fetchDataFromApi(fetchEndpoint, fetchParams).then((res) => {
-      let results = res?.results || [];
-      
-      // Filter out future releases and unwanted genres
-      const now = new Date();
-      results = results.filter((item: any) => {
+      const now = Date.now();
+      const results = (res?.results || []).filter((item: any) => {
         const dateStr = item.release_date || item.first_air_date;
-        if (!dateStr) return false;
-        if (new Date(dateStr) > now) return false;
-        
-        // Manually filter out animes if without_genres includes 16
-        if (params?.without_genres?.includes("16") && item.genre_ids?.includes(16)) {
-          return false;
-        }
-
-        return true;
+        if (!item.backdrop_path || !dateStr || Number.isNaN(Date.parse(dateStr)) || Date.parse(dateStr) > now) return false;
+        if (excludesAnimation && item.genre_ids?.includes(16)) return false;
+        return Boolean(item.title || item.name);
       });
+      if (cancelled) return;
+      setHeroLoading(false);
+      if (results.length === 0) {
+        setHeroError(true);
+        return;
+      }
 
-      if (results.length > 0) {
-        // Pick from top 15
-        const pool = results.slice(0, 15);
-        const currentHour = new Date().getHours();
-        const randomNum = Math.floor(Math.random() * pool.length);
-        const selectedIndex = (currentHour + randomNum) % pool.length;
-        const randomMovie = pool[selectedIndex];
-        
-        // Infer media_type from endpoint if not present
-        if (!randomMovie.media_type) {
-          if (fetchEndpoint.includes('/tv')) {
-            randomMovie.media_type = 'tv';
-          } else if (fetchEndpoint.includes('/movie')) {
-            randomMovie.media_type = 'movie';
-          }
-        }
-        
-        const bg = randomMovie?.backdrop_path 
-          ? `https://image.tmdb.org/t/p/original${randomMovie.backdrop_path}`
-          : "";
-          
-        setBackground(bg);
-        setMovie(randomMovie);
+      // The first eligible catalogue result is the featured pick. Stable ordering
+      // keeps the hero and screenshots consistent instead of selecting a random title.
+      const featured = { ...results[0] };
+      if (!featured.media_type) featured.media_type = fetchEndpoint.includes('/tv') ? 'tv' : 'movie';
+      setBackground(`https://image.tmdb.org/t/p/original${featured.backdrop_path}`);
+      setMovie(featured);
+    }).catch((error) => {
+      if (!cancelled) {
+        setHeroLoading(false);
+        setHeroError(true);
+        console.error("Unable to load featured catalogue title:", error);
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, customMovie]);
+
+    return () => { cancelled = true; };
+  }, [language, customMovie, endpoint, paramsKey, excludesAnimation, heroRequestId]);
 
   const getGenreNames = (genreIds: number[]) => {
     if (!genreIds || !genres) return [];
@@ -148,17 +148,11 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
   };
 
   return (
-    <div ref={containerRef} className="relative w-full h-[70vh] md:h-[85vh] min-h-[550px] md:min-h-[700px] overflow-hidden bg-black">
+    <section ref={containerRef} className="moveo-hero relative w-full h-[70vh] md:h-[85vh] min-h-[550px] md:min-h-[700px] overflow-hidden bg-black" aria-label={movie?.title || movie?.name || "MOVEO featured title"}>
       {/* Parallax Background */}
       {background && (
-        <motion.div
-          className="absolute inset-0 w-full h-[120%] -top-[10%]"
-          style={{ y, opacity }}
-        >
-          <div 
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: `url(${background})` }}
-          />
+        <motion.div className="absolute inset-0 -top-[10%] h-[120%]" style={{ y, opacity }}>
+          <Image src={background} alt="" fill priority sizes="100vw" className="object-cover object-center" referrerPolicy="no-referrer" />
         </motion.div>
       )}
 
@@ -248,21 +242,25 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
             </div>
           )}
 
+          {movie ? (
+          <>
           {/* Metadata Badge Row */}
           <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-4 text-xs md:text-sm xl:text-base font-medium">
             <span className="px-2 py-1 md:px-3 md:py-1 bg-white/10 backdrop-blur-md border border-white/20 rounded-md text-white uppercase tracking-wider flex items-center gap-2">
               <Film className="w-3 h-3 md:w-4 md:h-4" />
               {movie?.media_type === "tv" ? t.nav.tvShows : t.nav.movies}
             </span>
-            <span className="flex items-center gap-1 text-[#FFD700]">
-              <Star className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" />
-              {movie?.vote_average?.toFixed(1)}
-            </span>
-            <span className="text-zinc-300">
-              {movie?.release_date || movie?.first_air_date
-                ? new Date(movie.release_date || movie.first_air_date).getFullYear()
-                : 'N/A'}
-            </span>
+            {typeof movie?.vote_average === "number" && movie.vote_average > 0 && (
+              <span className="flex items-center gap-1 text-[#c7a878]">
+                <Star className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" />
+                {movie.vote_average.toFixed(1)}
+              </span>
+            )}
+            {(movie?.release_date || movie?.first_air_date) && (
+              <span className="text-zinc-300">
+                {new Date(movie.release_date || movie.first_air_date).getFullYear()}
+              </span>
+            )}
           </div>
 
           {/* Title */}
@@ -316,9 +314,20 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
               {t.home.moreInfo}
             </button>
           </div>
+          </>
+          ) : (
+            <div className="max-w-lg rounded-2xl border border-white/15 bg-black/50 p-5 text-white/80" role="status" aria-live="polite">
+              <p>{heroLoading ? (language === 'fr' ? "Chargement du titre à la une…" : "Loading featured title…") : (language === 'fr' ? "Impossible de charger le titre à la une." : "Unable to load the featured title.")}</p>
+              {heroError && (
+                <button type="button" onClick={() => setHeroRequestId((id) => id + 1)} className="mt-3 rounded-full border border-white/30 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                  {language === 'fr' ? "Réessayer" : "Try again"}
+                </button>
+              )}
+            </div>
+          )}
         </motion.div>
       </div>
-    </div>
+    </section>
   );
 };
 

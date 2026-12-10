@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import ContentWrapper from "@/components/ContentWrapper";
 import Image from "next/image";
-import { Loader2, Trash2, Play } from "lucide-react";
+import { Loader2, Trash2, Play, Film } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function MyList() {
@@ -76,9 +76,7 @@ export default function MyList() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
             {list.map((item) => {
-              const posterUrl = item.poster_path
-                ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
-                : "https://picsum.photos/seed/poster/500/750";
+              const posterUrl = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : null;
 
               return (
                 <div
@@ -86,13 +84,7 @@ export default function MyList() {
                   className="relative group cursor-pointer rounded-xl overflow-hidden aspect-[2/3] bg-[#141414]"
                   onClick={() => router.push(`/${item.media_type}/${item.media_id}`)}
                 >
-                  <Image
-                    src={posterUrl}
-                    alt={item.title}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    referrerPolicy="no-referrer"
-                  />
+                  {posterUrl ? <Image src={posterUrl} alt={`${item.title} poster`} fill sizes="(max-width: 640px) 48vw, 20vw" className="object-cover transition-transform duration-500 group-hover:scale-110" referrerPolicy="no-referrer" /> : <Film className="absolute inset-0 m-auto h-10 w-10 text-white/25" aria-hidden="true" />}
                   
                   {/* Persistent Mobile Overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 sm:hidden flex flex-col justify-between p-2">

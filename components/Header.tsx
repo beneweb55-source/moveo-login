@@ -19,6 +19,7 @@ const Header = () => {
   const [results, setResults] = useState<any[]>([]);
   const [aiReasoning, setAiReasoning] = useState("");
   const [loading, setLoading] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -29,6 +30,10 @@ const Header = () => {
   const router = useRouter();
   const pathname = usePathname();
   const searchRef = useRef<HTMLDivElement>(null);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileSearchTriggerRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuDialogRef = useRef<HTMLDivElement>(null);
+  const mobileSearchDialogRef = useRef<HTMLDivElement>(null);
   const { language, t, toggleLanguage } = useLanguage();
 
   const [showMobileSearch, setShowMobileSearch] = useState(false);
@@ -121,6 +126,49 @@ const Header = () => {
     return () => window.removeEventListener("scroll", controlNavbar);
   }, [lastScrollY, showSearchDropdown, showUserDropdown]);
 
+  // Mobile overlays behave as modal dialogs for keyboard and assistive-tech users.
+  useEffect(() => {
+    const dialog = isMobileMenuOpen ? mobileMenuDialogRef.current : showMobileSearch ? mobileSearchDialogRef.current : null;
+    const menuTrigger = mobileMenuTriggerRef.current;
+    const searchTrigger = mobileSearchTriggerRef.current;
+    if (!dialog) return;
+
+    const getFocusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter((element) => element.getAttribute("aria-hidden") !== "true");
+    getFocusable()[0]?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (isMobileMenuOpen) setIsMobileMenuOpen(false);
+        else setShowMobileSearch(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = getFocusable();
+      if (!focusable.length) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      if (isMobileMenuOpen) menuTrigger?.focus();
+      if (showMobileSearch) searchTrigger?.focus();
+    };
+  }, [isMobileMenuOpen, showMobileSearch]);
+
   // Handle click outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -147,6 +195,7 @@ const Header = () => {
       }
 
       setLoading(true);
+      setSearchFailed(false);
       setShowSearchDropdown(true);
       try {
         const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
@@ -189,7 +238,9 @@ const Header = () => {
           );
         setResults(filteredResults.slice(0, 5)); // Show top 5 results
       } catch (err) {
-        console.error(err);
+        setResults([]);
+        setSearchFailed(true);
+        console.error("Unable to load search suggestions:", err);
       } finally {
         setLoading(false);
       }
@@ -268,7 +319,7 @@ const Header = () => {
   return (
     <>
       <header
-        className={`fixed top-0 w-full h-16 xl:h-20 z-50 transition-all duration-300 ease-in-out ${
+        className={`moveo-header fixed top-0 w-full h-16 xl:h-20 z-50 transition-all duration-300 ease-in-out ${
         show === "top"
           ? "bg-gradient-to-b from-black/80 to-transparent backdrop-blur-sm"
           : show === "show"
@@ -280,7 +331,10 @@ const Header = () => {
         {/* Left Section: Mobile Menu Toggle & Logo */}
         <div className="flex items-center gap-4">
           {/* Hamburger Menu (Mobile/Tablet) */}
-          <button 
+          <button
+            ref={mobileMenuTriggerRef}
+            type="button"
+            aria-expanded={isMobileMenuOpen}
             className="xl:hidden p-1.5 -ml-1.5 text-white/80 hover:text-white transition-colors"
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label={language === 'fr' ? 'Ouvrir le menu' : 'Open menu'}
@@ -300,16 +354,16 @@ const Header = () => {
             invisible to a screen-reader's link list. `hidden xl:flex` moved from
             the <ul> to the <nav> so this occupies the same slot in the header
             row as before and the layout is unchanged. */}
-        <nav aria-label="Navigation principale" className="hidden xl:flex">
+        <nav aria-label={language === "fr" ? "Navigation principale" : "Main navigation"} className="hidden xl:flex">
           <ul className="flex items-center gap-6 font-medium text-sm text-white/80">
-            <li><Link href="/" className="hover:text-white transition-colors">{t.nav.home}</Link></li>
-            <li><Link href="/films" className="hover:text-white transition-colors">{t.nav.movies}</Link></li>
-            <li><Link href="/series" className="hover:text-white transition-colors">{t.nav.tvShows}</Link></li>
-            <li><Link href="/animes" className="hover:text-white transition-colors">{t.nav.animes}</Link></li>
-            <li><Link href="/kdrama" className="hover:text-white transition-colors">{t.nav.kdramas}</Link></li>
-            <li><Link href="/turkiye" className="hover:text-white transition-colors">Turquie</Link></li>
+            <li><Link href="/" aria-current={pathname === "/" ? "page" : undefined} className="hover:text-white transition-colors">{t.nav.home}</Link></li>
+            <li><Link href="/films" aria-current={pathname === "/films" ? "page" : undefined} className="hover:text-white transition-colors">{t.nav.movies}</Link></li>
+            <li><Link href="/series" aria-current={pathname === "/series" ? "page" : undefined} className="hover:text-white transition-colors">{t.nav.tvShows}</Link></li>
+            <li><Link href="/animes" aria-current={pathname === "/animes" ? "page" : undefined} className="hover:text-white transition-colors">{t.nav.animes}</Link></li>
+            <li><Link href="/kdrama" aria-current={pathname === "/kdrama" ? "page" : undefined} className="hover:text-white transition-colors">{t.nav.kdramas}</Link></li>
+            <li><Link href="/turkiye" aria-current={pathname === "/turkiye" ? "page" : undefined} className="hover:text-white transition-colors">Turquie</Link></li>
             {user && (
-              <li><Link href="/my-list" className="hover:text-white transition-colors">{t.nav.myList}</Link></li>
+              <li><Link href="/my-list" aria-current={pathname === "/my-list" ? "page" : undefined} className="hover:text-white transition-colors">{t.nav.myList}</Link></li>
             )}
           </ul>
         </nav>
@@ -317,7 +371,10 @@ const Header = () => {
         {/* Center/Right Section: Search */}
         <div className="flex-1 flex justify-end xl:justify-center max-w-2xl transition-all duration-500 ease-in-out relative" ref={searchRef}>
           {/* Mobile Search Icon */}
-          <button 
+          <button
+            ref={mobileSearchTriggerRef}
+            type="button"
+            aria-expanded={showMobileSearch}
             className="xl:hidden p-2 text-white/80 hover:text-white transition-colors"
             onClick={() => setShowMobileSearch(true)}
             aria-label={language === 'fr' ? 'Rechercher' : 'Search'}
@@ -326,7 +383,7 @@ const Header = () => {
           </button>
 
           {/* Desktop Search Bar */}
-          <form onSubmit={handleSearchSubmit} className="hidden xl:block relative group w-full">
+          <form role="search" aria-label={language === "fr" ? "Recherche" : "Search"} onSubmit={handleSearchSubmit} className="hidden xl:block relative group w-full">
             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
               <Search className="h-5 w-5 text-white/50 group-focus-within:text-white transition-colors" />
             </div>
@@ -335,6 +392,7 @@ const Header = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => query.trim() && setShowSearchDropdown(true)}
+              aria-label={t.nav.searchPlaceholder}
               placeholder={t.nav.searchPlaceholder}
               className="w-full bg-white/10 border border-white/10 rounded-full py-2.5 pl-12 pr-10 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-white/30 focus:bg-black/80 transition-all duration-300"
             />
@@ -387,11 +445,11 @@ const Header = () => {
                       const isMovie = item.media_type === "movie" || (!item.media_type && !isPerson);
                       const title = item.title || item.name;
                       const date = item.release_date || item.first_air_date;
-                      const year = date ? new Date(date).getFullYear() : (isPerson ? item.known_for_department : "N/A");
+                      const year = date ? new Date(date).getFullYear() : (isPerson ? item.known_for_department : null);
                       const rating = item.vote_average ? item.vote_average.toFixed(1) : "NR";
-                      const posterUrl = isPerson
-                        ? (item.profile_path ? `https://image.tmdb.org/t/p/w92${item.profile_path}` : "https://picsum.photos/seed/poster/92/138")
-                        : (item.poster_path ? `https://image.tmdb.org/t/p/w92${item.poster_path}` : "https://picsum.photos/seed/poster/92/138");
+const posterUrl = isPerson
+                      ? (item.profile_path ? `https://image.tmdb.org/t/p/w92${item.profile_path}` : "")
+                      : (item.poster_path ? `https://image.tmdb.org/t/p/w92${item.poster_path}` : "");
 
                       return (
                         <div 
@@ -400,15 +458,18 @@ const Header = () => {
                             router.push(`/${isPerson ? "person" : isMovie ? "movie" : "tv"}/${item.id}`);
                             setShowSearchDropdown(false);
                           }}
-                          className="flex items-center gap-4 p-3 hover:bg-white/5 cursor-pointer transition-colors border-b border-white/5 last:border-0"
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push(`/${isPerson ? "person" : isMovie ? "movie" : "tv"}/${item.id}`); setShowSearchDropdown(false); } }}
+                          className="flex items-center gap-4 p-3 hover:bg-white/5 focus-visible:bg-white/10 focus-visible:outline-none cursor-pointer transition-colors border-b border-white/5 last:border-0"
                         >
                           <div className={`relative flex-shrink-0 bg-[#2a2a2a] overflow-hidden ${isPerson ? 'w-12 h-12 rounded-full' : 'w-12 h-16 rounded'}`}>
-                            <Image src={posterUrl} alt={title} fill className="object-cover" referrerPolicy="no-referrer" />
+                            {posterUrl ? <Image src={posterUrl} alt={title} fill className="object-cover" sizes="48px" referrerPolicy="no-referrer" /> : <Film className="m-auto h-5 w-5 text-white/30" aria-hidden="true" />}
                           </div>
                           <div className="flex flex-col flex-1 min-w-0">
                             <h4 className="text-white font-medium text-sm truncate">{title}</h4>
                             <div className="flex items-center gap-2 text-xs text-white/50 mt-1">
-                              <span>{year}</span>
+                              {year && <span>{year}</span>}
                               {!isPerson && (
                                 <>
                                   <span>•</span>
@@ -433,6 +494,10 @@ const Header = () => {
                     >
                       {t.nav.searchResults} &quot;{query}&quot;
                     </div>
+                  </div>
+                ) : searchFailed ? (
+                  <div className="p-6 text-center text-amber-100/80 text-sm" role="status" aria-live="polite">
+                    {language === "fr" ? "Les suggestions ne sont pas disponibles. Appuie sur Entrée pour ouvrir la recherche et réessayer." : "Suggestions are unavailable. Press Enter to open search and try again."}
                   </div>
                 ) : (
                   <div className="p-6 text-center text-white/50 text-sm">
@@ -540,23 +605,30 @@ const Header = () => {
     <AnimatePresence>
       {showMobileSearch && (
         <motion.div
+          ref={mobileSearchDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={language === "fr" ? "Recherche" : "Search"}
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
           className="xl:hidden fixed inset-0 bg-black z-[100] flex flex-col"
         >
             <div className="flex items-center gap-3 p-4 border-b border-white/10">
-              <button 
+              <button
+                type="button"
+                aria-label={language === "fr" ? "Fermer la recherche" : "Close search"}
                 onClick={() => { setShowMobileSearch(false); setQuery(""); }}
                 className="p-2 text-white/70 hover:text-white"
               >
                 <ArrowLeft className="w-6 h-6" />
               </button>
-              <form onSubmit={(e) => { handleSearchSubmit(e); setShowMobileSearch(false); }} className="flex-1 relative">
+              <form role="search" aria-label={language === "fr" ? "Recherche" : "Search"} onSubmit={(e) => { handleSearchSubmit(e); setShowMobileSearch(false); }} className="flex-1 relative">
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
+                  aria-label={t.nav.searchPlaceholder}
                   placeholder={t.nav.searchPlaceholder}
                   autoFocus
                   className="w-full bg-transparent text-white placeholder:text-white/50 focus:outline-none text-lg"
@@ -585,10 +657,11 @@ const Header = () => {
                     const isPerson = item.media_type === "person";
                     const isMovie = item.media_type === "movie" || (!item.media_type && !isPerson);
                     const title = item.title || item.name;
-                    const year = (item.release_date || item.first_air_date) ? new Date(item.release_date || item.first_air_date).getFullYear() : "N/A";
+                    const date = item.release_date || item.first_air_date;
+                    const year = date ? new Date(date).getFullYear() : null;
                     const posterUrl = isPerson
-                      ? (item.profile_path ? `https://image.tmdb.org/t/p/w92${item.profile_path}` : "https://picsum.photos/seed/poster/92/138")
-                      : (item.poster_path ? `https://image.tmdb.org/t/p/w92${item.poster_path}` : "https://picsum.photos/seed/poster/92/138");
+                      ? (item.profile_path ? `https://image.tmdb.org/t/p/w92${item.profile_path}` : "")
+                      : (item.poster_path ? `https://image.tmdb.org/t/p/w92${item.poster_path}` : "");
 
                     return (
                       <div 
@@ -598,18 +671,25 @@ const Header = () => {
                           setShowMobileSearch(false);
                           setQuery("");
                         }}
-                        className="flex items-center gap-4"
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); router.push(`/${isPerson ? "person" : isMovie ? "movie" : "tv"}/${item.id}`); setShowMobileSearch(false); setQuery(""); } }}
+                        className="flex items-center gap-4 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--moveo-accent)]"
                       >
-                        <div className={`relative flex-shrink-0 bg-[#2a2a2a] overflow-hidden ${isPerson ? 'w-12 h-12 rounded-full' : 'w-12 h-16 rounded'}`}>
-                          <Image src={posterUrl} alt={title} fill className="object-cover" referrerPolicy="no-referrer" />
+                        <div className={`relative flex flex-shrink-0 items-center justify-center bg-[#2a2a2a] overflow-hidden ${isPerson ? 'w-12 h-12 rounded-full' : 'w-12 h-16 rounded'}`}>
+                          {posterUrl ? <Image src={posterUrl} alt={title} fill className="object-cover" sizes="48px" referrerPolicy="no-referrer" /> : <Film className="m-auto h-5 w-5 text-white/30" aria-hidden="true" />}
                         </div>
                         <div className="flex flex-col">
                           <h4 className="text-white font-medium">{title}</h4>
-                          <span className="text-sm text-white/50">{year} • {isPerson ? 'Person' : (isMovie ? 'Movie' : 'TV')}</span>
+                          <span className="text-sm text-white/50">{year ? `${year} • ` : ""}{isPerson ? 'Person' : (isMovie ? 'Movie' : 'TV')}</span>
                         </div>
                       </div>
                     );
                   })}
+                </div>
+              ) : query && searchFailed ? (
+                <div className="text-center text-amber-100/80 mt-8" role="status" aria-live="polite">
+                  {language === "fr" ? "Les suggestions ne sont pas disponibles. Valide la recherche pour réessayer." : "Suggestions are unavailable. Submit the search to try again."}
                 </div>
               ) : query ? (
                 <div className="text-center text-white/50 mt-8">
@@ -636,6 +716,10 @@ const Header = () => {
             
             {/* Drawer */}
             <motion.div
+              ref={mobileMenuDialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={language === "fr" ? "Menu de navigation" : "Navigation menu"}
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
@@ -696,27 +780,27 @@ const Header = () => {
 
               {/* Navigation Links (Mobile) */}
               <div className="flex-1 py-4 flex flex-col gap-1 px-3">
-                <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
+                <Link href="/" aria-current={pathname === "/" ? "page" : undefined} onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
                   <Home className="w-5 h-5 text-white/50" />
                   <span className="font-medium">{t.nav.home}</span>
                 </Link>
-                <button onClick={() => { navigationHandler("movie"); setIsMobileMenuOpen(false); }} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors w-full text-left">
+                <button type="button" aria-current={pathname === "/films" ? "page" : undefined} onClick={() => { navigationHandler("movie"); setIsMobileMenuOpen(false); }} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors w-full text-left">
                   <Film className="w-5 h-5 text-white/50" />
                   <span className="font-medium">{t.nav.movies}</span>
                 </button>
-                <button onClick={() => { navigationHandler("tv"); setIsMobileMenuOpen(false); }} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors w-full text-left">
+                <button type="button" aria-current={pathname === "/series" ? "page" : undefined} onClick={() => { navigationHandler("tv"); setIsMobileMenuOpen(false); }} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors w-full text-left">
                   <Tv className="w-5 h-5 text-white/50" />
                   <span className="font-medium">{t.nav.tvShows}</span>
                 </button>
-                <Link href="/animes" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
+                <Link href="/animes" aria-current={pathname === "/animes" ? "page" : undefined} onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
                   <Sparkles className="w-5 h-5 text-white/50" />
                   <span className="font-medium">{t.nav.animes}</span>
                 </Link>
-                <Link href="/kdrama" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
+                <Link href="/kdrama" aria-current={pathname === "/kdrama" ? "page" : undefined} onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
                   <Globe className="w-5 h-5 text-white/50" />
                   <span className="font-medium">{t.nav.kdramas}</span>
                 </Link>
-                <Link href="/turkiye" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
+                <Link href="/turkiye" aria-current={pathname === "/turkiye" ? "page" : undefined} onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
                   <Globe className="w-5 h-5 text-amber-200/70" />
                   <span className="font-medium">Turquie</span>
                 </Link>
@@ -724,16 +808,16 @@ const Header = () => {
                 {user && (
                   <>
                     <div className="h-px bg-white/10 my-2 mx-4" />
-                    <Link href="/my-list" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
+                    <Link href="/my-list" aria-current={pathname === "/my-list" ? "page" : undefined} onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
                       <Bookmark className="w-5 h-5 text-white/50" />
                       <span className="font-medium">{t.nav.myList}</span>
                     </Link>
-                    <Link href="/profile" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
+                    <Link href="/profile" aria-current={pathname === "/profile" ? "page" : undefined} onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-white/5 text-white/80 hover:text-white transition-colors">
                       <User className="w-5 h-5 text-white/50" />
                       <span className="font-medium">{t.nav.profile}</span>
                     </Link>
                     {user.permissions?.includes('access_admin_panel') && (
-                      <Link href="/admin" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-red-500/10 text-red-500 transition-colors">
+                      <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined} onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-4 px-4 py-3 rounded-xl hover:bg-red-500/10 text-red-500 transition-colors">
                         <Shield className="w-5 h-5" />
                         <span className="font-medium">Panel Admin</span>
                       </Link>

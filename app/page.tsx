@@ -21,6 +21,8 @@ export default function Home() {
   const [popularMovies, setPopularMovies] = useState<any[]>([]);
   const [topRatedTv, setTopRatedTv] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [homeError, setHomeError] = useState(false);
+  const [reloadSeed, setReloadSeed] = useState(0);
   const { language, t } = useLanguage();
   const profile = useMoveoCore();
   const [customHero, setCustomHero] = useState<any>(null);
@@ -108,6 +110,7 @@ export default function Home() {
   useEffect(() => {
     const fetchAllData = async () => {
       setLoading(true);
+      setHomeError(false);
       try {
         const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
         
@@ -163,6 +166,7 @@ export default function Home() {
         console.log('Home page - triggering AI recommendation with:', [...rawTrending, ...rawTopFrance, ...rawPopularMovies, ...rawTopRatedTv].slice(0, 10));
       } catch (error) {
         console.error("Failed to fetch homepage data:", error);
+        setHomeError(true);
       } finally {
         setLoading(false);
       }
@@ -171,7 +175,7 @@ export default function Home() {
     if (profile.id) {
         fetchAllData();
     }
-  }, [language, profile]);
+  }, [language, profile, reloadSeed]);
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col overflow-x-hidden">
@@ -188,7 +192,17 @@ export default function Home() {
         customMovie={customHero}
       />
       
-      <main className="flex-1 relative z-20 w-full pb-40">
+      <section className="moveo-home flex-1 relative z-20 w-full pb-40">
+        {homeError && (
+          <div role="alert" className="mx-auto mt-6 max-w-[1480px] px-4 sm:px-8 lg:px-12">
+            <div className="flex flex-col gap-3 border border-red-900/60 bg-red-950/30 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-white/80">{language === "fr" ? "Le catalogue n’a pas pu être chargé. Vérifie ta connexion puis réessaie." : "The catalogue could not be loaded. Check your connection and try again."}</p>
+              <button type="button" onClick={() => setReloadSeed((value) => value + 1)} className="min-h-11 border border-white/20 px-4 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-offset-4">
+                {language === "fr" ? "Réessayer" : "Try again"}
+              </button>
+            </div>
+          </div>
+        )}
         {/* Reprendre la lecture (History) immediately after Hero */}
         <div className="max-w-[1800px] mx-auto px-4 sm:px-8 lg:px-12 relative z-40 -mt-12 md:-mt-20 mb-12">
           <HistorySection />
@@ -206,54 +220,29 @@ export default function Home() {
         {/* Other Sections - Carousels */}
         <div className="max-w-[1800px] mx-auto px-4 sm:px-8 lg:px-12 space-y-24 md:space-y-40">
           {pinnedSections.length > 0 ? (
-            pinnedSections.map((section) => (
-              <Carousel 
+            pinnedSections.filter((section) => loading || (sectionData[section.id]?.length ?? 0) > 0).map((section) => (
+              <Carousel
                 key={section.id}
-                title={section.title} 
-                data={sectionData[section.id] || []} 
-                loading={!sectionData[section.id]} 
-                endpoint={section.endpoint.includes('/tv/') || section.endpoint.startsWith('tv/') ? 'tv' : 'movie'} 
+                title={section.title}
+                data={sectionData[section.id] || []}
+                loading={!sectionData[section.id]}
+                endpoint={section.endpoint.includes('/tv/') || section.endpoint.startsWith('tv/') ? 'tv' : 'movie'}
               />
             ))
           ) : (
             <>
-              <Carousel 
-                title={t.home.top10} 
-                data={topFrance.slice(0, 10)} 
-                loading={loading} 
-                endpoint="movie" 
-              />
-              <Carousel 
-                title="Animes" 
-                data={sectionData['animes'] || []} 
-                loading={loading} 
-                endpoint="tv" 
-              />
-              <Carousel 
-                title="K-Dramas" 
-                data={sectionData['kdramas'] || []} 
-                loading={loading} 
-                endpoint="tv" 
-              />
-              <Carousel 
-                title={t.home.popularMovies} 
-                data={popularMovies} 
-                loading={loading} 
-                endpoint="movie" 
-              />
-              <Carousel 
-                title={t.home.popularTv} 
-                data={topRatedTv} 
-                loading={loading} 
-                endpoint="tv" 
-              />
+              {(loading || topFrance.length > 0) && <Carousel title={t.home.top10} data={topFrance.slice(0, 10)} loading={loading} endpoint="movie" href="/films" viewLabel={language === "fr" ? "Tout voir" : "See all"} />}
+              {(loading || Boolean(sectionData['animes']?.length)) && <Carousel title="Animes" data={sectionData['animes'] || []} loading={loading} endpoint="tv" href="/animes" viewLabel={language === "fr" ? "Tout voir" : "See all"} />}
+              {(loading || Boolean(sectionData['kdramas']?.length)) && <Carousel title="K-Dramas" data={sectionData['kdramas'] || []} loading={loading} endpoint="tv" href="/kdrama" viewLabel={language === "fr" ? "Tout voir" : "See all"} />}
+              {(loading || popularMovies.length > 0) && <Carousel title={t.home.popularMovies} data={popularMovies} loading={loading} endpoint="movie" href="/films" viewLabel={language === "fr" ? "Tout voir" : "See all"} />}
+              {(loading || topRatedTv.length > 0) && <Carousel title={t.home.popularTv} data={topRatedTv} loading={loading} endpoint="tv" href="/series" viewLabel={language === "fr" ? "Tout voir" : "See all"} />}
             </>
           )}
         </div>
 
         {/* Call to Action */}
         <CTA />
-      </main>
+      </section>
     </div>
   );
 }

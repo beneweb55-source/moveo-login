@@ -192,9 +192,7 @@ export default function PersonDetails() {
     );
   }
 
-  const profileUrl = data?.profile_path
-    ? `https://image.tmdb.org/t/p/w500${data.profile_path}`
-    : `https://picsum.photos/seed/${id}/400/600`;
+  const profileUrl = data?.profile_path ? `https://image.tmdb.org/t/p/w500${data.profile_path}` : null;
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-white font-sans selection:bg-[#E50914] selection:text-white pb-20 overflow-x-hidden">
@@ -223,13 +221,7 @@ export default function PersonDetails() {
                     transition={{ duration: 0.8 }}
                     className="relative aspect-[2/3] w-[250px] md:w-full mx-auto md:mx-0 rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/10 group"
                 >
-                    <Image
-                        src={profileUrl}
-                        alt={data?.name}
-                        fill
-                        className="object-cover transition-transform duration-700 group-hover:scale-105"
-                        referrerPolicy="no-referrer"
-                    />
+                    {profileUrl ? <Image src={profileUrl} alt={data?.name ? `Portrait of ${data.name}` : "Profile portrait"} fill sizes="(max-width: 768px) 250px, 350px" className="object-cover transition-transform duration-700 group-hover:scale-105" referrerPolicy="no-referrer" /> : <span className="absolute inset-0 grid place-items-center bg-[var(--moveo-surface)] text-6xl font-semibold text-white/25" aria-hidden="true">{data?.name?.slice(0, 1) || "?"}</span>}
                 </motion.div>
 
                 {/* Info */}

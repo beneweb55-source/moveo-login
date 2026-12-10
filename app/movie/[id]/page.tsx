@@ -24,6 +24,8 @@ export default function MovieDetails() {
   const langParam = language === "fr" ? "fr-FR" : "en-US";
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [playerKey, setPlayerKey] = useState(0);
   const playerRef = useRef<HTMLDivElement>(null);
   const [showTrailer, setShowTrailer] = useState(false);
@@ -46,6 +48,8 @@ export default function MovieDetails() {
   useEffect(() => {
     const fetchDetails = async () => {
       setLoading(true);
+      setLoadFailed(false);
+      setData(null);
       try {
         const res = await fetchDataFromApi(`/movie/${id}`, { 
           language: langParam,
@@ -54,12 +58,13 @@ export default function MovieDetails() {
         setData(res);
       } catch (error) {
         console.error("Error fetching details:", error);
+        setLoadFailed(true);
       } finally {
         setLoading(false);
       }
     };
     fetchDetails();
-  }, [id, langParam]);
+  }, [id, langParam, loadAttempt]);
 
   const scrollToPlayer = () => {
     playerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -127,19 +132,18 @@ export default function MovieDetails() {
 
   if (!data || data.error) {
     return (
-      <div className="w-full h-screen bg-[#0A0A0A] flex flex-col items-center justify-center text-white">
-        <h1 className="text-4xl font-bold mb-4">Contenu indisponible</h1>
-        <p className="text-white/60 mb-8">Ce contenu a été retiré ou n&apos;existe pas.</p>
-        <button onClick={() => router.push('/')} className="px-6 py-3 bg-[#E50914] rounded-full font-bold hover:bg-red-700 transition-colors">
-          Retour à l&apos;accueil
-        </button>
-      </div>
+      <section className="min-h-screen bg-[#0A0A0A] px-5 text-white flex flex-col items-center justify-center text-center" aria-labelledby="detail-load-title">
+        <h1 id="detail-load-title" className="mb-4 text-3xl font-bold sm:text-4xl">{loadFailed ? (language === "fr" ? "Impossible de charger ce titre" : "Could not load this title") : (language === "fr" ? "Contenu indisponible" : "Title unavailable")}</h1>
+        <p role="alert" className="mb-8 max-w-xl text-white/65">{loadFailed ? (language === "fr" ? "La requête du catalogue a échoué. Vérifie la connexion ou la configuration du service, puis réessaie." : "The catalogue request failed. Check the service connection or configuration, then try again.") : (language === "fr" ? "Les informations de ce titre ne sont pas disponibles." : "Details for this title are not available.")}</p>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-md bg-[#E50914] px-6 py-3 font-bold transition-colors hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{language === "fr" ? "Réessayer" : "Try again"}</button>
+          <button type="button" onClick={() => router.push('/')} className="min-h-11 rounded-md border border-white/25 px-6 py-3 font-bold transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{language === "fr" ? "Retour à l’accueil" : "Back to home"}</button>
+        </div>
+      </section>
     );
   }
 
-  const backdropUrl = data?.backdrop_path
-    ? `https://image.tmdb.org/t/p/original${data.backdrop_path}`
-    : "https://picsum.photos/seed/backdrop/1920/1080";
+  const backdropUrl = data?.backdrop_path ? `https://image.tmdb.org/t/p/original${data.backdrop_path}` : null;
 
   const posterUrl = data?.poster_path
     ? `https://image.tmdb.org/t/p/w500${data.poster_path}`
@@ -147,10 +151,10 @@ export default function MovieDetails() {
 
   const releaseDate = data?.release_date;
   const year = releaseDate ? new Date(releaseDate).getFullYear() : "";
-  const rating = data?.vote_average ? data.vote_average.toFixed(1) : "NR";
-  const hours = Math.floor(data?.runtime / 60);
-  const minutes = data?.runtime % 60;
-  const runtime = `${hours}h ${minutes}m`;
+  const rating = typeof data?.vote_average === "number" && data.vote_average > 0 ? data.vote_average.toFixed(1) : null;
+  const hours = Number.isFinite(data?.runtime) && data.runtime > 0 ? Math.floor(data.runtime / 60) : null;
+  const minutes = hours === null ? null : data.runtime % 60;
+  const runtime = hours === null ? null : `${hours}h ${minutes}m`;
 
   const cast = data?.credits?.cast?.slice(0, 10) || [];
   
@@ -161,7 +165,7 @@ export default function MovieDetails() {
   const recommendations = data?.recommendations?.results?.slice(0, 10) || [];
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-[#E50914] selection:text-white pb-20 overflow-x-hidden">
+    <div className="moveo-detail min-h-screen bg-black text-white font-sans selection:bg-[#E50914] selection:text-white pb-20 overflow-x-hidden">
       {/*
         THE TITLE AND THE POSTER ARE NOT DECORATION HERE.
 
@@ -201,18 +205,11 @@ export default function MovieDetails() {
       </motion.nav>
 
       {/* Hero Section */}
-      <div className="relative w-full min-h-[60vh] md:min-h-[70vh] xl:min-h-[85vh] flex items-start pt-20 pb-12 xl:items-start xl:pt-32 xl:pb-12">
+      <section className="moveo-detail-hero relative w-full min-h-[60vh] md:min-h-[70vh] xl:min-h-[85vh] flex items-start pt-20 pb-12 xl:items-start xl:pt-32 xl:pb-12">
         {/* Parallax Backdrop */}
         <div className="absolute inset-0 overflow-hidden">
             <motion.div style={{ y }} className="relative w-full h-[120%] -top-[10%]">
-                <Image
-                    src={backdropUrl}
-                    alt="Backdrop"
-                    fill
-                    className="object-cover opacity-40 blur-[2px]"
-                    priority
-                    referrerPolicy="no-referrer"
-                />
+                {backdropUrl && <Image src={backdropUrl} alt={`${data?.title} backdrop`} fill sizes="100vw" className="object-cover opacity-45 blur-[1px]" priority referrerPolicy="no-referrer" />}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/50 to-transparent" />
             </motion.div>
@@ -225,7 +222,7 @@ export default function MovieDetails() {
                     initial={{ opacity: 0, scale: 0.9, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-                    className="hidden xl:block relative aspect-[2/3] rounded-[2.5rem] overflow-hidden shadow-[0_40px_80px_-15px_rgba(0,0,0,0.8)] border border-white/10 group"
+                    className="moveo-detail-poster relative aspect-[2/3] w-[145px] sm:w-[190px] xl:w-full xl:max-w-[320px] mx-auto xl:mx-0 rounded-lg overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,.55)] border border-white/10 group"
                 >
                      {posterUrl ? (
                         <Image
@@ -274,18 +271,9 @@ export default function MovieDetails() {
                         )}
 
                         <div className="flex flex-wrap items-center gap-4 md:gap-8 text-xs md:text-sm xl:text-lg font-black text-white/60 mb-10 md:mb-16">
-                            <div className="flex items-center gap-2 md:gap-3 bg-white/5 px-4 py-2 rounded-2xl border border-white/10 backdrop-blur-2xl">
-                                <Star className="w-4 h-4 md:w-5 md:h-5 text-yellow-500 fill-yellow-500" />
-                                <span className="text-white">{rating}</span>
-                            </div>
-                            <div className="flex items-center gap-2 md:gap-3">
-                                <Calendar className="w-4 h-4 md:w-5 md:h-5 text-[#E50914]" />
-                                <span className="tracking-widest">{year}</span>
-                            </div>
-                            <div className="flex items-center gap-2 md:gap-3">
-                                <Clock className="w-4 h-4 md:w-5 md:h-5 text-[#E50914]" />
-                                <span className="tracking-widest">{runtime}</span>
-                            </div>
+                            {rating && <div className="flex items-center gap-2 md:gap-3 bg-white/5 px-3 py-2 rounded-md border border-white/10"><Star className="w-4 h-4 text-[var(--moveo-gold)] fill-current" /><span className="text-white">{rating}</span></div>}
+                            {year && <div className="flex items-center gap-2 md:gap-3"><Calendar className="w-4 h-4 text-[var(--moveo-accent)]" /><span className="tracking-wide">{year}</span></div>}
+                            {runtime && <div className="flex items-center gap-2 md:gap-3"><Clock className="w-4 h-4 text-[var(--moveo-accent)]" /><span className="tracking-wide">{runtime}</span></div>}
                         </div>
 
                         {/* Actions */}
@@ -355,10 +343,10 @@ export default function MovieDetails() {
                 </div>
             </div>
         </ContentWrapper>
-      </div>
+      </section>
 
       {/* Player Section */}
-      <div ref={playerRef} className="relative z-20 bg-[#0A0A0A]">
+      <div ref={playerRef} className="moveo-player-section relative z-20 bg-[#0A0A0A]">
         <ContentWrapper>
             <div className="py-20 border-t border-white/5 mt-10">
                 <div className="flex items-center justify-between mb-8">

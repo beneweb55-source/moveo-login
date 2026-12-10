@@ -183,7 +183,11 @@ const StartedEpisodes = ({ id, season, episode }: StartedEpisodesProps) => {
   }, [id, season, episode]);
 
   useEffect(() => {
-    void load();
+    // Defer the initial storage/network read until after the mounting effect.
+    // Apart from keeping effects focused on external synchronization, this also
+    // leaves the server and the first hydrated render with the same empty UI.
+    const timer = window.setTimeout(() => { void load(); }, 0);
+    return () => window.clearTimeout(timer);
   }, [load]);
 
   // Re-read when the history changes by a direct action. Playback does not fire
