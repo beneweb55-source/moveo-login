@@ -1,16 +1,19 @@
 import React, { useRef } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import MovieCard from "./MovieCard";
+import Link from "next/link";
 
 interface CarouselProps {
   data: any[];
   loading: boolean;
   endpoint?: string;
   title?: string;
+  href?: string;
+  viewLabel?: string;
   renderItem?: (item: any) => React.ReactNode;
 }
 
-const Carousel = ({ data, loading, endpoint, title, renderItem }: CarouselProps) => {
+const Carousel = ({ data, loading, endpoint, title, href, viewLabel, renderItem }: CarouselProps) => {
   const carouselContainer = useRef<HTMLDivElement>(null);
 
   const navigation = (dir: string) => {
@@ -41,22 +44,23 @@ const Carousel = ({ data, loading, endpoint, title, renderItem }: CarouselProps)
   };
 
   return (
-    <div className="relative mb-10 sm:mb-16">
+    <section className="moveo-carousel relative mb-10 sm:mb-16" aria-label={title}>
       {title && (
-        <h2 className="text-2xl sm:text-4xl font-black mb-8 sm:mb-10 text-white flex items-center gap-3 uppercase tracking-tighter px-4 sm:px-0">
-          <span className="w-1.5 h-8 sm:h-10 bg-[#E50914] rounded-full"></span>
-          {title}
-        </h2>
+        <div className="moveo-row-head flex items-center justify-between px-4 sm:px-0">
+          <h2 className="moveo-section-title text-2xl sm:text-4xl font-black mb-8 sm:mb-10 text-white flex items-center gap-3 uppercase tracking-tighter">
+            <span className="w-1.5 h-8 sm:h-10 bg-[#E50914] rounded-full"></span>
+            {title}
+          </h2>
+          {href && <Link href={href} className="mb-8 sm:mb-10 shrink-0 text-xs font-semibold uppercase tracking-[.12em] text-white/55 transition-colors hover:text-white focus-visible:text-white">{viewLabel || "Explore"}<ArrowUpRight className="ml-1 inline h-3.5 w-3.5 text-[var(--moveo-accent)]" aria-hidden="true" /></Link>}
+        </div>
       )}
       <div className="relative group">
-        <ChevronLeft
-          className="absolute -left-2 sm:-left-6 top-[40%] -translate-y-1/2 w-12 h-12 bg-black/80 text-white rounded-full p-3 cursor-pointer z-20 opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hidden sm:block hover:bg-[#E50914] hover:scale-110 shadow-2xl border border-white/10"
-          onClick={() => navigation("left")}
-        />
-        <ChevronRight
-          className="absolute -right-2 sm:-right-6 top-[40%] -translate-y-1/2 w-12 h-12 bg-black/80 text-white rounded-full p-3 cursor-pointer z-20 opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hidden sm:block hover:bg-[#E50914] hover:scale-110 shadow-2xl border border-white/10"
-          onClick={() => navigation("right")}
-        />
+        <button type="button" aria-label="Scroll titles left" onClick={() => navigation("left")} className="moveo-carousel-control absolute -left-2 sm:-left-6 top-[40%] -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-black/80 text-white shadow-2xl opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hidden sm:grid hover:bg-[#E50914]">
+          <ChevronLeft aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Scroll titles right" onClick={() => navigation("right")} className="moveo-carousel-control absolute -right-2 sm:-right-6 top-[40%] -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-black/80 text-white shadow-2xl opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hidden sm:grid hover:bg-[#E50914]">
+          <ChevronRight aria-hidden="true" />
+        </button>
 
         {!loading ? (
           <div
@@ -82,7 +86,7 @@ const Carousel = ({ data, loading, endpoint, title, renderItem }: CarouselProps)
           </div>
         )}
       </div>
-    </div>
+    </section>
   );
 };
 

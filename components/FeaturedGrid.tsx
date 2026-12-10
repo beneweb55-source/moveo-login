@@ -3,34 +3,25 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Play, Star, Calendar, ChevronLeft, ChevronRight, Tv, Film } from "lucide-react";
+import { Play, Star, Calendar, ChevronLeft, ChevronRight, Tv, Film, ImageOff } from "lucide-react";
 import { useSelector } from "react-redux";
 import { motion, AnimatePresence } from "motion/react";
 
 import { useLanguage } from "@/context/LanguageContext";
 
-const SafeImage = ({ src, alt, fallbackId, className, sizes }: { src: string, alt: string, fallbackId: string | number, className?: string, sizes?: string }) => {
-  const fallbackUrl = `https://picsum.photos/seed/${fallbackId}/800/1200`;
+const SafeImage = ({ src, alt, className, sizes }: { src: string, alt: string, className?: string, sizes?: string }) => {
   const [errored, setErrored] = useState(false);
-
-  // Reset error state when src changes by using a key or this pattern
   const [currentSrc, setCurrentSrc] = useState(src);
   if (src !== currentSrc) {
     setCurrentSrc(src);
     setErrored(false);
   }
 
-  return (
-    <Image
-      src={errored ? fallbackUrl : (src || fallbackUrl)}
-      alt={alt}
-      fill
-      referrerPolicy="no-referrer"
-      className={className}
-      sizes={sizes}
-      onError={() => setErrored(true)}
-    />
-  );
+  if (!src || errored) {
+    return <div className="absolute inset-0 flex items-center justify-center bg-[#171a18] text-white/20"><ImageOff aria-label={alt} className="h-10 w-10" /></div>;
+  }
+
+  return <Image src={src} alt={alt} fill referrerPolicy="no-referrer" className={className} sizes={sizes} onError={() => setErrored(true)} />;
 };
 
 interface FeaturedGridProps {
@@ -146,9 +137,8 @@ const FeaturedGrid: React.FC<FeaturedGridProps> = ({ data, loading, title }) => 
               className="absolute inset-0"
             >
               <SafeImage
-                src={mainItem.poster_path ? `https://image.tmdb.org/t/p/original${mainItem.poster_path}` : (mainItem.backdrop_path ? `https://image.tmdb.org/t/p/original${mainItem.backdrop_path}` : `https://picsum.photos/seed/${mainItem.id}/1920/1080`)}
+                src={mainItem.backdrop_path ? `https://image.tmdb.org/t/p/original${mainItem.backdrop_path}` : (mainItem.poster_path ? `https://image.tmdb.org/t/p/original${mainItem.poster_path}` : "")}
                 alt={mainItem.title || mainItem.name}
-                fallbackId={mainItem.id}
                 className="object-cover transition-transform duration-[10000ms] scale-100 sm:group-hover:scale-110"
                 sizes="100vw"
               />
@@ -198,15 +188,21 @@ const FeaturedGrid: React.FC<FeaturedGridProps> = ({ data, loading, title }) => 
                   
                   {/* Grouped Metadata on a single line below the button */}
                   <div className="flex items-center gap-4 text-xs sm:text-sm font-black text-white/60">
-                    <div className="flex items-center gap-2">
-                      <Star className="w-4 h-4 sm:w-4 sm:h-4 text-yellow-400 fill-current" />
-                      <span>{mainItem.vote_average?.toFixed(1)}</span>
-                    </div>
-                    <div className="w-1 h-1 rounded-full bg-white/20" />
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4 sm:w-4 sm:h-4 text-zinc-400" />
-                      <span>{new Date(mainItem.release_date || mainItem.first_air_date).getFullYear()}</span>
-                    </div>
+                    {typeof mainItem.vote_average === "number" && mainItem.vote_average > 0 && (
+                      <div className="flex items-center gap-2">
+                        <Star className="w-4 h-4 sm:w-4 sm:h-4 text-[#c7a878] fill-current" />
+                        <span>{mainItem.vote_average.toFixed(1)}</span>
+                      </div>
+                    )}
+                    {(mainItem.release_date || mainItem.first_air_date) && (
+                      <>
+                        {typeof mainItem.vote_average === "number" && mainItem.vote_average > 0 && <div className="w-1 h-1 rounded-full bg-white/20" />}
+                        <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4 sm:w-4 sm:h-4 text-zinc-400" />
+                          <span>{new Date(mainItem.release_date || mainItem.first_air_date).getFullYear()}</span>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </motion.div>
               </div>
@@ -259,9 +255,8 @@ const FeaturedGrid: React.FC<FeaturedGridProps> = ({ data, loading, title }) => 
               className={`relative flex-shrink-0 w-20 sm:w-[calc(12.5%-10px)] aspect-video rounded-lg overflow-hidden cursor-pointer transition-all duration-300 snap-start ${activeIdx === idx ? 'ring-2 ring-[#E50914] scale-105 opacity-100 z-10' : 'opacity-50 hover:opacity-80'}`}
             >
               <SafeImage
-                src={item.backdrop_path ? `https://image.tmdb.org/t/p/w500${item.backdrop_path}` : (item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : `https://picsum.photos/seed/${item.id}/500/300`)}
+                src={item.backdrop_path ? `https://image.tmdb.org/t/p/w500${item.backdrop_path}` : (item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : "")}
                 alt={item.title || item.name}
-                fallbackId={item.id}
                 className="object-cover"
                 sizes="(max-width: 768px) 100px, 200px"
               />

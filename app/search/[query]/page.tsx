@@ -19,6 +19,8 @@ const SearchResult = () => {
   const [data, setData] = useState<any>(null);
   const [pageNum, setPageNum] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [initialLoadFailed, setInitialLoadFailed] = useState(false);
+  const [initialLoadAttempt, setInitialLoadAttempt] = useState(0);
   const [watchedIds, setWatchedIds] = useState<Set<string>>(new Set());
   const userGenresRef = useRef<Set<number>>(new Set());
   const pageRef = useRef(1);
@@ -105,6 +107,7 @@ const SearchResult = () => {
   useEffect(() => {
     const fetchInitialData = async () => {
       setLoading(true);
+      setInitialLoadFailed(false);
       pageRef.current = 1;
       setPageNum(1);
       // A new query is a fresh start: clear any give-up state from a previous
@@ -143,13 +146,14 @@ const SearchResult = () => {
         setPageNum(3);
       } catch (error) {
         console.error("Error fetching search results:", error);
+        setInitialLoadFailed(true);
       } finally {
         setLoading(false);
       }
     };
 
     fetchInitialData();
-  }, [query, language, watchedIds]);
+  }, [query, language, watchedIds, initialLoadAttempt]);
 
   const persons = data?.results?.filter((item: any) => item.media_type === "person") || [];
   const media = data?.results?.filter((item: any) => item.media_type !== "person") || [];
@@ -159,13 +163,10 @@ const SearchResult = () => {
       {loading && <Spinner initial={true} />}
       {!loading && (
         <ContentWrapper>
+          <h1 className="mb-6 text-2xl font-bold text-white">{t.search.resultsFor} &apos;{decodeURIComponent(query as string)}&apos;</h1>
           {data?.results?.length > 0 ? (
             // Fallback Multi Search View
             <>
-              <div className="text-2xl font-bold text-white mb-6">
-                {t.search.resultsFor} &apos;{decodeURIComponent(query as string)}&apos;
-              </div>
-              
               {persons.length > 0 && (
                 <div className="mb-10">
                   <h2 className="text-xl font-bold text-white mb-4">{t.search.people || "People"}</h2>
@@ -244,6 +245,11 @@ const SearchResult = () => {
                 )}
               </InfiniteScroll>
             </>
+          ) : initialLoadFailed ? (
+            <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 rounded-xl border border-red-400/25 bg-red-950/20 px-6 py-10 text-center" role="alert">
+              <p className="text-white/80">{language === "fr" ? "La recherche n’a pas pu être chargée. Vérifie la connexion ou la configuration du service, puis réessaie." : "Search could not be loaded. Check the service connection or configuration, then try again."}</p>
+              <button type="button" onClick={() => setInitialLoadAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-md border border-white/25 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{language === "fr" ? "Réessayer" : "Try again"}</button>
+            </div>
           ) : (
             <div className="text-center text-white/50 py-20">
               <span className="text-xl">{t.search.noResults || "No results found"}</span>

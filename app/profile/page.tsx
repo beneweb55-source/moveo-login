@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getRankFromWatchTime } from '@/utils/ranks';
-import { Shield, User, Settings, Bookmark, Heart, Eye, Loader2, Edit2, Camera, LogOut, Trash2, Key, Clock, History } from 'lucide-react';
+import { Shield, User, Settings, Bookmark, Heart, Eye, Loader2, Edit2, Camera, LogOut, Trash2, Key, Clock, History, Film } from 'lucide-react';
 import Image from 'next/image';
 import ProfileHistoryTab from '@/components/ProfileHistoryTab';
 import { useLanguage } from '@/context/LanguageContext';
@@ -247,13 +247,7 @@ function ProfileContent() {
             onClick={() => router.push(`/${item.media_type}/${item.media_id}`)}
             className="relative aspect-[2/3] rounded-lg overflow-hidden cursor-pointer group"
           >
-            <Image 
-              src={item.poster_path ? `https://image.tmdb.org/t/p/w342${item.poster_path}` : 'https://picsum.photos/seed/poster/342/513'} 
-              alt={item.title} 
-              fill 
-              className="object-cover transition-transform duration-300 group-hover:scale-110" 
-              referrerPolicy="no-referrer"
-            />
+            {item.poster_path ? <Image src={`https://image.tmdb.org/t/p/w342${item.poster_path}`} alt={`${item.title} poster`} fill sizes="(max-width: 640px) 48vw, 20vw" className="object-cover transition-transform duration-300 group-hover:scale-110" referrerPolicy="no-referrer" /> : <Film className="absolute inset-0 m-auto h-9 w-9 text-white/25" aria-hidden="true" />}
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-2 sm:p-3">
               <span className="text-white text-[10px] sm:text-sm font-medium truncate">{item.title}</span>
             </div>

@@ -7,7 +7,7 @@ import ContentWrapper from "@/components/ContentWrapper";
 import CircularProgressBar from "@/components/CircularProgressBar";
 import VideoPopup from "@/components/VideoPopup";
 import { format } from "date-fns";
-import { Play, Star, Clock, Calendar, Plus, Check, Loader2, Heart, Bookmark, Eye } from "lucide-react";
+import { Play, Star, Clock, Calendar, Plus, Check, Loader2, Heart, Bookmark, Eye, Film } from "lucide-react";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -121,13 +121,8 @@ const DetailsBanner = ({ video, crew }: { video: any; crew: any }) => {
     );
   }
 
-  const backdropUrl = data?.backdrop_path 
-    ? `https://image.tmdb.org/t/p/original${data.backdrop_path}`
-    : "https://picsum.photos/seed/backdrop/1920/1080";
-    
-  const posterUrl = data?.poster_path
-    ? `https://image.tmdb.org/t/p/w500${data.poster_path}`
-    : "https://picsum.photos/seed/poster/500/750";
+  const backdropUrl = data?.backdrop_path ? `https://image.tmdb.org/t/p/original${data.backdrop_path}` : null;
+  const posterUrl = data?.poster_path ? `https://image.tmdb.org/t/p/w500${data.poster_path}` : null;
 
   const releaseDate = data?.release_date || data?.first_air_date;
   const year = releaseDate ? new Date(releaseDate).getFullYear() : "";
@@ -136,14 +131,7 @@ const DetailsBanner = ({ video, crew }: { video: any; crew: any }) => {
     <div className="relative w-full min-h-[85vh] bg-[#0A0A0A] flex items-center pt-24 sm:pt-28 lg:pt-20 pb-12">
       {/* Backdrop Image */}
       <div className="absolute inset-0 overflow-hidden">
-        <Image
-          src={backdropUrl}
-          alt="Backdrop"
-          fill
-          className="object-cover opacity-30"
-          referrerPolicy="no-referrer"
-          priority
-        />
+        {backdropUrl && <Image src={backdropUrl} alt={`${data?.title || data?.name} backdrop`} fill sizes="100vw" className="object-cover opacity-35" referrerPolicy="no-referrer" priority />}
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/80 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/50 to-transparent" />
       </div>
@@ -153,21 +141,14 @@ const DetailsBanner = ({ video, crew }: { video: any; crew: any }) => {
           {/* Poster */}
           <div className="w-full max-w-[280px] sm:max-w-[350px] flex-shrink-0">
             <div className="relative w-full aspect-[2/3] rounded-2xl overflow-hidden shadow-[0_0_40px_rgba(0,0,0,0.8)] border border-white/10">
-              <Image
-                src={posterUrl}
-                alt={data?.name || data?.title || "Poster"}
-                fill
-                className="object-cover"
-                referrerPolicy="no-referrer"
-                priority
-              />
+              {posterUrl ? <Image src={posterUrl} alt={`${data?.name || data?.title} poster`} fill sizes="(max-width: 1024px) 40vw, 320px" className="object-cover" referrerPolicy="no-referrer" priority /> : <Film className="absolute inset-0 m-auto h-12 w-12 text-white/25" aria-hidden="true" />}
             </div>
           </div>
 
           {/* Details */}
           <div className="flex-1 text-white flex flex-col items-center lg:items-start text-center lg:text-left">
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tighter mb-2 drop-shadow-lg">
-              {data?.name || data?.title} <span className="text-white/50 font-light">({year})</span>
+              {data?.name || data?.title} {year && <span className="text-white/50 font-light">({year})</span>}
             </h1>
             
             {data?.tagline && (
@@ -178,11 +159,7 @@ const DetailsBanner = ({ video, crew }: { video: any; crew: any }) => {
 
             {/* Meta Info */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 mb-8 text-sm sm:text-base">
-              <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-full backdrop-blur-md border border-white/5">
-                <Star className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500 fill-current" />
-                <span className="font-bold">{data?.vote_average?.toFixed(1)}</span>
-                <span className="text-white/50">/ 10</span>
-              </div>
+              {typeof data?.vote_average === "number" && data.vote_average > 0 && <div className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-md border border-white/10"><Star className="w-4 h-4 text-[var(--moveo-gold)] fill-current" /><span className="font-bold">{data.vote_average.toFixed(1)}</span><span className="text-white/50">/ 10</span></div>}
               
               {data?.runtime > 0 && (
                 <div className="flex items-center gap-2 text-white/80">

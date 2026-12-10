@@ -1,0 +1,697 @@
+{
+  "browser": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "reducedMotion": true
+  },
+  "productionBuild": true,
+  "screenshots": [
+    "home-desktop-viewport.png",
+    "home-desktop-full.png",
+    "home-laptop-viewport.png",
+    "home-laptop-full.png",
+    "home-tablet-viewport.png",
+    "home-tablet-full.png",
+    "home-mobile-viewport.png",
+    "home-mobile-full.png",
+    "home-small-mobile-viewport.png",
+    "home-small-mobile-full.png",
+    "home-desktop-viewport.png",
+    "home-desktop-full.png",
+    "home-mobile-viewport.png",
+    "home-mobile-full.png",
+    "films-desktop-viewport.png",
+    "films-desktop-full.png",
+    "films-mobile-viewport.png",
+    "films-mobile-full.png",
+    "series-desktop-viewport.png",
+    "series-desktop-full.png",
+    "series-mobile-viewport.png",
+    "series-mobile-full.png",
+    "animes-desktop-viewport.png",
+    "animes-desktop-full.png",
+    "animes-mobile-viewport.png",
+    "animes-mobile-full.png",
+    "kdrama-desktop-viewport.png",
+    "kdrama-desktop-full.png",
+    "kdrama-mobile-viewport.png",
+    "kdrama-mobile-full.png",
+    "search-desktop-viewport.png",
+    "search-desktop-full.png",
+    "search-mobile-viewport.png",
+    "search-mobile-full.png",
+    "movie-desktop-viewport.png",
+    "movie-desktop-full.png",
+    "movie-mobile-viewport.png",
+    "movie-mobile-full.png",
+    "tv-desktop-viewport.png",
+    "tv-desktop-full.png",
+    "tv-mobile-viewport.png",
+    "tv-mobile-full.png",
+    "list-desktop-viewport.png",
+    "list-desktop-full.png",
+    "list-mobile-viewport.png",
+    "list-mobile-full.png",
+    "profile-desktop-viewport.png",
+    "profile-desktop-full.png",
+    "profile-mobile-viewport.png",
+    "profile-mobile-full.png",
+    "mobile-search-open.png",
+    "mobile-menu-open.png"
+  ],
+  "pages": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 2088,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 2433,
+      "horizontalOverflow": false,
+      "heroHeight": 880,
+      "cardCount": 0,
+      "headings": [
+        "PAUSE MENTALE",
+        "Ready to dive into the cinematic universe?"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\nPAUSE MENTALE\n\nUnable to load the featured title.\n\nTry again\n\nThe catalogue could not be loaded. Check your connection and try again.\n\nTry again\nDISCOVER\nReady to dive into the cinematic universe?\n\nThousands of movies and TV shows await you. Personalized lists, recommendations, and much more.\n\nStart Exploring\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/",
+      "viewport": "laptop",
+      "status": 200,
+      "ms": 1769,
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1280,
+      "scrollHeight": 2257,
+      "horizontalOverflow": false,
+      "heroHeight": 704,
+      "cardCount": 0,
+      "headings": [
+        "PAUSE MENTALE",
+        "Ready to dive into the cinematic universe?"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\nPAUSE MENTALE\n\nUnable to load the featured title.\n\nTry again\n\nThe catalogue could not be loaded. Check your connection and try again.\n\nTry again\nDISCOVER\nReady to dive into the cinematic universe?\n\nThousands of movies and TV shows await you. Personalized lists, recommendations, and much more.\n\nStart Exploring\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/",
+      "viewport": "tablet",
+      "status": 200,
+      "ms": 1777,
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 768,
+      "scrollHeight": 2421,
+      "horizontalOverflow": false,
+      "heroHeight": 780,
+      "cardCount": 0,
+      "headings": [
+        "PAUSE MENTALE",
+        "Ready to dive into the cinematic universe?"
+      ],
+      "pageState": "PAUSE MENTALE\n\nUnable to load the featured title.\n\nTry again\n\nThe catalogue could not be loaded. Check your connection and try again.\n\nTry again\nDISCOVER\nReady to dive into the cinematic universe?\n\nThousands of movies and TV shows await you. Personalized lists, recommendations, and much more.\n\nStart Exploring\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "status": 200,
+      "ms": 1686,
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2440,
+      "horizontalOverflow": false,
+      "heroHeight": 641,
+      "cardCount": 0,
+      "headings": [
+        "PAUSE MENTALE",
+        "Ready to dive into the cinematic universe?"
+      ],
+      "pageState": "PAUSE MENTALE\n\nUnable to load the featured title.\n\nTry again\n\nThe catalogue could not be loaded. Check your connection and try again.\n\nTry again\nDISCOVER\nReady to dive into the cinematic universe?\n\nThousands of movies and TV shows await you. Personalized lists, recommendations, and much more.\n\nStart Exploring\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/",
+      "viewport": "small-mobile",
+      "status": 200,
+      "ms": 1674,
+      "width": 360,
+      "height": 800,
+      "scrollWidth": 360,
+      "scrollHeight": 2426,
+      "horizontalOverflow": false,
+      "heroHeight": 608,
+      "cardCount": 0,
+      "headings": [
+        "PAUSE MENTALE",
+        "Ready to dive into the cinematic universe?"
+      ],
+      "pageState": "PAUSE MENTALE\n\nUnable to load the featured title.\n\nTry again\n\nThe catalogue could not be loaded. Check your connection and try again.\n\nTry again\nDISCOVER\nReady to dive into the cinematic universe?\n\nThousands of movies and TV shows await you. Personalized lists, recommendations, and much more.\n\nStart Exploring\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 1819,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 2433,
+      "horizontalOverflow": false,
+      "heroHeight": 880,
+      "cardCount": 0,
+      "headings": [
+        "PAUSE MENTALE",
+        "Ready to dive into the cinematic universe?"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\nPAUSE MENTALE\n\nUnable to load the featured title.\n\nTry again\n\nThe catalogue could not be loaded. Check your connection and try again.\n\nTry again\nDISCOVER\nReady to dive into the cinematic universe?\n\nThousands of movies and TV shows await you. Personalized lists, recommendations, and much more.\n\nStart Exploring\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "status": 200,
+      "ms": 1729,
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 2440,
+      "horizontalOverflow": false,
+      "heroHeight": 641,
+      "cardCount": 0,
+      "headings": [
+        "PAUSE MENTALE",
+        "Ready to dive into the cinematic universe?"
+      ],
+      "pageState": "PAUSE MENTALE\n\nUnable to load the featured title.\n\nTry again\n\nThe catalogue could not be loaded. Check your connection and try again.\n\nTry again\nDISCOVER\nReady to dive into the cinematic universe?\n\nThousands of movies and TV shows await you. Personalized lists, recommendations, and much more.\n\nStart Exploring\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/films",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 1694,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 1626,
+      "horizontalOverflow": false,
+      "heroHeight": 610,
+      "cardCount": 0,
+      "headings": [
+        "Movies"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\n\nUnable to load the featured title.\n\nTry again\nMovies\nGenres unavailable\nPopularity\nRating\nRelease Date\n\nBrowse films by genre or change the sort order.\n\nCatalogue unavailable\n\nThe catalogue could not be loaded. Check the service connection or configuration, then try again.\n\nTry again\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/series",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 1670,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 1626,
+      "horizontalOverflow": false,
+      "heroHeight": 610,
+      "cardCount": 0,
+      "headings": [
+        "TV Shows"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\n\nUnable to load the featured title.\n\nTry again\nTV Shows\nGenres unavailable\nPopularity\nRating\nRelease Date\n\nBrowse series by genre or change the sort order.\n\nCatalogue unavailable\n\nThe catalogue could not be loaded. Check the service connection or configuration, then try again.\n\nTry again\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/animes",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 1700,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 1626,
+      "horizontalOverflow": false,
+      "heroHeight": 610,
+      "cardCount": 0,
+      "headings": [
+        "Animes"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\n\nUnable to load the featured title.\n\nTry again\nAnimes\nTV Shows\nMovies\nGenres unavailable\nPopularity\nRating\nRelease Date\n\nExplore animated series and films by genre.\n\nCatalogue unavailable\n\nThe catalogue could not be loaded. Check the service connection or configuration, then try again.\n\nTry again\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/kdrama",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 1786,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 1626,
+      "horizontalOverflow": false,
+      "heroHeight": 610,
+      "cardCount": 0,
+      "headings": [
+        "K-Dramas"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\n\nUnable to load the featured title.\n\nTry again\nK-Dramas\nTV Shows\nMovies\nGenres unavailable\nPopularity\nRating\nRelease Date\n\nExplore Korean-language titles by format and genre.\n\nCatalogue unavailable\n\nThe catalogue could not be loaded. Check the service connection or configuration, then try again.\n\nTry again\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/search/heart",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 1723,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 1448,
+      "horizontalOverflow": false,
+      "heroHeight": 0,
+      "cardCount": 0,
+      "headings": [
+        "Results for 'heart'"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\nResults for 'heart'\n\nSearch could not be loaded. Check the service connection or configuration, then try again.\n\nTry again\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/movie/1263337",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 1603,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 1528,
+      "horizontalOverflow": false,
+      "heroHeight": 0,
+      "cardCount": 0,
+      "headings": [
+        "Could not load this title"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\nCould not load this title\n\nThe catalogue request failed. Check the service connection or configuration, then try again.\n\nTry again\nBack to home\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/movie/1263337",
+      "viewport": "mobile",
+      "status": 200,
+      "ms": 1539,
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1527,
+      "horizontalOverflow": false,
+      "heroHeight": 0,
+      "cardCount": 0,
+      "headings": [
+        "Could not load this title"
+      ],
+      "pageState": "Could not load this title\n\nThe catalogue request failed. Check the service connection or configuration, then try again.\n\nTry again\nBack to home\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/tv/66732",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 1618,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 1528,
+      "horizontalOverflow": false,
+      "heroHeight": 0,
+      "cardCount": 0,
+      "headings": [
+        "Could not load this title"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\nCould not load this title\n\nThe catalogue request failed. Check the service connection or configuration, then try again.\n\nTry again\nBack to home\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/tv/66732",
+      "viewport": "mobile",
+      "status": 200,
+      "ms": 1555,
+      "width": 390,
+      "height": 844,
+      "scrollWidth": 390,
+      "scrollHeight": 1527,
+      "horizontalOverflow": false,
+      "heroHeight": 0,
+      "cardCount": 0,
+      "headings": [
+        "Could not load this title"
+      ],
+      "pageState": "Could not load this title\n\nThe catalogue request failed. Check the service connection or configuration, then try again.\n\nTry again\nBack to home\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/my-list",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 1652,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 1528,
+      "horizontalOverflow": false,
+      "heroHeight": 0,
+      "cardCount": 0,
+      "headings": [
+        "MOVEO",
+        "Welcome Back"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\nMOVEO\nWelcome Back\n\nEnter your credentials to access your account\n\nRemember me\nForgot password?\nSign In\nOr continue with\nGoogle\nDon't have an account? Sign up now\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    },
+    {
+      "route": "/profile",
+      "viewport": "desktop",
+      "status": 200,
+      "ms": 1817,
+      "width": 1440,
+      "height": 1000,
+      "scrollWidth": 1440,
+      "scrollHeight": 1528,
+      "horizontalOverflow": false,
+      "heroHeight": 0,
+      "cardCount": 0,
+      "headings": [
+        "MOVEO",
+        "Welcome Back"
+      ],
+      "pageState": "Home\nMovies\nTV Shows\nAnime\nK-Dramas\nTurquie\nSign In\nSign Up\nEN\nMOVEO\nWelcome Back\n\nEnter your credentials to access your account\n\nRemember me\nForgot password?\nSign In\nOr continue with\nGoogle\nDon't have an account? Sign up now\nTerms Of Use\nPrivacy-Policy\nAbout\nBlog\nFAQ\n\nMOVEO is a premium streaming platform offering a vast collection of movies and TV shows. Experience the ultimate entertainment with our ultra-modern interface, personalized recommendations, and seamless playback. Join us and explore the world of cinema like never before."
+    }
+  ],
+  "interactions": [
+    {
+      "action": "Logo to home",
+      "passed": true,
+      "url": "http://127.0.0.1:3000/"
+    },
+    {
+      "action": "Desktop active route indicator",
+      "passed": true
+    },
+    {
+      "action": "Desktop TV navigation",
+      "passed": true
+    },
+    {
+      "action": "Browser back",
+      "passed": true
+    },
+    {
+      "action": "Browser forward",
+      "passed": true
+    },
+    {
+      "action": "Desktop search suggestions then Enter",
+      "passed": true,
+      "suggestionFailureStateVisible": true,
+      "searchFailureAlertVisible": true,
+      "url": "http://127.0.0.1:3000/search/Heart%20of%20the%20Beast"
+    },
+    {
+      "action": "Mobile search open and submit",
+      "passed": true,
+      "searchFailureAlertVisible": true
+    },
+    {
+      "action": "Mobile menu opens and closes",
+      "passed": true,
+      "closeAccessibleName": "close button removed after animation"
+    },
+    {
+      "action": "Mobile film category navigation",
+      "passed": true,
+      "drawerClosed": true
+    },
+    {
+      "action": "Catalog sort, error message and retry",
+      "passed": true,
+      "explicitFailure": true,
+      "retryButtonUsed": true,
+      "genreFilterAvailable": false,
+      "reason": "TMDB_API_KEY is absent; proxy returns 500."
+    },
+    {
+      "action": "movie detail load-error retry",
+      "passed": true,
+      "playerAvailable": false,
+      "playback": "blocked; missing TMDB key prevents title data/provider UI"
+    },
+    {
+      "action": "TV detail load-error retry",
+      "passed": true,
+      "playerAvailable": false,
+      "playback": "blocked; missing TMDB key prevents title data/provider UI"
+    },
+    {
+      "action": "Footer destinations discovered",
+      "links": [
+        {
+          "text": "",
+          "href": "/"
+        }
+      ]
+    },
+    {
+      "action": "Keyboard initial focus",
+      "active": {
+        "tag": "A",
+        "aria": null,
+        "href": "/",
+        "outline": "solid"
+      }
+    }
+  ],
+  "accessibility": [
+    {
+      "state": "home-desktop",
+      "violations": [],
+      "passes": 42,
+      "incomplete": 1
+    },
+    {
+      "state": "catalog-mobile",
+      "violations": [],
+      "passes": 42,
+      "incomplete": 1
+    },
+    {
+      "state": "search-mobile",
+      "violations": [],
+      "passes": 39,
+      "incomplete": 0
+    },
+    {
+      "state": "detail-mobile",
+      "violations": [],
+      "passes": 40,
+      "incomplete": 0
+    }
+  ],
+  "performance": [
+    {
+      "domContentLoadedMs": 63,
+      "loadMs": 242,
+      "largestContentfulPaintMs": 0,
+      "cls": 0,
+      "resourceCount": 65,
+      "transferredBytes": 471996
+    },
+    {
+      "domContentLoadedMs": 45,
+      "loadMs": 82,
+      "largestContentfulPaintMs": 0,
+      "cls": 0,
+      "resourceCount": 62,
+      "transferredBytes": 25880
+    },
+    {
+      "domContentLoadedMs": 36,
+      "loadMs": 58,
+      "largestContentfulPaintMs": 0,
+      "cls": 0,
+      "resourceCount": 47,
+      "transferredBytes": 9571
+    },
+    {
+      "domContentLoadedMs": 26,
+      "loadMs": 52,
+      "largestContentfulPaintMs": 0,
+      "cls": 0,
+      "resourceCount": 47,
+      "transferredBytes": 9571
+    },
+    {
+      "domContentLoadedMs": 22,
+      "loadMs": 43,
+      "largestContentfulPaintMs": 0,
+      "cls": 0,
+      "resourceCount": 47,
+      "transferredBytes": 9571
+    }
+  ],
+  "consoleErrors": [
+    {
+      "route": "/",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "route": "/",
+      "message": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "route": "/",
+      "message": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "/",
+      "message": "Failed to fetch genres: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/",
+      "message": "Failed to fetch homepage data: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/",
+      "message": "Failed to load TMDB image configuration: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/",
+      "message": "Failed to load TMDB genres: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/",
+      "message": "Unable to load featured catalogue title: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/films",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "route": "/films",
+      "message": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "route": "/films",
+      "message": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "/films",
+      "message": "[films] failed to load the initial catalogue: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/films",
+      "message": "Failed to load TMDB image configuration: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/films",
+      "message": "Failed to load TMDB genres: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/films",
+      "message": "[films] failed to load genre filters: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/films",
+      "message": "Unable to load featured catalogue title: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/series",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "route": "/series",
+      "message": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "route": "/series",
+      "message": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "/series",
+      "message": "[series] failed to load genre filters: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/series",
+      "message": "Unable to load featured catalogue title: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/series",
+      "message": "[series] failed to load the initial catalogue: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/series",
+      "message": "Failed to load TMDB genres: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/series",
+      "message": "Failed to load TMDB image configuration: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/animes",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "route": "/animes",
+      "message": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "route": "/animes",
+      "message": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "/animes",
+      "message": "[animes] failed to load the initial catalogue: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/animes",
+      "message": "Failed to load TMDB image configuration: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/animes",
+      "message": "[animes] failed to load genre filters: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/animes",
+      "message": "Failed to load TMDB genres: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/animes",
+      "message": "Unable to load featured catalogue title: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/kdrama",
+      "message": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    },
+    {
+      "route": "/kdrama",
+      "message": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "route": "/kdrama",
+      "message": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "/kdrama",
+      "message": "Unable to load featured catalogue title: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/kdrama",
+      "message": "[kdrama] failed to load genre filters: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/kdrama",
+      "message": "Failed to load TMDB image configuration: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/kdrama",
+      "message": "Failed to load TMDB genres: AxiosError: Request failed with status code 500"
+    },
+    {
+      "route": "/kdrama",
+      "message": "Error fetching K-Dramas: AxiosError: Request failed with status code 500"
+    }
+  ],
+  "runtimeErrors": [],
+  "externalReference": {
+    "browserNavigation": "blocked: ERR_CONNECTION_CLOSED (egress policy)",
+    "contentFetch": "MIAW read through Arena page fetch; see report"
+  },
+  "consoleErrorCount": 967
+}
