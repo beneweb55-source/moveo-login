@@ -357,7 +357,7 @@ export default function ContentManager() {
                     <div className="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
                       <button onClick={() => handleSaveSetting('hero_movie', selectedHero)}
                               disabled={saving}
-                              className="flex items-center gap-2 px-3 py-1.5 bg-[#E50914] rounded-lg
+                              className="flex items-center gap-2 px-3 py-1.5 bg-[#E14425] rounded-lg
                                          text-xs font-bold hover:bg-red-700 transition-colors disabled:opacity-50 text-white">
                         <Save className="w-3.5 h-3.5" />
                         {saving ? t.admin.saving : t.admin.setAsHero}

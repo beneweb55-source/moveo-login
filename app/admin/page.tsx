@@ -118,7 +118,7 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="moveo-admin-shell flex h-screen overflow-hidden bg-[#0A0A0A] relative">
+    <div className="moveo-admin-shell flex h-screen overflow-hidden bg-[var(--ink)] relative">
       {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
         <div 
@@ -212,7 +212,7 @@ export default function AdminPage() {
         </header>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto bg-[#0A0A0A] p-4 md:p-8">
+        <div className="flex-1 overflow-y-auto bg-[var(--ink)] p-4 md:p-8">
           {renderSection()}
         </div>
 

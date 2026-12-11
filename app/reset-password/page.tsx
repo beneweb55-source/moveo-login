@@ -63,7 +63,7 @@ function ResetPasswordContent() {
   return (
     <div className="moveo-auth flex min-h-screen items-center justify-center bg-black px-4 py-12 sm:px-6 lg:px-8">
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/40" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-black/40 to-black" />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.28) 55%, rgba(0,0,0,.45) 100%)" }} />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -71,7 +71,7 @@ function ResetPasswordContent() {
         transition={{ duration: 0.5, ease: "easeOut" }}
         className="relative w-full max-w-md"
       >
-        <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-r from-red-600 to-purple-600 opacity-20 blur-xl transition duration-1000 group-hover:opacity-40 group-hover:duration-200" />
+        <div className="absolute -inset-px rounded-xl border border-[#E14425]/40" aria-hidden="true" />
 
         <div className="relative rounded-2xl bg-black/40 p-8 shadow-2xl backdrop-blur-xl border border-white/10">
           <div className="mb-8 text-center">

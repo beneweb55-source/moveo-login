@@ -131,7 +131,7 @@ export default function RegisterPage() {
           </motion.div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/40" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-black/40 to-black" />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.28) 55%, rgba(0,0,0,.45) 100%)" }} />
       </div>
 
       <motion.div

@@ -185,7 +185,7 @@ const SearchResult = () => {
                         onClick={() => router.push('/person/' + person.id)}
                         className="flex-shrink-0 w-36 cursor-pointer group flex flex-col items-center gap-2"
                       >
-                        <div className="w-24 h-24 rounded-full overflow-hidden relative bg-zinc-700 group-hover:ring-2 group-hover:ring-[#E50914] transition-all duration-300 group-hover:scale-105 shadow-lg">
+                        <div className="w-24 h-24 rounded-full overflow-hidden relative bg-zinc-700 group-hover:ring-2 group-hover:ring-[#E14425] transition-all duration-300 group-hover:scale-105 shadow-lg">
                           {person.profile_path ? (
                             <Image
                               src={`https://image.tmdb.org/t/p/w185${person.profile_path}`}
@@ -245,7 +245,7 @@ const SearchResult = () => {
                     <button
                       type="button"
                       onClick={retryNextPage}
-                      className="rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-3 text-sm font-medium text-white transition-all duration-300 hover:bg-zinc-800 hover:border-[#E50914]"
+                      className="rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-3 text-sm font-medium text-white transition-all duration-300 hover:bg-zinc-800 hover:border-[#E14425]"
                     >
                       {t.explore.retry}
                     </button>

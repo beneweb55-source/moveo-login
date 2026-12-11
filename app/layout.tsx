@@ -1,4 +1,11 @@
 import type {Metadata} from 'next';
+// « LE PROGRAMME » typographic system — self-hosted via fontsource so the
+// build and runtime never depend on an external font CDN.
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import './globals.css'; // Global styles
 import StoreProvider from './StoreProvider';
 import Header from '@/components/Header';
@@ -42,6 +49,16 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
+  // Seasonal (Noël) variant — an independent, easily disabled skin:
+  //   MOVEO_SEASONAL=0 forces it off, =1 forces it on, unset = automatic
+  //   (Dec 1 → Jan 6). It only tints the paper temperature and enables the
+  //   seasonal programme module; the core identity never changes.
+  const seasonalEnv = process.env.MOVEO_SEASONAL;
+  const now = new Date();
+  const month = now.getUTCMonth() + 1;
+  const day = now.getUTCDate();
+  const inSeason = (month === 12 && day >= 1) || (month === 1 && day <= 6);
+  const seasonal = seasonalEnv === '1' ? true : seasonalEnv === '0' ? false : inSeason;
   // `lang="fr"`, not `en`: LanguageProvider's initial state — and therefore the
   // markup the server actually sends — is French, so the document was
   // announcing a language it was not written in. Screen readers applied English
@@ -49,7 +66,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
   // LanguageProvider then keeps the attribute in sync with the resolved
   // language, including after the toggle.
   return (
-    <html lang="fr" className="dark">
+    <html lang="fr" className={seasonal ? 'dark is-seasonal' : 'dark'}>
       <body className="font-sans bg-black text-white antialiased overflow-x-hidden" suppressHydrationWarning>
         <LanguageProvider>
           <StoreProvider>
@@ -62,7 +79,7 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
             */}
             <GuestHistorySync />
             <Header />
-            <main className="min-h-screen pt-0 lg:pt-20 pb-24 lg:pb-0">{children}</main>
+            <main className="min-h-screen pt-0 lg:pt-16 pb-24 lg:pb-0">{children}</main>
             <Footer />
           </StoreProvider>
         </LanguageProvider>

@@ -5,7 +5,7 @@ import "react-circular-progressbar/dist/styles.css";
 
 const CircularProgressBar = ({ rating }: { rating: number }) => {
   return (
-    <div className="w-12 h-12 bg-[#0A0A0A] rounded-full p-1 flex items-center justify-center border border-white/10 shadow-lg">
+    <div className="w-12 h-12 bg-[var(--ink)] rounded-full p-1 flex items-center justify-center border border-white/10 shadow-lg">
       <CircularProgressbar
         value={rating}
         maxValue={10}

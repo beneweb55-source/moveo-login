@@ -32,6 +32,9 @@ const Explore = () => {
   const [initialLoadAttempt, setInitialLoadAttempt] = useState(0);
   const [genres, setGenres] = useState<Genre[]>([]);
   const [selectedGenre, setSelectedGenre] = useState<string>("");
+  // Décennie (?from=1990&to=1999) : filtre réel appliqué aux requêtes discover,
+  // lu à l'intérieur des effets pour rester compatible avec le rendu serveur.
+  const [decade, setDecade] = useState<{ from: number; to: number } | null>(null);
   const [sortBy, setSortBy] = useState<string>("popularity.desc");
   const [watchedIds, setWatchedIds] = useState<Set<string>>(new Set());
   const userGenresRef = useRef<Set<number>>(new Set());
@@ -70,6 +73,29 @@ const Explore = () => {
     fetchGenres();
   }, [mediaType, language, validMediaType]);
 
+  const readDecadeFromUrl = () => {
+    if (typeof window === "undefined") return null;
+    const sp = new URLSearchParams(window.location.search);
+    const from = Number(sp.get("from"));
+    const to = Number(sp.get("to"));
+    if (Number.isFinite(from) && Number.isFinite(to) && from >= 1900 && to <= 2100 && from <= to) {
+      return { from, to };
+    }
+    return null;
+  };
+
+  // Chip « Années 90 » : retirer le filtre = retirer ?from=&to= de l'URL puis
+  // relancer l'effet de chargement (initialLoadAttempt figure déjà dans ses
+  // dépendances, et fetchInitialData relit l'URL à chaque exécution).
+  const clearDecade = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("from");
+    url.searchParams.delete("to");
+    window.history.replaceState({}, "", url.toString());
+    setDecade(null);
+    setInitialLoadAttempt((attempt) => attempt + 1);
+  };
+
   // Fetch Initial Data
   useEffect(() => {
     if (!validMediaType) return;
@@ -104,7 +130,26 @@ const Explore = () => {
       } else {
         params["first_air_date.lte"] = now;
       }
-      
+
+      // Décennie : la tuile « années 90 » de l'accueil amène ?from=&to=.
+      const decadeRange = readDecadeFromUrl();
+      if (decadeRange) {
+        const gte = `${decadeRange.from}-01-01`;
+        const lte = `${decadeRange.to}-12-31`;
+        if (mediaType === "movie") {
+          params["primary_release_date.gte"] = gte;
+          params["primary_release_date.lte"] = lte < now ? lte : now;
+        } else {
+          params["first_air_date.gte"] = gte;
+          params["first_air_date.lte"] = lte < now ? lte : now;
+        }
+        setDecade(decadeRange);
+      } else {
+        // Navigation client vers la même route sans ?from=&to= : le chip
+        // ne doit pas garder l'état de la décennie précédente.
+        setDecade(null);
+      }
+
       // Filter out obscure daily shows that have high "popularity" but 0 votes
       params["vote_count.gte"] = 10;
 
@@ -189,6 +234,21 @@ const Explore = () => {
     } else {
       params["first_air_date.lte"] = now;
     }
+
+    // Décennie : la tuile « années 90 » de l'accueil amène ?from=&to=.
+    const decadeRange = readDecadeFromUrl();
+    if (decadeRange) {
+      const gte = `${decadeRange.from}-01-01`;
+      const lte = `${decadeRange.to}-12-31`;
+      if (mediaType === "movie") {
+        params["primary_release_date.gte"] = gte;
+        params["primary_release_date.lte"] = lte < now ? lte : now;
+      } else {
+        params["first_air_date.gte"] = gte;
+        params["first_air_date.lte"] = lte < now ? lte : now;
+      }
+      setDecade(decadeRange);
+    }
     
     // Filter out obscure daily shows that have high "popularity" but 0 votes
     params["vote_count.gte"] = 10;
@@ -271,7 +331,7 @@ const Explore = () => {
   }
 
   return (
-    <div className="moveo-explore-page min-h-screen pt-[120px] pb-20 bg-[#0A0A0A] overflow-x-hidden">
+    <div className="moveo-explore-page min-h-screen pt-[120px] pb-20 bg-[var(--ink)] overflow-x-hidden">
       <ContentWrapper>
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-12 md:mb-20 gap-8">
           <div className="moveo-explore-heading">
@@ -286,7 +346,7 @@ const Explore = () => {
                 aria-label={language === "fr" ? "Trier les résultats" : "Sort results"}
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="w-full appearance-none bg-white/5 backdrop-blur-2xl text-white px-6 py-4 pr-12 rounded-2xl border border-white/10 focus:border-[#E50914] focus:outline-none cursor-pointer hover:bg-white/10 transition-all duration-500 text-sm font-black uppercase tracking-widest sm:min-w-[200px] shadow-2xl"
+                className="w-full appearance-none bg-white/5 backdrop-blur-2xl text-white px-6 py-4 pr-12 rounded-2xl border border-white/10 focus:border-[#E14425] focus:outline-none cursor-pointer hover:bg-white/10 transition-all duration-500 text-sm font-black uppercase tracking-widest sm:min-w-[200px] shadow-2xl"
               >
                 {sortOptions.map((option) => (
                   <option key={option.value} value={option.value} className="bg-zinc-900">
@@ -294,7 +354,7 @@ const Explore = () => {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none group-hover:text-[#E50914] transition-colors" />
+              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none group-hover:text-[#E14425] transition-colors" />
             </div>
 
             <div className="relative group flex-1 sm:flex-none">
@@ -302,7 +362,7 @@ const Explore = () => {
                 aria-label={language === "fr" ? "Filtrer par genre" : "Filter by genre"}
                 value={selectedGenre}
                 onChange={(e) => setSelectedGenre(e.target.value)}
-                className="w-full appearance-none bg-white/5 backdrop-blur-2xl text-white px-6 py-4 pr-12 rounded-2xl border border-white/10 focus:border-[#E50914] focus:outline-none cursor-pointer hover:bg-white/10 transition-all duration-500 text-sm font-black uppercase tracking-widest sm:min-w-[200px] lg:max-w-[300px] shadow-2xl"
+                className="w-full appearance-none bg-white/5 backdrop-blur-2xl text-white px-6 py-4 pr-12 rounded-2xl border border-white/10 focus:border-[#E14425] focus:outline-none cursor-pointer hover:bg-white/10 transition-all duration-500 text-sm font-black uppercase tracking-widest sm:min-w-[200px] lg:max-w-[300px] shadow-2xl"
               >
                 <option value="" className="bg-zinc-900">{t.explore.allGenres}</option>
                 {genres.map((genre) => (
@@ -311,14 +371,21 @@ const Explore = () => {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none group-hover:text-[#E50914] transition-colors" />
+              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/50 pointer-events-none group-hover:text-[#E14425] transition-colors" />
             </div>
           </div>
         </div>
 
         <div className="moveo-explore-summary" aria-live="polite">
           <span>{loading ? (language === "fr" ? "Chargement du catalogue…" : "Loading catalogue…") : initialLoadFailed ? (language === "fr" ? "Catalogue indisponible" : "Catalogue unavailable") : `${(data?.total_results ?? data?.results?.length ?? 0).toLocaleString(language === "fr" ? "fr-FR" : "en-US")} ${language === "fr" ? "titres" : "titles"}`}</span>
-          {selectedGenre && <button type="button" onClick={() => setSelectedGenre("")}>{language === "fr" ? "Effacer le genre" : "Clear genre"} · {genres.find(genre => String(genre.id) === selectedGenre)?.name}</button>}
+          <div className="flex flex-wrap items-center gap-2">
+            {decade && (
+              <button type="button" onClick={clearDecade}>
+                {language === "fr" ? "Effacer la décennie" : "Clear decade"} · {decade.from}–{decade.to}
+              </button>
+            )}
+            {selectedGenre && <button type="button" onClick={() => setSelectedGenre("")}>{language === "fr" ? "Effacer le genre" : "Clear genre"} · {genres.find(genre => String(genre.id) === selectedGenre)?.name}</button>}
+          </div>
         </div>
 
         {loading && (
@@ -382,7 +449,7 @@ const Explore = () => {
                     <button
                       type="button"
                       onClick={retryNextPage}
-                      className="rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-3 text-sm font-medium text-white transition-all duration-300 hover:bg-zinc-800 hover:border-[#E50914]"
+                      className="rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-3 text-sm font-medium text-white transition-all duration-300 hover:bg-zinc-800 hover:border-[#E14425]"
                     >
                       {t.explore.retry}
                     </button>

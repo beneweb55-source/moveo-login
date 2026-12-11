@@ -3,7 +3,7 @@ import Image from 'next/image';
 
 export const Logo = ({ className = "" }: { className?: string }) => {
   return (
-    <div className={`relative w-48 h-14 md:w-56 md:h-16 ${className}`}>
+    <div className={`relative w-28 h-9 md:w-32 md:h-10 ${className}`}>
       <Image 
         src="/logo.png" 
         alt="MOVEO" 

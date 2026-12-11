@@ -5,11 +5,17 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { fetchDataFromApi } from "@/utils/api";
-import { Play, Info, Star, Calendar, Film, Pencil, Check, X } from "lucide-react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { Play, Info, Pencil, Check, X } from "lucide-react";
+import { motion } from "motion/react";
 import { useSelector } from "react-redux";
 import { useLanguage } from "@/context/LanguageContext";
 
+/**
+ * Hero « À l'affiche » — composition du programme :
+ * un plan image plein cadre, une colonne encre, une règle de
+ * métadonnées et deux actions. L'image participe à la composition
+ * (voiles de lisibilité dans globals.css), elle n'est pas qu'un fond.
+ */
 const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { endpoint?: string, params?: any, headline?: string, themeColor?: string, customMovie?: any }) => {
   const [background, setBackground] = useState("");
   const [movie, setMovie] = useState<any>(null);
@@ -24,13 +30,10 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
   const router = useRouter();
   const { genres } = useSelector((state: any) => state.home);
   const containerRef = useRef<HTMLElement>(null);
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 1000], [0, 400]);
-  const opacity = useTransform(scrollY, [0, 500], [1, 0]);
   const { language, t } = useLanguage();
 
   // Default red if no theme color provided
-  const accentColor = themeColor || "#E50914";
+  const accentColor = themeColor || "#E14425";
 
   useEffect(() => {
     // Load custom color from localStorage
@@ -118,15 +121,15 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (language === 'fr') {
-      if (hour >= 5 && hour < 12) return { text: "bonjour,", color: "#FFD60A" };
-      if (hour >= 12 && hour < 18) return { text: "bon après-midi,", color: "#0A84FF" };
-      if (hour >= 18 && hour < 22) return { text: "bonsoir,", color: "#FF6B00" };
-      return { text: "toujours debout,", color: "#BF5AF2" };
+      if (hour >= 5 && hour < 12) return { text: "bonjour,", color: "#E8A33D" };
+      if (hour >= 12 && hour < 18) return { text: "bon après-midi,", color: "#EDE7DC" };
+      if (hour >= 18 && hour < 22) return { text: "bonsoir,", color: "#E14425" };
+      return { text: "toujours debout,", color: "#E8A33D" };
     } else {
-      if (hour >= 5 && hour < 12) return { text: "morning sorted,", color: "#FFD60A" };
-      if (hour >= 12 && hour < 18) return { text: "afternoon sorted,", color: "#0A84FF" };
-      if (hour >= 18 && hour < 22) return { text: "evening sorted,", color: "#FF6B00" };
-      return { text: "late night sorted,", color: "#BF5AF2" };
+      if (hour >= 5 && hour < 12) return { text: "morning sorted,", color: "#E8A33D" };
+      if (hour >= 12 && hour < 18) return { text: "afternoon sorted,", color: "#EDE7DC" };
+      if (hour >= 18 && hour < 22) return { text: "evening sorted,", color: "#E14425" };
+      return { text: "late night sorted,", color: "#E8A33D" };
     }
   };
 
@@ -148,187 +151,150 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
     setIsEditingColor(false);
   };
 
+  const heroDate = movie?.release_date || movie?.first_air_date;
+  const heroYear = heroDate ? new Date(heroDate).getFullYear() : null;
+
   return (
-    <section ref={containerRef} className="moveo-hero relative w-full h-[70vh] md:h-[85vh] min-h-[550px] md:min-h-[700px] overflow-hidden bg-black" aria-label={movie?.title || movie?.name || "MOVEO featured title"}>
-      {/* Parallax Background */}
-      {background && (
-        <motion.div className="absolute inset-0 -top-[10%] h-[120%]" style={{ y, opacity }}>
-          <Image src={background} alt="" fill priority sizes="100vw" className="object-cover object-center" referrerPolicy="no-referrer" />
-        </motion.div>
-      )}
+    <section
+      ref={containerRef}
+      className="moveo-hero relative w-full"
+      aria-label={movie?.title || movie?.name || "MOVEO featured title"}
+    >
+      {/* Plan image */}
+      <div className="moveo-hero-media">
+        {background && (
+          <motion.div
+            initial={{ opacity: 0, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute inset-0"
+          >
+            <Image src={background} alt="" fill priority sizes="100vw" className="object-cover" referrerPolicy="no-referrer" />
+          </motion.div>
+        )}
+      </div>
+      <div className="moveo-hero-veil" aria-hidden="true" />
 
-      {/* Complex Gradients for Vignette */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10" />
-      <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent z-10" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black z-10" />
-
-      {/* Content */}
-      <div className="relative z-20 w-full h-full max-w-[1600px] mx-auto px-4 md:px-12 pb-12 md:pb-32 flex flex-col justify-end items-start">
+      {/* Colonne programme */}
+      <div className="moveo-hero-inner">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 26 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: "easeOut", delay: 0.2 }}
-          className="max-w-4xl w-full"
+          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
         >
-           {/* Mood Headline / Greeting */}
-           {isUserLoading ? (
-             <div className="mb-4 h-8 md:h-10"></div>
-           ) : user ? (
-            <div className="mb-3 md:mb-4 overflow-hidden">
-              <motion.h2 
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.5, duration: 0.8 }}
-                className="text-sm md:text-lg xl:text-xl font-extralight tracking-[0.15em] uppercase text-white/70 flex items-center flex-wrap gap-x-2"
-              >
-                <span>{greetingText}</span>
-                <span className="font-light flex items-center gap-2" style={{ color: isEditingColor ? tempColor : finalGreetingColor }}>
-                  {user.name?.split(' ')[0]}.
-                  
-                  {isEditingColor ? (
-                    <motion.div 
-                      initial={{ opacity: 0, scale: 0.9, x: -10 }}
-                      animate={{ opacity: 1, scale: 1, x: 0 }}
-                      className="flex items-center gap-1.5 ml-3 bg-white/10 backdrop-blur-xl rounded-full px-3 py-1.5 border border-white/20 shadow-xl"
-                    >
-                      <div className="relative w-6 h-6 rounded-full overflow-hidden border-2 border-white/50 shadow-inner cursor-pointer hover:scale-110 transition-transform">
-                        <input 
-                          type="color" 
-                          value={tempColor}
-                          onChange={(e) => setTempColor(e.target.value)}
-                          className="absolute -top-2 -left-2 w-10 h-10 cursor-pointer border-0 p-0 bg-transparent"
-                        />
-                      </div>
-                      
-                      <div className="w-[1px] h-4 bg-white/20 mx-1" />
-                      
-                      <button 
-                        onClick={handleApplyColor}
-                        className="text-emerald-400 hover:text-emerald-300 hover:bg-white/10 rounded-full p-1.5 transition-all cursor-pointer"
-                        title="Apply"
-                      >
-                        <Check className="w-4 h-4" />
-                      </button>
-                      <button 
-                        onClick={handleCancelColor}
-                        className="text-rose-400 hover:text-rose-300 hover:bg-white/10 rounded-full p-1.5 transition-all cursor-pointer"
-                        title="Cancel"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </motion.div>
-                  ) : (
-                    <button 
-                      onClick={handleEditClick}
-                      className="text-white/30 hover:text-white transition-colors focus:outline-none ml-1 cursor-pointer"
-                      title="Change color"
-                    >
-                      <Pencil className="w-4 h-4" />
+          <div className="moveo-hero-kicker">
+            <span className="mv-live">{language === "fr" ? "À l'affiche" : "Now showing"}</span>
+            <span aria-hidden="true">/</span>
+            <span>MOVEO · {new Date().toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { month: "long", day: "numeric" })}</span>
+          </div>
+
+          {/* Message personnalisé (fonctionnalité existante : couleur éditable) */}
+          {isUserLoading ? (
+            <div className="mb-5 h-5" />
+          ) : user ? (
+            <div className="moveo-hero-greeting">
+              <span>{greetingText}</span>
+              <span className="flex items-center gap-2" style={{ color: isEditingColor ? tempColor : finalGreetingColor }}>
+                {user.name?.split(' ')[0]}.
+                {isEditingColor ? (
+                  <span className="inline-flex items-center gap-1.5 ml-1 border border-white/20 bg-black/50 px-2 py-1 rounded">
+                    <input
+                      type="color"
+                      value={tempColor}
+                      onChange={(e) => setTempColor(e.target.value)}
+                      className="w-5 h-5 cursor-pointer border-0 p-0 bg-transparent"
+                      aria-label={language === "fr" ? "Choisir une couleur" : "Pick a color"}
+                    />
+                    <button onClick={handleApplyColor} className="text-emerald-400 hover:text-emerald-300 p-1" title="Apply">
+                      <Check className="w-3.5 h-3.5" />
                     </button>
-                  )}
-                </span>
-              </motion.h2>
+                    <button onClick={handleCancelColor} className="text-rose-400 hover:text-rose-300 p-1" title="Cancel">
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    onClick={handleEditClick}
+                    className="text-white/30 hover:text-white transition-colors ml-0.5"
+                    title={language === "fr" ? "Changer la couleur" : "Change color"}
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </span>
             </div>
-          ) : headline && (
-            <div className="mb-3 md:mb-4 overflow-hidden">
-              <motion.h2 
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.5, duration: 0.8 }}
-                className="text-xl md:text-3xl font-medium tracking-wide uppercase"
-                style={{ color: accentColor }}
-              >
-                {headline}
-              </motion.h2>
+          ) : headline ? (
+            <div className="moveo-hero-greeting" style={{ color: accentColor }}>
+              {headline}
             </div>
-          )}
+          ) : null}
 
           {movie ? (
-          <>
-          {/* Metadata Badge Row */}
-          <div className="flex flex-wrap items-center gap-2 md:gap-3 mb-4 text-xs md:text-sm xl:text-base font-medium">
-            <span className="px-2 py-1 md:px-3 md:py-1 bg-white/10 backdrop-blur-md border border-white/20 rounded-md text-white uppercase tracking-wider flex items-center gap-2">
-              <Film className="w-3 h-3 md:w-4 md:h-4" />
-              {movie?.media_type === "tv" ? t.nav.tvShows : t.nav.movies}
-            </span>
-            {typeof movie?.vote_average === "number" && movie.vote_average > 0 && (
-              <span className="flex items-center gap-1 text-[#c7a878]">
-                <Star className="w-3.5 h-3.5 md:w-4 md:h-4 fill-current" />
-                {movie.vote_average.toFixed(1)}
-              </span>
-            )}
-            {(movie?.release_date || movie?.first_air_date) && (
-              <span className="text-zinc-300">
-                {new Date(movie.release_date || movie.first_air_date).getFullYear()}
-              </span>
-            )}
-          </div>
+            <>
+              <h1>{movie?.title || movie?.name}</h1>
 
-          {/* Title */}
-          <h1 className="text-4xl md:text-6xl xl:text-8xl font-black tracking-tighter text-white mb-4 md:mb-6 drop-shadow-2xl leading-[1.1] md:leading-[0.9]">
-            {movie?.title || movie?.name}
-          </h1>
+              <div className="moveo-hero-meta">
+                <span>{movie?.media_type === "tv" ? t.nav.tvShows : t.nav.movies}</span>
+                {heroYear && (
+                  <>
+                    <span className="mv-rule" aria-hidden="true" />
+                    <span>{heroYear}</span>
+                  </>
+                )}
+                {typeof movie?.vote_average === "number" && movie.vote_average > 0 && (
+                  <>
+                    <span className="mv-rule" aria-hidden="true" />
+                    <span className="mv-score">★ {movie.vote_average.toFixed(1)}</span>
+                  </>
+                )}
+                {movieGenres.length > 0 && (
+                  <>
+                    <span className="mv-rule" aria-hidden="true" />
+                    <span className="hidden sm:inline">
+                      {movieGenres.slice(0, 3).map((g: any) => (typeof g === "object" ? g.name : g)).join(" · ")}
+                    </span>
+                  </>
+                )}
+              </div>
 
-          {/* Genres */}
-          <div className="flex flex-wrap gap-x-2 gap-y-1 mb-4 md:mb-6">
-            {movieGenres.map((genre: any, i: number) => {
-              const genreName = typeof genre === 'object' ? genre.name : genre;
-              return (
-                <span key={i} className="text-zinc-300 text-[10px] md:text-base whitespace-nowrap">
-                  {genreName}
-                  {i < movieGenres.length - 1 && <span className="ml-2 text-zinc-500">•</span>}
-                </span>
-              );
-            })}
-          </div>
+              <p className="moveo-hero-synopsis">{movie?.overview}</p>
 
-          {/* Synopsis */}
-          <p className="text-sm md:text-lg xl:text-xl text-zinc-300 mb-6 md:mb-10 line-clamp-3 md:line-clamp-4 max-w-2xl leading-relaxed drop-shadow-md opacity-80">
-            {movie?.overview}
-          </p>
-
-          {/* Buttons */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 md:gap-4">
-            <button
-              onClick={() => router.push(`/${movie?.media_type || "movie"}/${movie?.id}`)}
-              className="group w-full sm:w-auto flex items-center justify-center gap-3 bg-white text-black px-6 py-3 md:px-8 md:py-4 rounded-full font-bold text-base md:text-lg transition-all duration-300 shadow-lg hover:scale-105"
-              style={{ 
-                boxShadow: `0 0 20px -5px ${accentColor}80` // 80 is alpha
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = accentColor;
-                e.currentTarget.style.color = '#ffffff';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = '#ffffff';
-                e.currentTarget.style.color = '#000000';
-              }}
-            >
-              <Play className="w-5 h-5 md:w-6 md:h-6 fill-current transition-transform group-hover:scale-110" />
-              {t.home.watchNow}
-            </button>
-            <button
-              onClick={() => router.push(`/${movie?.media_type || "movie"}/${movie?.id}`)}
-              className="w-full sm:w-auto flex items-center justify-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 text-white px-6 py-3 md:px-8 md:py-4 rounded-full font-bold text-base md:text-lg hover:bg-white/20 transition-all duration-300"
-            >
-              <Info className="w-5 h-5 md:w-6 md:h-6" />
-              {t.home.moreInfo}
-            </button>
-          </div>
-          </>
+              <div className="moveo-hero-actions">
+                <button
+                  onClick={() => router.push(`/${movie?.media_type || "movie"}/${movie?.id}`)}
+                  className="mv-btn mv-btn-primary"
+                >
+                  <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                  {t.home.watchNow}
+                </button>
+                <button
+                  onClick={() => router.push(`/${movie?.media_type || "movie"}/${movie?.id}`)}
+                  className="mv-btn mv-btn-ghost"
+                >
+                  <Info className="w-4 h-4" aria-hidden="true" />
+                  {t.home.moreInfo}
+                </button>
+              </div>
+            </>
           ) : (
             <div className={`moveo-hero-fallback ${heroLoading ? "moveo-hero-loading" : ""}`} role="status" aria-live="polite">
-              <span className="moveo-hero-fallback-kicker">MOVEO · {language === "fr" ? "À LA UNE" : "FEATURED"}</span>
-              <h1>{heroLoading
-                ? (language === "fr" ? "Votre prochain film commence ici." : "Your next movie starts here.")
-                : (language === "fr" ? "À vous de choisir." : "Make it a movie night.")}</h1>
-              <p>{heroLoading
-                ? (language === "fr" ? "Nous préparons le catalogue…" : "We’re preparing the catalogue…")
-                : (language === "fr" ? "Le titre à la une n’est pas disponible pour le moment. Vous pouvez réessayer ou parcourir le catalogue." : "The featured title is unavailable right now. Try again or browse the catalogue.")}</p>
+              <span className="mv-eyebrow mv-eyebrow-accent">MOVEO · {language === "fr" ? "PROGRAMME" : "PROGRAMME"}</span>
+              <h1 className="mt-3">
+                {heroLoading
+                  ? (language === "fr" ? "Votre prochain film commence ici." : "Your next movie starts here.")
+                  : (language === "fr" ? "À vous de choisir." : "Make it a movie night.")}
+              </h1>
+              <p className="mt-3">
+                {heroLoading
+                  ? (language === "fr" ? "Nous préparons le programme…" : "We're preparing the programme…")
+                  : (language === "fr" ? "Le titre à la une n'est pas disponible pour le moment. Vous pouvez réessayer ou parcourir le catalogue." : "The featured title is unavailable right now. Try again or browse the catalogue.")}
+              </p>
               <div className="moveo-hero-fallback-actions">
-                {heroError && <button type="button" onClick={() => setHeroRequestId((id) => id + 1)}>
-                  {language === "fr" ? "Réessayer" : "Try again"}
-                </button>}
+                {heroError && (
+                  <button type="button" onClick={() => setHeroRequestId((id) => id + 1)}>
+                    {language === "fr" ? "Réessayer" : "Try again"}
+                  </button>
+                )}
                 <Link href="/films">{language === "fr" ? "Explorer les films" : "Browse movies"}</Link>
                 <Link href="/series">{language === "fr" ? "Voir les séries" : "Browse series"}</Link>
               </div>

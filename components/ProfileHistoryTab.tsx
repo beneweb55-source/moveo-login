@@ -75,7 +75,7 @@ const ProfileHistoryTab = () => {
           </p>
           <Link
             href="/"
-            className="px-5 py-2.5 bg-[#E50914] rounded-lg font-bold text-sm hover:bg-red-700 transition-colors"
+            className="px-5 py-2.5 bg-[#E14425] rounded-lg font-bold text-sm hover:bg-red-700 transition-colors"
           >
             {t.profile.explore}
           </Link>
