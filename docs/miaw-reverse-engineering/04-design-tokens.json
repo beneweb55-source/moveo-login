@@ -1,0 +1,102 @@
+{
+  "reference": "https://miaw.tv/",
+  "observed_at": "2026-12-10",
+  "observation_method": "Arena page-fetch rendered-text/link extraction. Not a browser DOM or computed-style capture.",
+  "status": "INCOMPLETE_BROWSER_BLOCKED",
+  "browser_capture": {
+    "attempted": true,
+    "tooling": "Playwright Core 1.65.2 with Sparticuz Chromium 158.0.1, installed outside the repository",
+    "navigation_result": "net::ERR_CONNECTION_CLOSED opening https://miaw.tv/",
+    "viewport": null,
+    "computed_style_samples": 0,
+    "note": "No CSS design value below is inferred or guessed. Null means not measured, not zero or unset on the live site."
+  },
+  "colors": {
+    "page_background": null,
+    "surface": null,
+    "raised_surface": null,
+    "primary_text": null,
+    "muted_text": null,
+    "accent": null,
+    "border": null,
+    "rating": null,
+    "measurement": "unavailable"
+  },
+  "typography": {
+    "font_families": null,
+    "loaded_font_files": null,
+    "headline_size": null,
+    "section_heading_size": null,
+    "card_title_size": null,
+    "metadata_size": null,
+    "font_weights": null,
+    "line_heights": null,
+    "letter_spacing": null,
+    "measurement": "unavailable"
+  },
+  "spacing_and_geometry": {
+    "content_max_width": null,
+    "page_gutter": null,
+    "header_height": null,
+    "hero_height": null,
+    "section_gap": null,
+    "card_gap": null,
+    "card_width": null,
+    "card_height": null,
+    "poster_aspect_ratio": null,
+    "backdrop_aspect_ratio": null,
+    "grid_columns_by_viewport": null,
+    "measurement": "unavailable"
+  },
+  "decoration": {
+    "border_width_color": null,
+    "corner_radii": null,
+    "box_shadows": null,
+    "gradients": null,
+    "backdrop_filters": null,
+    "image_object_fit_position": null,
+    "hover_transform": null,
+    "pseudo_elements": null,
+    "measurement": "unavailable"
+  },
+  "responsive": {
+    "breakpoints_px": null,
+    "desktop_1440x1000": "not browser-inspected",
+    "laptop_1280x800": "not browser-inspected",
+    "tablet_768x1024": "not browser-inspected",
+    "mobile_390x844": "not browser-inspected",
+    "small_mobile_360x800": "not browser-inspected"
+  },
+  "motion": {
+    "transition_durations": null,
+    "easing_curves": null,
+    "animation_names": null,
+    "scroll_behavior": null,
+    "reduced_motion_behavior": null,
+    "measurement": "unavailable"
+  },
+  "observed_non_css_facts": {
+    "skip_link_label": "Aller au contenu",
+    "skip_link_fragment": "#content",
+    "homepage_visible_title_shelves": [
+      "Top 10 films de la semaine",
+      "Top 10 séries de la semaine",
+      "Ajoutés récemment",
+      "Noël",
+      "Sagas",
+      "Trilogies",
+      "Animés",
+      "Les mieux notés",
+      "Collections",
+      "Classiques",
+      "Films populaires"
+    ],
+    "observed_tmdb_image_path_sizes": ["w1280", "w780", "w500", "w342", "w300", "w185", "w154", "w92"],
+    "image_path_sizes_note": "Source URL rendition labels only; not rendered image dimensions, CSS aspect ratios or object-fit.",
+    "movies_genre_query_example": "/movies?genre=878#catalogue",
+    "series_genre_query_example": "/series?genre=10765#catalogue",
+    "collection_sort_labels": ["Notre ordre", "Mieux notés", "Plus récents"],
+    "homepage_saga_card_example": "8 films · 2001 – 2011",
+    "dynamic_counts_note": "Counts from fetched pages are dynamic catalogue content and deliberately excluded as design tokens."
+  }
+}

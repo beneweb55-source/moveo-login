@@ -7,6 +7,7 @@ import FeaturedGrid from "@/components/FeaturedGrid";
 import Carousel from "@/components/Carousel";
 import CTA from "@/components/CTA";
 import HistorySection from "@/components/HistorySection";
+import DiscoveryRail from "@/components/DiscoveryRail";
 import { fetchDataFromApi } from "@/utils/api";
 import { getApiConfiguration, getGenres } from "@/store/homeSlice";
 import { useLanguage } from "@/context/LanguageContext";
@@ -193,6 +194,7 @@ export default function Home() {
       />
       
       <section className="moveo-home flex-1 relative z-20 w-full pb-40">
+        <DiscoveryRail />
         {homeError && (
           <div role="alert" className="mx-auto mt-6 max-w-[1480px] px-4 sm:px-8 lg:px-12">
             <div className="flex flex-col gap-3 border border-red-900/60 bg-red-950/30 p-5 sm:flex-row sm:items-center sm:justify-between">

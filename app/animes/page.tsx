@@ -9,7 +9,7 @@ import Spinner from "@/components/Spinner";
 import { useLanguage } from "@/context/LanguageContext";
 import { ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
-import HeroBanner from "@/components/HeroBanner";
+import CatalogPageIntro from "@/components/CatalogPageIntro";
 
 const sortOptions = [
   { value: "popularity.desc", label: "popularity" },
@@ -243,14 +243,10 @@ const Animes = () => {
 
   return (
     <div className="moveo-catalog min-h-screen bg-[#0A0A0A]">
-      <HeroBanner endpoint="/discover/tv" params={{ with_genres: "16", with_original_language: "ja" }} />
-      <div className="moveo-catalog-content pt-10 pb-10">
+      <CatalogPageIntro kind="anime" />
+      <div id="catalog-results" className="moveo-catalog-content pt-10 pb-10">
         <ContentWrapper>
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
-          <h1 className="moveo-page-title text-3xl md:text-4xl font-bold text-white capitalize tracking-tight">
-            Animes
-          </h1>
-          
           <div className="flex flex-wrap gap-4 w-full md:w-auto">
             {/* Media Type Toggle */}
             <div className="bg-zinc-900 p-1 rounded-xl flex items-center border border-zinc-800 shadow-lg">

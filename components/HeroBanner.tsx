@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import Image from "next/image";
 import { fetchDataFromApi } from "@/utils/api";
 import { Play, Info, Star, Calendar, Film, Pencil, Check, X } from "lucide-react";
@@ -316,13 +317,21 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
           </div>
           </>
           ) : (
-            <div className="max-w-lg rounded-2xl border border-white/15 bg-black/50 p-5 text-white/80" role="status" aria-live="polite">
-              <p>{heroLoading ? (language === 'fr' ? "Chargement du titre à la une…" : "Loading featured title…") : (language === 'fr' ? "Impossible de charger le titre à la une." : "Unable to load the featured title.")}</p>
-              {heroError && (
-                <button type="button" onClick={() => setHeroRequestId((id) => id + 1)} className="mt-3 rounded-full border border-white/30 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                  {language === 'fr' ? "Réessayer" : "Try again"}
-                </button>
-              )}
+            <div className={`moveo-hero-fallback ${heroLoading ? "moveo-hero-loading" : ""}`} role="status" aria-live="polite">
+              <span className="moveo-hero-fallback-kicker">MOVEO · {language === "fr" ? "À LA UNE" : "FEATURED"}</span>
+              <h1>{heroLoading
+                ? (language === "fr" ? "Votre prochain film commence ici." : "Your next movie starts here.")
+                : (language === "fr" ? "À vous de choisir." : "Make it a movie night.")}</h1>
+              <p>{heroLoading
+                ? (language === "fr" ? "Nous préparons le catalogue…" : "We’re preparing the catalogue…")
+                : (language === "fr" ? "Le titre à la une n’est pas disponible pour le moment. Vous pouvez réessayer ou parcourir le catalogue." : "The featured title is unavailable right now. Try again or browse the catalogue.")}</p>
+              <div className="moveo-hero-fallback-actions">
+                {heroError && <button type="button" onClick={() => setHeroRequestId((id) => id + 1)}>
+                  {language === "fr" ? "Réessayer" : "Try again"}
+                </button>}
+                <Link href="/films">{language === "fr" ? "Explorer les films" : "Browse movies"}</Link>
+                <Link href="/series">{language === "fr" ? "Voir les séries" : "Browse series"}</Link>
+              </div>
             </div>
           )}
         </motion.div>

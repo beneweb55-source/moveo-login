@@ -258,12 +258,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       return !availabilityId || providerLanguages[availabilityId]?.status !== "UNAVAILABLE";
     });
     const groups = [
-      {id: "recommended", title: "Recommandé", names: recommendation && visibleNames.includes(recommendation) ? [recommendation] : []},
-      {id: "available", title: "Autres sources disponibles", names: visibleNames.filter(name => name !== recommendation && providerLanguages[availabilityIdFor(name) ?? ""]?.status === "AVAILABLE")},
-      {id: "unknown", title: "Langue non vérifiée", names: visibleNames.filter(name => name !== recommendation && providerLanguages[availabilityIdFor(name) ?? ""]?.status !== "AVAILABLE")},
+      {id: "recommended", title: t.details.providerRecommended, names: recommendation && visibleNames.includes(recommendation) ? [recommendation] : []},
+      {id: "available", title: t.details.providersAvailable, names: visibleNames.filter(name => name !== recommendation && providerLanguages[availabilityIdFor(name) ?? ""]?.status === "AVAILABLE")},
+      {id: "unknown", title: t.details.providersLanguageUnknown, names: visibleNames.filter(name => name !== recommendation && providerLanguages[availabilityIdFor(name) ?? ""]?.status !== "AVAILABLE")},
     ].filter(group => group.names.length > 0);
     return {groups, recommended: recommendation};
-  }, [strategy, providerLanguages, providerLanguagesLoading, sourceLanguage]);
+  }, [strategy, providerLanguages, providerLanguagesLoading, sourceLanguage, t.details.providerRecommended, t.details.providersAvailable, t.details.providersLanguageUnknown]);
 
   /**
    * Server selection, phase and attempt all live in one reducer, because four
@@ -798,7 +798,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const phaseLabel = t.details.loadingPlayer || "Chargement du lecteur...";
 
   return (
-    <div className="w-full max-w-6xl mx-auto mt-8 mb-16 px-4 md:px-0">
+    <div className="moveo-active-player w-full max-w-6xl mx-auto mt-8 mb-16 px-4 md:px-0">
       {/* --- MOVEO PLAYER WRAPPER (DARK LUXURY) --- */}
       {/*
         The failure panels are `absolute inset-0` inside this box, so their
@@ -1159,17 +1159,17 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       <section className="w-full rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.045] to-transparent p-3 sm:p-4" aria-label="Sources de lecture">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">Sources de lecture</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">{t.details.playbackSources}</p>
             <p className="mt-1 truncate text-sm font-semibold text-white">{player.server}</p>
-            <p className="mt-0.5 text-xs text-white/45">{providerLanguagesLoading ? "Vérification des informations…" : providerLanguages[player.server.toLowerCase()]?.badge ?? "Langue non vérifiée pour ce titre"}</p>
+            <p className="mt-0.5 text-xs text-white/45">{providerLanguagesLoading ? t.details.sourceDetailsLoading : providerLanguages[player.server.toLowerCase()]?.badge ?? t.details.languageUnknownForTitle}</p>
           </div>
           <button type="button" aria-expanded={sourcesOpen} aria-controls="moveo-source-options" onClick={() => setSourcesOpen(open => !open)} className="min-h-11 shrink-0 rounded-xl border border-white/15 bg-white/[0.06] px-4 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
-            {sourcesOpen ? "Fermer" : "Changer de lecteur"}
+            {sourcesOpen ? (language === "en" ? "Close" : "Fermer") : t.details.changeReader}
           </button>
         </div>
         {sourcesOpen && <div id="moveo-source-options" className="mt-4 space-y-4 border-t border-white/10 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2" role="group" aria-label="Préférence de langue">
+            <div className="flex items-center gap-2" role="group" aria-label={t.details.languagePreference}>
               {([{id: "fr", label: "VF"}, {id: "vostfr", label: "VOSTFR"}, {id: "original", label: "VO"}] as const).map(option => <button key={option.id} type="button" aria-pressed={sourceLanguage === option.id} onClick={() => setSourceLanguage(option.id)} className={`min-h-10 rounded-full border px-3 text-[11px] font-bold tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${sourceLanguage === option.id ? "border-white/40 bg-white text-black" : "border-white/10 bg-white/[0.03] text-white/65 hover:text-white"}`}>{option.label}</button>)}
             </div>
             {videoUrl && <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 px-2 text-xs text-white/50 transition hover:text-white"><span>{t.details.openInNewTab || "Ouvrir"}</span><ExternalLink className="h-3 w-3" /></a>}
@@ -1191,7 +1191,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
             drift apart in styling or behaviour.
           */}
           {(isSibnetLoading || sibnetVfUrl || sibnetVostfrUrl) && (
-            <h4 className="w-full px-2 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">Sibnet · versions séparées</h4>
+            <h4 className="w-full px-2 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">{t.details.sibnetVariants}</h4>
           )}
           {sibnetOrder(language).map((name) => {
             const url = name === SBNET_VF_NAME ? sibnetVfUrl : sibnetVostfrUrl;
@@ -1242,7 +1242,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   </span>
                   <span className="truncate">{group.title}</span>
                 </h4>
-                <span className="shrink-0 rounded-full border border-white/10 bg-black/20 px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] text-white/50">{group.names.length} {group.names.length === 1 ? "LECTEUR" : "LECTEURS"}</span>
+                <span className="shrink-0 rounded-full border border-white/10 bg-black/20 px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] text-white/50">{group.names.length} {group.names.length === 1 ? t.details.providerCountOne : t.details.providerCountMany}</span>
               </div>
               <div className="flex flex-wrap gap-2.5">
                 {group.names.map(name => {
@@ -1269,7 +1269,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                       data-role={roleOf(provider.name, strategy)}
                       data-language={badge}
                       aria-pressed={isActive}
-                      title={provider.warningKey ? providerWarningText(provider.warningKey) : `${badge}. ${result?.status === "AVAILABLE" ? "Disponibilité annoncée pour ce titre." : result?.status === "UNAVAILABLE" ? "L'API ne signale pas ce titre." : "Disponibilité non vérifiée."}`}
+                      title={provider.warningKey ? providerWarningText(provider.warningKey) : `${badge}. ${result?.status === "AVAILABLE" ? t.details.providerAvailabilityTitle : result?.status === "UNAVAILABLE" ? t.details.providerNotReportedTitle : t.details.providerAvailabilityUnknown}`}
                       className={`group flex min-h-12 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-xs font-medium transition-all duration-200 sm:px-4 ${
                         isActive
                           ? "border-white/25 bg-white/10 text-white shadow-[0_0_20px_rgba(255,255,255,0.06)]"
@@ -1282,10 +1282,10 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                         <span className={`h-1.5 w-1.5 rounded-full ${confirmedFrench ? "bg-emerald-300 shadow-[0_0_8px_rgba(110,231,183,0.9)]" : badge === "VOSTFR" || badge === "SOUS-TITRES FR" ? "bg-sky-300" : badge === "VO" ? "bg-violet-300" : "bg-white/35"}`} />
                         {badge}
                       </span>
-                      {result?.status === "AVAILABLE" && <span className="text-[9px] text-emerald-200/75">dispo.</span>}
-                      {result?.status === "UNAVAILABLE" && <span className="text-[9px] text-white/35">non signalé</span>}
-                      {name === "AniCloud" && result?.readerCount !== undefined && <span className="text-[9px] text-white/40">{result.readerCount} lecteurs</span>}
-                      {canRecommend && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-200/25 bg-gradient-to-r from-amber-300/20 to-orange-300/10 px-2.5 py-1 text-[9px] font-bold tracking-wide text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.1)]"><span>✦</span> PREMIER ESSAI</span>}
+                      {result?.status === "AVAILABLE" && <span className="text-[9px] text-emerald-200/75">{t.details.providerAvailable}</span>}
+                      {result?.status === "UNAVAILABLE" && <span className="text-[9px] text-white/35">{t.details.providerNotReported}</span>}
+                      {name === "AniCloud" && result?.readerCount !== undefined && <span className="text-[9px] text-white/40">{result.readerCount} {t.details.providerReaderCount}</span>}
+                      {canRecommend && <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-amber-200/25 bg-gradient-to-r from-amber-300/20 to-orange-300/10 px-2.5 py-1 text-[9px] font-bold tracking-wide text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.1)]"><span>✦</span> {t.details.providerFirstTry}</span>}
                     </button>
                   );
                 })}
@@ -1295,7 +1295,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
           })}
           </div>
           <p className="px-1 text-[10px] leading-relaxed text-white/35">
-            Le classement privilégie la langue demandée et la disponibilité vérifiée. Les lecteurs tiers peuvent varier selon le titre et le réseau.
+            {t.details.providerLanguageNotice}
           </p>
         </div>}
       </section>

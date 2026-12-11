@@ -6,7 +6,7 @@ import ContentWrapper from "@/components/ContentWrapper";
 import MovieCard from "@/components/MovieCard";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { Loader2, ChevronDown } from "lucide-react";
-import HeroBanner from "@/components/HeroBanner";
+import CatalogPageIntro from "@/components/CatalogPageIntro";
 import { useLanguage } from "@/context/LanguageContext";
 
 import { motion } from "motion/react";
@@ -239,15 +239,11 @@ const KDramaPage = () => {
 
   return (
     <div className="moveo-catalog min-h-screen bg-[#0A0A0A]">
-      <HeroBanner endpoint="/discover/tv" params={{ with_original_language: "ko", without_genres: "16" }} />
+      <CatalogPageIntro kind="kdrama" />
       
-      <div className="moveo-catalog-content pt-10 pb-10">
+      <div id="catalog-results" className="moveo-catalog-content pt-10 pb-10">
         <ContentWrapper>
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
-            <h2 className="moveo-page-title text-3xl md:text-4xl font-bold text-white capitalize tracking-tight flex items-center gap-2">
-              K-Dramas
-            </h2>
-            
             <div className="flex flex-wrap items-center gap-4 justify-end w-full md:w-auto">
                {/* Media Type Toggle */}
                <div className="bg-zinc-900 p-1 rounded-xl flex items-center border border-zinc-800 shadow-lg">

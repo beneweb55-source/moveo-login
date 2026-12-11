@@ -56,7 +56,7 @@ export default function MyList() {
   }
 
   return (
-    <div className="min-h-screen pt-24 pb-12 bg-[#0A0A0A]">
+    <div className="moveo-list-page min-h-screen pt-24 pb-12 bg-[#0A0A0A]">
       <ContentWrapper>
         <div className="mb-8">
           <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">{t.profile.myList}</h1>

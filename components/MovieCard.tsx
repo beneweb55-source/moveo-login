@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Play, Star, Film } from "lucide-react";
 import Image from "next/image";
@@ -49,7 +49,7 @@ const MovieCard = ({ data, mediaType }: MovieCardProps) => {
   return (
     <Link
       href={`/${type}/${data.id}`}
-      className="moveo-card relative flex flex-col gap-4 cursor-pointer group/card w-full flex-shrink-0 transition-transform duration-200"
+      className="moveo-card relative flex flex-col gap-4 cursor-pointer group/card w-full flex-shrink-0 transition-transform duration-200" aria-label={`${data.title || data.name}${releaseYear ? `, ${releaseYear}` : ""}${rating !== "NR" ? `, ${rating}` : ""}`}
     >
       {/* Poster Container */}
       <div className="relative w-full aspect-[2/3] rounded-2xl overflow-hidden shadow-2xl bg-[#1a1a1a] transition-all duration-500 ease-in-out group-hover/card:shadow-[0_0_30px_rgba(229,9,20,0.3)] group-hover/card:scale-105 border border-white/5">
@@ -77,27 +77,27 @@ const MovieCard = ({ data, mediaType }: MovieCardProps) => {
         </div>
 
         {/* Rating Badge on Mobile */}
-        <div className="absolute top-2 right-2 sm:hidden bg-black/60 backdrop-blur-md px-2 py-1 rounded-lg border border-white/10 flex items-center gap-1">
+        <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-md px-2 py-1 rounded border border-white/15 flex items-center gap-1.5">
           <Star className="w-3 h-3 text-yellow-500 fill-current" />
           <span className="text-[10px] font-black text-white">{rating}</span>
         </div>
       </div>
 
       {/* Info Section */}
-      <div className="flex flex-col px-1">
-        <h3 className="text-lg sm:text-xl font-black text-white truncate group-hover/card:text-[#E50914] transition-colors duration-300 tracking-tight">
+      <div className="moveo-card-info flex flex-col px-1">
+        <h3 className="min-h-[2.45em] line-clamp-2 text-base sm:text-lg font-semibold text-white transition-colors duration-300 tracking-tight">
           {data.title || data.name}
         </h3>
-        <div className="flex items-center justify-between mt-1.5 opacity-65 group-hover/card:opacity-100 transition-opacity duration-300">
+        <div className="flex items-center justify-between mt-1.5 text-white/65">
           {releaseYear !== null ? <span className="text-xs sm:text-sm font-bold text-white/70">{releaseYear}</span> : <span aria-hidden="true" />}
           <div className="hidden sm:flex items-center gap-1.5">
-            <Star className="w-4 h-4 text-yellow-500 fill-current" />
-            <span className="text-sm font-black text-white">{rating}</span>
+            <Star className="w-3.5 h-3.5 text-[var(--moveo-gold)] fill-current" aria-hidden="true" />
+            <span className="text-xs font-semibold text-white/85">{rating}</span>
           </div>
         </div>
         {/* Genre Pills */}
         {movieGenres.length > 0 && (
-          <div className="flex flex-wrap gap-2 mt-2.5 lg:opacity-0 lg:group-hover/card:opacity-100 transition-all duration-500 translate-y-1 group-hover/card:translate-y-0">
+          <div className="flex flex-wrap gap-x-2 gap-y-1.5 mt-2.5">
             {movieGenres.map((genre: any, i: number) => (
               <span key={i} className="bg-white/5 text-white/60 text-[9px] sm:text-[10px] font-black px-2.5 py-1 rounded-lg border border-white/5 uppercase tracking-widest">
                 {genre}
