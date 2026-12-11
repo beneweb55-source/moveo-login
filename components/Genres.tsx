@@ -15,7 +15,7 @@ const Genres = ({ data }: { data: number[] }) => {
         return (
           <div
             key={g}
-            className="bg-[#E14425]/20 text-[#E14425] text-xs px-2 py-1 rounded-md font-medium"
+            className="bg-[#e50914]/20 text-[#e50914] text-xs px-2 py-1 rounded-md font-medium"
           >
             {name}
           </div>

@@ -1,6 +1,6 @@
 /**
  * Contact sheet avant/après — compare les captures de l'ancien design
- * (docs/visual-qa/) aux captures du redesign « LE PROGRAMME »
+ * (docs/visual-qa/) aux captures de la refonte « CINÉMA DE MINUIT »
  * (docs/moveo-redesign/qa/).
  *
  * Usage : LD_LIBRARY_PATH=/tmp/al2023/lib npx tsx scripts/qa-contact-sheet.ts
@@ -18,15 +18,16 @@ import { join } from "path";
 const ROOT = process.cwd();
 const BEFORE = join(ROOT, "docs/visual-qa");
 const AFTER = join(ROOT, "docs/moveo-redesign/qa");
-const OUT = join(AFTER, "contact-sheet.jpg");
+const PREFIX = process.env.SHEET_PREFIX || "";
+const OUT = join(AFTER, PREFIX ? `${PREFIX}contact-sheet.jpg` : "contact-sheet.jpg");
 
 const PAIRS: { label: string; before: string; after: string }[] = [
-  { label: "Accueil", before: "home-desktop-viewport.png", after: "home.jpg" },
-  { label: "Films", before: "films-desktop-viewport.png", after: "films.jpg" },
-  { label: "Fiche film", before: "movie-desktop-viewport.png", after: "movie-detail.jpg" },
-  { label: "Recherche", before: "search-desktop-viewport.png", after: "search.jpg" },
-  { label: "Séries", before: "series-desktop-viewport.png", after: "series.jpg" },
-  { label: "Fiche série", before: "tv-desktop-viewport.png", after: "tv-detail.jpg" },
+  { label: "Accueil", before: "home-desktop-viewport.png", after: `${PREFIX}home.jpg` },
+  { label: "Films", before: "films-desktop-viewport.png", after: `${PREFIX}films.jpg` },
+  { label: "Fiche film", before: "movie-desktop-viewport.png", after: `${PREFIX}movie-detail.jpg` },
+  { label: "Recherche", before: "search-desktop-viewport.png", after: `${PREFIX}search.jpg` },
+  { label: "Séries", before: "series-desktop-viewport.png", after: `${PREFIX}series.jpg` },
+  { label: "Fiche série", before: "tv-desktop-viewport.png", after: `${PREFIX}tv-detail.jpg` },
 ];
 
 async function main() {
@@ -91,11 +92,11 @@ async function main() {
       // en-tête
       ctx.fillStyle = "#f1ece2";
       ctx.font = "600 30px Georgia, serif";
-      ctx.fillText("MOVEO — avant / après : direction artistique « LE PROGRAMME »", margin, 44);
+      ctx.fillText("MOVEO — avant / après : refonte « CINÉMA DE MINUIT » — nuit d’HIVER rouge et noire", margin, 44);
       ctx.fillStyle = "#9a9287";
       ctx.font = "14px monospace";
       ctx.fillText(
-        "gauche : ancienne interface (docs/visual-qa) — droite : redesign (docs/moveo-redesign/qa)",
+        "gauche : ancienne interface — droite : refonte sombre rouge & noire, verre dépoli, Noël intégré (docs/moveo-redesign/qa)",
         margin,
         70
       );
@@ -123,7 +124,7 @@ async function main() {
         ctx.font = "600 17px Georgia, serif";
         ctx.fillText(label, margin, rowY + 22);
         ctx.font = "11px monospace";
-        ctx.fillStyle = "#e14425";
+        ctx.fillStyle = "#e50914";
         ctx.fillText("AVANT", margin + cellW - 56, rowY + 22);
         ctx.fillStyle = "#9a9287";
         ctx.fillText("APRÈS", margin + cellW + gap + cellW - 56, rowY + 22);

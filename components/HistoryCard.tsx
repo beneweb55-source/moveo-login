@@ -235,7 +235,7 @@ const HistoryCard = ({ item, onRemove }: HistoryCardProps) => {
           }}
           aria-label={`${t.home.removeFromHistory} — ${displayTitle}`}
           title={t.home.removeFromHistory}
-          className="absolute top-2 left-2 z-20 p-1.5 rounded-md bg-black/60 hover:bg-[#E14425] text-white/70 hover:text-white backdrop-blur-md border border-white/10 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E14425]"
+          className="absolute top-2 left-2 z-20 p-1.5 rounded-md bg-black/60 hover:bg-[#e50914] text-white/70 hover:text-white backdrop-blur-md border border-white/10 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e50914]"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>

@@ -208,7 +208,7 @@ function ProfileContent() {
   if (loading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#E14425] animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#e50914] animate-spin" />
       </div>
     );
   }
@@ -233,7 +233,7 @@ function ProfileContent() {
           <Icon className="w-12 h-12 sm:w-14 sm:h-14 text-zinc-800 mb-3 sm:mb-4" />
           <p className="text-zinc-400 font-semibold text-base sm:text-lg mb-1">{cfg?.msg || 'Liste vide'}</p>
           <p className="text-zinc-600 text-xs sm:text-sm mb-5 sm:mb-6">{cfg?.sub || 'Ajoutez du contenu'}</p>
-          <button onClick={() => router.push('/')} className="px-5 py-2.5 bg-[#E14425] rounded-lg font-bold text-sm hover:bg-red-700 transition-colors">
+          <button onClick={() => router.push('/')} className="px-5 py-2.5 bg-[#e50914] rounded-lg font-bold text-sm hover:bg-red-700 transition-colors">
             Explorer
           </button>
         </div>
@@ -325,7 +325,7 @@ function ProfileContent() {
             {formData.avatar_url || user.avatar_url ? (
               <Image src={formData.avatar_url || user.avatar_url} alt={user.name} fill className="object-cover" referrerPolicy="no-referrer" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-3xl sm:text-5xl font-bold bg-[#E14425]">
+              <div className="w-full h-full flex items-center justify-center text-3xl sm:text-5xl font-bold bg-[#e50914]">
                 {user.name?.charAt(0).toUpperCase()}
               </div>
             )}
@@ -341,7 +341,7 @@ function ProfileContent() {
             {/* Mobile persistent edit icon */}
             <div 
               onClick={(e) => { e.stopPropagation(); avatarInputRef.current?.click(); }}
-              className="absolute bottom-0 right-0 bg-[#E14425] p-2 rounded-full border-2 border-black sm:hidden cursor-pointer shadow-lg z-30"
+              className="absolute bottom-0 right-0 bg-[#e50914] p-2 rounded-full border-2 border-black sm:hidden cursor-pointer shadow-lg z-30"
             >
               <Camera className="w-4 h-4 text-white" />
             </div>
@@ -425,7 +425,7 @@ function ProfileContent() {
             <button
               onClick={() => setActiveTab('watchlist')}
               className={`px-4 py-3 sm:px-6 sm:py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                activeTab === 'watchlist' ? 'border-[#E14425] text-white' : 'border-transparent text-zinc-400 hover:text-white'
+                activeTab === 'watchlist' ? 'border-[#e50914] text-white' : 'border-transparent text-zinc-400 hover:text-white'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -436,7 +436,7 @@ function ProfileContent() {
             <button
               onClick={() => setActiveTab('favorites')}
               className={`px-4 py-3 sm:px-6 sm:py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                activeTab === 'favorites' ? 'border-[#E14425] text-white' : 'border-transparent text-zinc-400 hover:text-white'
+                activeTab === 'favorites' ? 'border-[#e50914] text-white' : 'border-transparent text-zinc-400 hover:text-white'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -447,7 +447,7 @@ function ProfileContent() {
             <button
               onClick={() => setActiveTab('watched')}
               className={`px-4 py-3 sm:px-6 sm:py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                activeTab === 'watched' ? 'border-[#E14425] text-white' : 'border-transparent text-zinc-400 hover:text-white'
+                activeTab === 'watched' ? 'border-[#e50914] text-white' : 'border-transparent text-zinc-400 hover:text-white'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -458,7 +458,7 @@ function ProfileContent() {
             <button
               onClick={() => setActiveTab('history')}
               className={`px-4 py-3 sm:px-6 sm:py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                activeTab === 'history' ? 'border-[#E14425] text-white' : 'border-transparent text-zinc-400 hover:text-white'
+                activeTab === 'history' ? 'border-[#e50914] text-white' : 'border-transparent text-zinc-400 hover:text-white'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -469,7 +469,7 @@ function ProfileContent() {
             <button
               onClick={() => setActiveTab('settings')}
               className={`px-4 py-3 sm:px-6 sm:py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                activeTab === 'settings' ? 'border-[#E14425] text-white' : 'border-transparent text-zinc-400 hover:text-white'
+                activeTab === 'settings' ? 'border-[#e50914] text-white' : 'border-transparent text-zinc-400 hover:text-white'
               }`}
             >
               <div className="flex items-center gap-2">
@@ -500,7 +500,7 @@ function ProfileContent() {
                       type="text"
                       value={formData.name}
                       onChange={(e) => setFormData({...formData, name: e.target.value})}
-                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base text-white focus:outline-none focus:border-[#E14425] transition-colors"
+                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base text-white focus:outline-none focus:border-[#e50914] transition-colors"
                       required
                     />
                   </div>
@@ -510,7 +510,7 @@ function ProfileContent() {
                     <textarea
                       value={formData.bio}
                       onChange={(e) => setFormData({...formData, bio: e.target.value})}
-                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base text-white focus:outline-none focus:border-[#E14425] transition-colors h-24 resize-none"
+                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base text-white focus:outline-none focus:border-[#e50914] transition-colors h-24 resize-none"
                       placeholder="Parlez-nous de vous..."
                     />
                   </div>
@@ -522,7 +522,7 @@ function ProfileContent() {
                         type="url"
                         value={formData.twitter_url}
                         onChange={(e) => setFormData({...formData, twitter_url: e.target.value})}
-                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-white focus:outline-none focus:border-[#E14425] transition-colors text-xs sm:text-sm"
+                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-white focus:outline-none focus:border-[#e50914] transition-colors text-xs sm:text-sm"
                         placeholder="https://twitter.com/..."
                       />
                     </div>
@@ -532,7 +532,7 @@ function ProfileContent() {
                         type="url"
                         value={formData.instagram_url}
                         onChange={(e) => setFormData({...formData, instagram_url: e.target.value})}
-                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-white focus:outline-none focus:border-[#E14425] transition-colors text-xs sm:text-sm"
+                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-white focus:outline-none focus:border-[#e50914] transition-colors text-xs sm:text-sm"
                         placeholder="https://instagram.com/..."
                       />
                     </div>
@@ -542,7 +542,7 @@ function ProfileContent() {
                         type="url"
                         value={formData.website_url}
                         onChange={(e) => setFormData({...formData, website_url: e.target.value})}
-                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-white focus:outline-none focus:border-[#E14425] transition-colors text-xs sm:text-sm"
+                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-white focus:outline-none focus:border-[#e50914] transition-colors text-xs sm:text-sm"
                         placeholder="https://..."
                       />
                     </div>
@@ -552,7 +552,7 @@ function ProfileContent() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="w-full sm:w-auto bg-[#E14425] hover:bg-[#E14425]/90 text-white px-6 py-3 sm:px-8 sm:py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                      className="w-full sm:w-auto bg-[#e50914] hover:bg-[#e50914]/90 text-white px-6 py-3 sm:px-8 sm:py-3 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                     >
                       {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Edit2 className="w-5 h-5" />}
                       Enregistrer
@@ -572,7 +572,7 @@ function ProfileContent() {
                         type="password"
                         value={passwordData.currentPassword}
                         onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
-                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base text-white focus:outline-none focus:border-[#E14425] transition-colors"
+                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base text-white focus:outline-none focus:border-[#e50914] transition-colors"
                         required
                       />
                     </div>
@@ -582,7 +582,7 @@ function ProfileContent() {
                         type="password"
                         value={passwordData.newPassword}
                         onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
-                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base text-white focus:outline-none focus:border-[#E14425] transition-colors"
+                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base text-white focus:outline-none focus:border-[#e50914] transition-colors"
                         required
                         minLength={6}
                       />
@@ -647,7 +647,7 @@ export default function ProfilePage() {
   return (
     <Suspense fallback={
       <div className="min-h-screen bg-black flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-[#E14425] animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#e50914] animate-spin" />
       </div>
     }>
       <ProfileContent />

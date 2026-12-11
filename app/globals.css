@@ -6,25 +6,25 @@
    hors direction artistique, sans éparpiller des valeurs arbitraires dans
    le JSX. */
 @theme {
-  --color-red-200: #f6ddd4;
-  --color-red-300: #f0b9a8;
-  --color-red-400: #ea8f77;
-  --color-red-500: #e14425;
-  --color-red-600: #c2371c;
-  --color-red-700: #a02e17;
-  --color-red-800: #7c2412;
-  --color-red-900: #4f1810;
-  --color-red-950: #2b0d08;
-  --color-rose-100: #f8ece6;
-  --color-rose-200: #f3d9cf;
-  --color-rose-300: #ecc0b2;
-  --color-rose-400: #e79b86;
-  --color-rose-500: #e14425;
-  --color-rose-600: #c2371c;
-  --color-rose-700: #a02e17;
-  --color-rose-800: #7c2412;
-  --color-rose-900: #4f1810;
-  --color-rose-950: #2b0d08;
+  --color-red-200: #ffd2d4;
+  --color-red-300: #ff9ba0;
+  --color-red-400: #ff5c64;
+  --color-red-500: #e50914;
+  --color-red-600: #c40710;
+  --color-red-700: #a0050d;
+  --color-red-800: #7c040a;
+  --color-red-900: #4f0307;
+  --color-red-950: #2b0204;
+  --color-rose-100: #ffe3e4;
+  --color-rose-200: #ffc7c9;
+  --color-rose-300: #ff9ba0;
+  --color-rose-400: #ff626b;
+  --color-rose-500: #ef1e2c;
+  --color-rose-600: #cf0f1b;
+  --color-rose-700: #a80c16;
+  --color-rose-800: #830a12;
+  --color-rose-900: #5c070d;
+  --color-rose-950: #350407;
   --color-amber-200: #f2cd8d;
   --color-amber-300: #e8a33d;
   --color-amber-400: #dd9229;
@@ -45,26 +45,36 @@
 
   color-scheme: dark;
 
-  /* --- Palette : encre / papier / vermillon --- */
-  --ink: #0c0b0a;
-  --ink-2: #161311;
-  --ink-3: #211d1a;
-  --paper: #f1ece2;
-  --paper-2: #e6dfd2;
-  --text: #ede7dc;
-  --text-ink: #17130f;
-  --muted: #9a9287;
-  --muted-ink: #6b6357;
-  --line: rgba(237, 231, 220, 0.14);
-  --line-ink: rgba(23, 19, 15, 0.16);
-  --accent: #e14425;
-  --accent-deep: #c2371c;
+  /* --- Palette : nuit de cinéma — charbon profond, givre, rouge de marque ---
+     `--paper` = givre (TEXTE & focus, jamais un fond : le site est sombre
+     partout). `--accent` = rouge MOVEO d'origine #E50914 (identifié dans le
+     code historique). */
+  --ink: #0a0a0b;
+  --ink-2: #121216;
+  --ink-3: #1d1d24;
+  --paper: #f5f1e8;
+  --paper-2: #e7e2d6;
+  --text: #f2efe9;
+  --text-ink: #101014;
+  --muted: #9b968f;
+  --muted-ink: #77716a;
+  --line: rgba(242, 239, 233, 0.12);
+  --line-ink: rgba(16, 16, 20, 0.16);
+  --accent: #e50914;
+  --accent-deep: #c40710;
+  --accent-glow: rgba(229, 9, 20, 0.45);
   --amber: #e8a33d;
+
+  /* --- Verre dépoli --- */
+  --glass: rgba(16, 16, 20, 0.66);
+  --glass-strong: rgba(12, 12, 15, 0.82);
+  --glass-line: rgba(255, 255, 255, 0.09);
 
   /* --- Mesure, gouttières, formes --- */
   --content: 1520px;
   --gutter: clamp(1.1rem, 4.2vw, 4rem);
-  --radius: 4px;
+  --radius: 16px;
+  --radius-lg: 24px;
   --fast: 170ms;
   --slow: 380ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -142,7 +152,7 @@ button:disabled {
 
 ::selection {
   color: var(--paper);
-  background: rgba(225, 68, 37, 0.85);
+  background: rgba(229, 9, 20, 0.85);
 }
 
 :focus-visible {
@@ -246,15 +256,40 @@ select {
 }
 
 /* ============================================================
-   HEADER — barre programme : encre opaque, filet, recherche filetée
+   HEADER — verre dépoli flottant, guirlande lumineuse en hiver
    ============================================================ */
 
 .moveo-header {
   height: 64px !important;
-  background: rgba(12, 11, 10, 0.94) !important;
-  border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--glass-strong) !important;
+  border-bottom: 1px solid var(--glass-line);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow: 0 16px 40px -24px rgba(0, 0, 0, 0.9);
+}
+/* Guirlande : une ligne de points lumineux sous le barre, en saison. */
+html.is-seasonal .moveo-header::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  background-image: radial-gradient(circle at center, rgba(255, 236, 200, 0.95) 0.8px, transparent 1.6px),
+    radial-gradient(circle at center, rgba(229, 9, 20, 0.9) 0.8px, transparent 1.6px);
+  background-size: 26px 2px, 52px 2px;
+  background-position: 0 0, 13px 0;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 0 6px rgba(229, 9, 20, 0.55));
+  animation: mv-lights 6s ease-in-out infinite alternate;
+}
+@keyframes mv-lights {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .moveo-header > div {
   max-width: var(--content);
@@ -299,14 +334,16 @@ select {
 }
 .moveo-header form input {
   min-height: 40px;
-  border-radius: var(--radius) !important;
-  background: rgba(237, 231, 220, 0.05) !important;
+  border-radius: 999px !important;
+  background: rgba(242, 239, 233, 0.06) !important;
   border: 1px solid var(--line) !important;
   font-size: 0.82rem;
+  backdrop-filter: blur(8px);
 }
 .moveo-header form input:focus {
-  border-color: rgba(237, 231, 220, 0.4) !important;
-  background: rgba(237, 231, 220, 0.08) !important;
+  border-color: rgba(229, 9, 20, 0.55) !important;
+  background: rgba(242, 239, 233, 0.1) !important;
+  box-shadow: 0 0 0 4px rgba(229, 9, 20, 0.16);
 }
 .moveo-header a:focus-visible,
 .moveo-header button:focus-visible {
@@ -327,49 +364,52 @@ select {
   outline-offset: 3px;
 }
 
-/* Boutons du header : net, rectangulaire. */
+/* Boutons : pilule cinématographique, halo rouge maîtrisé. */
 .mv-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
   min-height: 44px;
-  padding: 0 1.15rem;
-  border-radius: var(--radius);
+  padding: 0 1.35rem;
+  border-radius: 999px;
   font-size: 0.84rem;
   font-weight: 600;
   letter-spacing: 0.01em;
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease),
-    color var(--fast) var(--ease), transform var(--fast) var(--ease);
+    color var(--fast) var(--ease), transform var(--fast) var(--ease),
+    box-shadow var(--slow) var(--ease);
 }
 .mv-btn:active {
   transform: translateY(1px);
 }
 .mv-btn-primary {
-  background: var(--accent);
+  background: linear-gradient(180deg, #f4232e 0%, var(--accent) 55%, var(--accent-deep) 100%);
   color: #fff;
-  border: 1px solid var(--accent);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 30px -10px rgba(229, 9, 20, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .mv-btn-primary:hover {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
+  background: linear-gradient(180deg, #ff3340 0%, #e50914 55%, var(--accent-deep) 100%);
+  box-shadow: 0 14px 40px -10px rgba(229, 9, 20, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 .mv-btn-ghost {
-  background: transparent;
+  background: rgba(242, 239, 233, 0.05);
   color: var(--text);
-  border: 1px solid rgba(237, 231, 220, 0.28);
+  border: 1px solid rgba(242, 239, 233, 0.24);
+  backdrop-filter: blur(8px);
 }
 .mv-btn-ghost:hover {
-  border-color: rgba(237, 231, 220, 0.6);
-  background: rgba(237, 231, 220, 0.06);
+  border-color: rgba(242, 239, 233, 0.55);
+  background: rgba(242, 239, 233, 0.1);
 }
 .mv-btn-ink {
-  background: var(--text-ink);
-  color: var(--paper);
-  border: 1px solid var(--text-ink);
+  background: var(--text);
+  color: #101014;
+  border: 1px solid var(--text);
 }
 .mv-btn-ink:hover {
-  background: #000;
+  background: #fff;
 }
 
 /* ============================================================
@@ -381,6 +421,18 @@ select {
   isolation: isolate;
   background: var(--ink);
 }
+/* Halo rouge de cinéma, derrière le plan image. */
+.moveo-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 520px at 14% 88%, rgba(229, 9, 20, 0.32), transparent 62%),
+    radial-gradient(700px 380px at 88% 8%, rgba(229, 9, 20, 0.14), transparent 65%);
+  mix-blend-mode: screen;
+}
 .moveo-hero-media {
   position: absolute;
   inset: 0;
@@ -390,15 +442,38 @@ select {
   object-fit: cover;
   object-position: center 28%;
 }
-/* Voiles de lisibilité : les seuls dégradés du système. */
+/* Voiles de lisibilité + plongée rouge. */
 .moveo-hero-veil {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, var(--ink) 0%, rgba(12, 11, 10, 0.92) 26%, rgba(12, 11, 10, 0.35) 58%, rgba(12, 11, 10, 0.08) 100%),
-    linear-gradient(0deg, var(--ink) 0%, rgba(12, 11, 10, 0.55) 18%, transparent 55%);
+    radial-gradient(900px 480px at 12% 85%, rgba(229, 9, 20, 0.22), transparent 60%),
+    linear-gradient(90deg, var(--ink) 0%, rgba(10, 10, 11, 0.92) 26%, rgba(10, 10, 11, 0.35) 58%, rgba(10, 10, 11, 0.08) 100%),
+    linear-gradient(0deg, var(--ink) 0%, rgba(10, 10, 11, 0.55) 18%, transparent 55%);
+}
+/* Poussière d'étoiles hivernale (saison uniquement). */
+html.is-seasonal .moveo-hero-veil::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.8) 1px, transparent 1.5px),
+    radial-gradient(circle at 64% 14%, rgba(255, 255, 255, 0.55) 1px, transparent 1.5px),
+    radial-gradient(circle at 82% 38%, rgba(255, 240, 210, 0.7) 1px, transparent 1.5px),
+    radial-gradient(circle at 42% 8%, rgba(255, 255, 255, 0.5) 1px, transparent 1.5px),
+    radial-gradient(circle at 92% 66%, rgba(255, 255, 255, 0.45) 1px, transparent 1.5px);
+  background-size: 340px 340px, 460px 460px, 520px 520px, 380px 380px, 600px 600px;
+  animation: mv-twinkle 5.5s ease-in-out infinite alternate;
+}
+@keyframes mv-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.9;
+  }
 }
 .moveo-hero-inner {
   position: relative;
@@ -440,12 +515,13 @@ select {
   max-width: 15ch;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.7rem, 5.6vw, 5.4rem);
-  line-height: 0.98;
-  letter-spacing: -0.015em;
+  font-size: clamp(3rem, 6.6vw, 6.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   color: var(--text);
   margin-bottom: 1.3rem;
+  text-shadow: 0 14px 60px rgba(0, 0, 0, 0.65);
 }
 .moveo-hero-meta {
   display: flex;
@@ -544,8 +620,8 @@ select {
 @media (max-width: 900px) {
   .moveo-hero-veil {
     background:
-      linear-gradient(0deg, var(--ink) 4%, rgba(12, 11, 10, 0.72) 30%, rgba(12, 11, 10, 0.15) 70%),
-      linear-gradient(90deg, rgba(12, 11, 10, 0.5), transparent);
+      linear-gradient(0deg, var(--ink) 4%, rgba(10, 10, 11, 0.72) 30%, rgba(10, 10, 11, 0.15) 70%),
+      linear-gradient(90deg, rgba(10, 10, 11, 0.5), transparent);
   }
   .moveo-hero-inner {
     padding-top: 6rem;
@@ -562,9 +638,10 @@ select {
    ============================================================ */
 
 .moveo-programme {
+  position: relative;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: var(--ink);
+  background: linear-gradient(180deg, rgba(229, 9, 20, 0.07), rgba(10, 10, 11, 0) 42%), var(--ink);
 }
 .moveo-programme-inner {
   display: flex;
@@ -646,6 +723,7 @@ select {
   letter-spacing: 0.14em;
   color: var(--accent);
   flex: 0 0 auto;
+  text-shadow: 0 0 14px rgba(229, 9, 20, 0.6);
 }
 .mv-section-title {
   font-family: var(--font-sans);
@@ -669,9 +747,10 @@ select {
 .mv-section-rule {
   flex: 1 1 auto;
   height: 1px;
-  background: var(--line);
+  background: linear-gradient(90deg, rgba(229, 9, 20, 0.75), rgba(229, 9, 20, 0.14) 22%, var(--line) 60%);
   transform: translateY(-4px);
   min-width: 24px;
+  box-shadow: 0 0 12px rgba(229, 9, 20, 0.25);
 }
 .mv-section-link {
   flex: 0 0 auto;
@@ -727,7 +806,7 @@ select {
   height: 42px;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: rgba(12, 11, 10, 0.9);
+  background: rgba(10, 10, 11, 0.9);
   color: var(--text);
   transition: background var(--fast), border-color var(--fast);
 }
@@ -769,16 +848,20 @@ select {
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--ink-2);
-  border: 1px solid rgba(237, 231, 220, 0.07);
-  transition: transform var(--slow) var(--ease), border-color var(--fast) var(--ease);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 44px -20px rgba(0, 0, 0, 0.9);
+  transition: transform var(--slow) var(--ease), border-color var(--fast) var(--ease),
+    box-shadow var(--slow) var(--ease);
 }
 .mv-poster-frame img {
   transition: transform 600ms var(--ease), filter var(--fast) var(--ease);
 }
 .mv-poster:hover .mv-poster-frame,
 .mv-poster:focus-visible .mv-poster-frame {
-  transform: translateY(-3px);
-  border-color: rgba(237, 231, 220, 0.22);
+  transform: translateY(-6px);
+  border-color: rgba(229, 9, 20, 0.55);
+  box-shadow: 0 26px 60px -22px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(229, 9, 20, 0.35),
+    0 0 44px -10px rgba(229, 9, 20, 0.55);
 }
 .mv-poster:hover .mv-poster-frame img,
 .mv-poster:focus-visible .mv-poster-frame img {
@@ -812,7 +895,7 @@ select {
   display: flex;
   align-items: flex-end;
   padding: 0.8rem;
-  background: linear-gradient(0deg, rgba(12, 11, 10, 0.9) 0%, transparent 55%);
+  background: linear-gradient(0deg, rgba(10, 10, 11, 0.9) 0%, transparent 55%);
   opacity: 0;
   transition: opacity var(--fast) var(--ease);
 }
@@ -894,35 +977,42 @@ select {
 }
 
 /* ============================================================
-   BANDE ÉDITORIALE — papier
+   BANDE ÉDITORIALE — salle de projection (sombre, halo rouge)
    ============================================================ */
 
 .mv-paper {
-  background: var(--paper);
-  color: var(--text-ink);
+  position: relative;
+  background:
+    radial-gradient(900px 420px at 85% 0%, rgba(229, 9, 20, 0.14), transparent 65%),
+    linear-gradient(180deg, #101014 0%, var(--ink) 100%);
+  color: var(--text);
+  border-block: 1px solid var(--line);
+  overflow: hidden;
 }
 .mv-paper-inner {
+  position: relative;
+  z-index: 1;
   width: min(100%, var(--content));
   margin-inline: auto;
-  padding: clamp(3rem, 6vw, 5rem) var(--gutter);
+  padding: clamp(3.2rem, 6.5vw, 5.5rem) var(--gutter);
 }
 .mv-paper .mv-eyebrow {
-  color: var(--muted-ink);
+  color: var(--muted);
 }
 .mv-paper .mv-eyebrow-accent {
-  color: var(--accent-deep);
+  color: var(--accent);
 }
 .mv-paper .mv-section-title {
-  color: var(--text-ink);
+  color: var(--text);
 }
 .mv-paper .mv-section-rule {
-  background: var(--line-ink);
+  background: linear-gradient(90deg, rgba(229, 9, 20, 0.7), rgba(229, 9, 20, 0.1) 25%, var(--line) 65%);
 }
 .mv-paper .mv-section-link {
-  color: var(--muted-ink);
+  color: var(--muted);
 }
 .mv-paper .mv-section-link:hover {
-  color: var(--accent-deep);
+  color: var(--accent);
 }
 .mv-edito-lead {
   display: grid;
@@ -939,7 +1029,14 @@ select {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius);
-  background: var(--paper-2);
+  background: var(--ink-2);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 22px 50px -24px rgba(0, 0, 0, 0.95);
+  transition: box-shadow var(--slow) var(--ease), border-color var(--fast) var(--ease);
+}
+.mv-edito-card:hover .mv-edito-media {
+  border-color: rgba(229, 9, 20, 0.5);
+  box-shadow: 0 26px 60px -24px rgba(0, 0, 0, 0.95), 0 0 44px -12px rgba(229, 9, 20, 0.5);
 }
 .mv-edito-media img {
   transition: transform 700ms var(--ease);
@@ -967,7 +1064,7 @@ select {
   font-size: 0.62rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--accent-deep);
+  color: var(--accent);
 }
 .mv-edito-title {
   margin-top: 0.5rem;
@@ -975,7 +1072,7 @@ select {
   font-size: clamp(1.25rem, 1.8vw, 1.7rem);
   line-height: 1.12;
   letter-spacing: -0.01em;
-  color: var(--text-ink);
+  color: var(--text);
 }
 .mv-edito-lead-card .mv-edito-title {
   font-size: clamp(1.7rem, 3vw, 2.7rem);
@@ -984,14 +1081,14 @@ select {
   margin-top: 0.55rem;
   font-size: 0.88rem;
   line-height: 1.6;
-  color: var(--muted-ink);
+  color: var(--muted);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 .mv-edito-card:hover .mv-edito-title {
-  color: var(--accent-deep);
+  color: var(--accent);
 }
 @media (max-width: 900px) {
   .mv-edito-lead {
@@ -1056,10 +1153,14 @@ select {
   padding: 1.1rem;
   text-decoration: none;
   color: var(--text);
-  transition: border-color var(--fast) var(--ease);
+  box-shadow: 0 20px 46px -26px rgba(0, 0, 0, 0.95);
+  transition: border-color var(--fast) var(--ease), box-shadow var(--slow) var(--ease),
+    transform var(--slow) var(--ease);
 }
 .mv-tile:hover {
-  border-color: rgba(237, 231, 220, 0.3);
+  border-color: rgba(229, 9, 20, 0.55);
+  transform: translateY(-4px);
+  box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.95), 0 0 44px -12px rgba(229, 9, 20, 0.5);
 }
 .mv-tile-media {
   position: absolute;
@@ -1078,7 +1179,7 @@ select {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(0deg, rgba(12, 11, 10, 0.92) 8%, rgba(12, 11, 10, 0.35) 55%, rgba(12, 11, 10, 0.05) 100%);
+  background: linear-gradient(0deg, rgba(10, 10, 11, 0.92) 8%, rgba(10, 10, 11, 0.35) 55%, rgba(10, 10, 11, 0.05) 100%);
 }
 .mv-tile-body {
   position: relative;
@@ -1160,8 +1261,11 @@ select {
   position: relative;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--ink-2);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(700px 300px at 90% 10%, rgba(229, 9, 20, 0.16), transparent 65%),
+    var(--ink-2);
+  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.95);
 }
 .mv-spotlight-media {
   position: absolute;
@@ -1175,7 +1279,7 @@ select {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(12, 11, 10, 0.96) 0%, rgba(12, 11, 10, 0.8) 42%, rgba(12, 11, 10, 0.25) 100%);
+  background: linear-gradient(90deg, rgba(10, 10, 11, 0.96) 0%, rgba(10, 10, 11, 0.8) 42%, rgba(10, 10, 11, 0.25) 100%);
 }
 .mv-spotlight-body {
   position: relative;
@@ -1207,8 +1311,16 @@ select {
 .mv-catalog-intro {
   position: relative;
   border-bottom: 1px solid var(--line);
-  background: var(--ink);
+  background:
+    radial-gradient(800px 360px at 88% 0%, rgba(229, 9, 20, 0.18), transparent 65%),
+    var(--ink);
   overflow: hidden;
+}
+.mv-catalog-intro .mv-stars {
+  z-index: 0;
+}
+.mv-catalog-intro-inner {
+  z-index: 1;
 }
 .mv-catalog-intro-inner {
   position: relative;
@@ -1268,7 +1380,7 @@ select {
 }
 .mv-catalog-jump:hover {
   border-color: var(--accent);
-  background: rgba(225, 68, 37, 0.1);
+  background: rgba(229, 9, 20, 0.1);
   color: #fff;
 }
 .mv-catalog-jump svg {
@@ -1343,7 +1455,9 @@ select {
 .mv-detail-hero {
   position: relative;
   isolation: isolate;
-  background: var(--ink);
+  background:
+    radial-gradient(900px 480px at 18% 90%, rgba(229, 9, 20, 0.24), transparent 62%),
+    var(--ink);
 }
 .mv-detail-media {
   position: absolute;
@@ -1360,8 +1474,8 @@ select {
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(0deg, var(--ink) 2%, rgba(12, 11, 10, 0.82) 26%, rgba(12, 11, 10, 0.35) 65%, rgba(12, 11, 10, 0.55) 100%),
-    linear-gradient(90deg, rgba(12, 11, 10, 0.85) 0%, rgba(12, 11, 10, 0.35) 45%, transparent 80%);
+    linear-gradient(0deg, var(--ink) 2%, rgba(10, 10, 11, 0.82) 26%, rgba(10, 10, 11, 0.35) 65%, rgba(10, 10, 11, 0.55) 100%),
+    linear-gradient(90deg, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0.35) 45%, transparent 80%);
 }
 .mv-detail-inner {
   position: relative;
@@ -1378,9 +1492,9 @@ select {
   position: relative;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  border-radius: var(--radius);
-  border: 1px solid rgba(237, 231, 220, 0.14);
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 70px -24px rgba(229, 9, 20, 0.55);
   background: var(--ink-2);
 }
 .mv-detail-title {
@@ -1546,7 +1660,7 @@ select {
 .mv-source-row[aria-pressed="true"],
 .mv-source-row[data-active="true"] {
   border-color: var(--accent);
-  background: rgba(225, 68, 37, 0.08);
+  background: rgba(229, 9, 20, 0.08);
 }
 .mv-source-row .mv-source-name {
   font-size: 0.9rem;
@@ -1583,7 +1697,7 @@ select {
 .mv-source-empty {
   padding: 1rem 1.2rem;
   border-left: 2px solid var(--accent);
-  background: rgba(225, 68, 37, 0.06);
+  background: rgba(229, 9, 20, 0.06);
   color: rgba(237, 231, 220, 0.85);
   font-size: 0.88rem;
   line-height: 1.6;
@@ -1626,63 +1740,159 @@ select {
 }
 
 /* ============================================================
-   SAISON — Noël, déclinaison indépendante
+   SAISON — Noël immergé : la nuit reste rouge et noire
    ============================================================ */
 
-/* Bascule de température : le papier devient crème en décembre. */
-html.is-seasonal {
-  --paper: #f2ead9;
-  --paper-2: #e9dfc9;
-}
-html.is-seasonal .mv-seasonal-band {
-  background: linear-gradient(180deg, #f2ead9 0%, #ece1cb 100%);
-}
+/* La saison ne change JAMAIS la température du site : tout reste sombre,
+   la fête se glisse en lumières, guirlandes et poussière d'étoiles. */
 .mv-seasonal-band {
-  background: var(--paper-2);
-  color: var(--text-ink);
-  border-block: 1px solid var(--line-ink);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(760px 320px at 12% 110%, rgba(229, 9, 20, 0.2), transparent 65%),
+    radial-gradient(600px 300px at 88% -10%, rgba(232, 163, 61, 0.12), transparent 65%),
+    linear-gradient(180deg, #131014 0%, var(--ink) 100%);
+  color: var(--text);
+  border-block: 1px solid var(--line);
 }
 .mv-seasonal-inner {
+  position: relative;
+  z-index: 1;
   width: min(100%, var(--content));
   margin-inline: auto;
-  padding: clamp(2.5rem, 5vw, 4rem) var(--gutter);
+  padding: clamp(2.8rem, 5.5vw, 4.5rem) var(--gutter);
 }
 .mv-seasonal-title {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 3.4vw, 3rem);
+  font-size: clamp(1.9rem, 3.6vw, 3.2rem);
   line-height: 1.02;
-  color: var(--text-ink);
+  color: var(--text);
+  text-shadow: 0 0 40px rgba(229, 9, 20, 0.35);
 }
 .mv-seasonal-desc {
   max-width: 54ch;
   margin-top: 0.7rem;
-  color: var(--muted-ink);
+  color: var(--muted);
   font-size: 0.9rem;
   line-height: 1.65;
 }
-/* Filet « guirlande » : trois points chauds sur un fil, très discret. */
+/* Poussière d'étoiles sur la bande. */
+.mv-seasonal-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 22% 30%, rgba(255, 255, 255, 0.75) 1px, transparent 1.5px),
+    radial-gradient(circle at 58% 18%, rgba(255, 240, 210, 0.7) 1px, transparent 1.5px),
+    radial-gradient(circle at 84% 44%, rgba(255, 255, 255, 0.5) 1px, transparent 1.5px),
+    radial-gradient(circle at 40% 72%, rgba(255, 255, 255, 0.4) 1px, transparent 1.5px);
+  background-size: 300px 300px, 420px 420px, 360px 360px, 480px 480px;
+  animation: mv-twinkle 5s ease-in-out infinite alternate;
+}
+/* Guirlande : ampoules rouge / or / givre réparties sur le fil,
+   qui respirent doucement. */
 .mv-garland {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 0;
+  justify-content: space-between;
   height: 12px;
   margin-bottom: 1.4rem;
 }
 .mv-garland::before {
   content: "";
-  flex: 1;
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
   height: 1px;
-  background: var(--line-ink);
+  background: linear-gradient(90deg, rgba(242, 239, 233, 0.05), rgba(242, 239, 233, 0.3) 20%, rgba(242, 239, 233, 0.3) 80%, rgba(242, 239, 233, 0.05));
 }
 .mv-garland span {
-  width: 5px;
-  height: 5px;
+  position: relative;
+  z-index: 1;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--amber);
-  margin-inline: 26px;
-  box-shadow: 0 0 8px rgba(232, 163, 61, 0.55);
+  background: radial-gradient(circle at 35% 30%, #fff, var(--amber));
+  box-shadow: 0 0 9px rgba(232, 163, 61, 0.85), 0 0 20px rgba(232, 163, 61, 0.35);
+  animation: mv-bulb 3.4s ease-in-out infinite alternate;
+}
+.mv-garland span:nth-child(odd) {
+  background: radial-gradient(circle at 35% 30%, #ffd9db, var(--accent));
+  box-shadow: 0 0 9px rgba(229, 9, 20, 0.9), 0 0 22px rgba(229, 9, 20, 0.4);
+  animation-delay: 1.1s;
+}
+.mv-garland span:nth-child(3n) {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #cfd6e4);
+  box-shadow: 0 0 9px rgba(220, 228, 244, 0.85), 0 0 20px rgba(220, 228, 244, 0.3);
+  animation-delay: 2.2s;
+}
+@keyframes mv-bulb {
+  from {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
 }
 html:not(.is-seasonal) .mv-garland {
+  display: none;
+}
+html:not(.is-seasonal) .mv-seasonal-band::after {
+  display: none;
+}
+
+/* ============================================================
+   SURFACES — verre dépoli, halos, étoiles, neige
+   ============================================================ */
+
+.mv-glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* Halo rouge posé derrière une zone clé (hero, CTA, auth). */
+.mv-halo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(229, 9, 20, 0.3), transparent 72%);
+  filter: blur(10px);
+}
+
+/* Champ d'étoiles discret (saison). */
+.mv-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.7) 1px, transparent 1.5px),
+    radial-gradient(circle at 70% 16%, rgba(255, 240, 210, 0.6) 1px, transparent 1.5px),
+    radial-gradient(circle at 88% 60%, rgba(255, 255, 255, 0.45) 1px, transparent 1.5px),
+    radial-gradient(circle at 44% 78%, rgba(255, 255, 255, 0.4) 1px, transparent 1.5px);
+  background-size: 320px 320px, 440px 440px, 380px 380px, 500px 500px;
+  animation: mv-twinkle 5.5s ease-in-out infinite alternate;
+}
+html:not(.is-seasonal) .mv-stars {
+  display: none;
+}
+
+/* Neige : canvas plein écran, purement décoratif, jamais au-dessus du focus. */
+.mv-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0.85;
+}
+html:not(.is-seasonal) .mv-snow {
   display: none;
 }
 
@@ -1692,8 +1902,20 @@ html:not(.is-seasonal) .mv-garland {
 
 /* CTA */
 .mv-cta {
-  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 400px at 78% 120%, rgba(229, 9, 20, 0.24), transparent 65%),
+    radial-gradient(600px 300px at 8% -20%, rgba(229, 9, 20, 0.12), transparent 65%),
+    var(--ink);
   border-top: 1px solid var(--line);
+}
+.mv-cta .mv-stars {
+  z-index: 0;
+}
+.mv-cta-inner {
+  position: relative;
+  z-index: 1;
 }
 .mv-cta-inner {
   width: min(100%, var(--content));
@@ -1750,7 +1972,7 @@ html:not(.is-seasonal) .mv-garland {
 }
 .mv-paper :is(a, button, input, select):focus-visible,
 .mv-seasonal-band :is(a, button, select):focus-visible {
-  outline-color: var(--text-ink);
+  outline-color: var(--paper);
 }
 
 .moveo-detail button:focus-visible, .moveo-detail a:focus-visible { outline-color: var(--moveo-gold); }
@@ -1767,7 +1989,7 @@ html:not(.is-seasonal) .mv-garland {
 
 .moveo-active-player [id="moveo-source-options"] section { border-radius: 9px !important; background-color: rgba(255,255,255,.025); }
 
-.moveo-active-player [id="moveo-source-options"] button[aria-pressed="true"] { border-color: rgba(237,231,220,.48) !important; background: rgba(225,68,37,.17) !important; color: #fff !important; }
+.moveo-active-player [id="moveo-source-options"] button[aria-pressed="true"] { border-color: rgba(237,231,220,.48) !important; background: rgba(229,9,20,.17) !important; color: #fff !important; }
 
 .moveo-active-player button:focus-visible, .moveo-active-player a:focus-visible { outline-color: var(--moveo-gold); outline-offset: 3px; }
 
@@ -1775,7 +1997,7 @@ html:not(.is-seasonal) .mv-garland {
 
 /* Search, library and profile routes get their own page rhythm, not a generic
    full-screen dark wrapper. */
-.moveo-search-page { padding-top: clamp(6.8rem, 10vw, 9rem) !important; background: transparent 35%); }
+.moveo-search-page { padding-top: clamp(6.8rem, 10vw, 9rem) !important; }
 
 .moveo-search-page h1 { max-width: 900px; margin-bottom: 2rem !important; font-size: clamp(1.8rem, 3vw, 2.7rem) !important; letter-spacing: -.055em; }
 
@@ -1783,17 +2005,17 @@ html:not(.is-seasonal) .mv-garland {
 
 .moveo-search-page .grid { row-gap: 2.2rem; }
 
-.moveo-list-page { background: transparent 34%) !important; }
+.moveo-list-page { background: radial-gradient(800px 380px at 85% 0%, rgba(229, 9, 20, 0.14), transparent 65%), var(--ink) !important; }
 
 .moveo-list-page h1 { font-size: clamp(2.5rem, 5vw, 4rem) !important; letter-spacing: -.07em; }
 
 .moveo-list-page .grid > div { border: 1px solid rgba(255,255,255,.09); border-radius: 6px !important; box-shadow: 0 14px 36px rgba(0,0,0,.25); }
 
-.moveo-profile { background: transparent 36%), var(--ink) !important; }
+.moveo-profile { background: radial-gradient(800px 400px at 15% 0%, rgba(229, 9, 20, 0.16), transparent 65%), var(--ink) !important; }
 
 .moveo-profile input, .moveo-profile textarea, .moveo-profile select { border-radius: 7px !important; border-color: rgba(255,255,255,.13) !important; background-color: rgba(255,255,255,.035) !important; }
 
-.moveo-profile :is(input,textarea,select):focus { border-color: rgba(237,231,220,.65) !important; box-shadow: 0 0 0 3px rgba(225,68,37,.12); }
+.moveo-profile :is(input,textarea,select):focus { border-color: rgba(237,231,220,.65) !important; box-shadow: 0 0 0 3px rgba(229,9,20,.12); }
 
 .moveo-profile button { transition: transform var(--moveo-fast), border-color var(--moveo-fast), background var(--moveo-fast); }
 
@@ -1833,17 +2055,17 @@ html:not(.is-seasonal) .mv-garland {
 
 @media (prefers-reduced-motion: reduce) { .moveo-catalog-jump:hover { transform: none; } }
 
-.moveo-auth { background: transparent 36%), var(--ink) !important; }
+.moveo-auth { background: radial-gradient(900px 520px at 50% -10%, rgba(229, 9, 20, 0.22), transparent 65%), radial-gradient(700px 400px at 90% 110%, rgba(232, 163, 61, 0.08), transparent 65%), var(--ink) !important; }
 
 .moveo-auth > div.relative { z-index: 1; }
 
-.moveo-auth > div.relative > div { border-radius: 10px !important; border-color: rgba(255,255,255,.12) !important; background: rgba(13,16,14,.84) !important; box-shadow: 0 28px 90px rgba(0,0,0,.48) !important; }
+.moveo-auth > div.relative > div { border-radius: var(--radius-lg) !important; border-color: rgba(255,255,255,.12) !important; background: rgba(15,15,18,.78) !important; backdrop-filter: blur(20px) saturate(1.3) !important; box-shadow: 0 28px 90px rgba(0,0,0,.6), 0 0 90px -34px rgba(229, 9, 20, 0.6) !important; }
 
-.moveo-auth input { min-height: 48px; border-radius: 7px !important; background: rgba(255,255,255,.04) !important; }
+.moveo-auth input { min-height: 48px; border-radius: 12px !important; background: rgba(255,255,255,.05) !important; border-color: rgba(255,255,255,.12) !important; }
 
-.moveo-auth input:focus { box-shadow: 0 0 0 3px rgba(225,68,37,.14) !important; }
+.moveo-auth input:focus { box-shadow: 0 0 0 3px rgba(229,9,20,.14) !important; }
 
-.moveo-auth button[type="submit"] { border-radius: 7px !important; background: var(--moveo-accent) !important; box-shadow: none !important; }
+.moveo-auth button[type="submit"] { border-radius: 999px !important; background: linear-gradient(180deg, #f4232e, var(--accent) 60%, var(--accent-deep)) !important; box-shadow: 0 12px 34px -12px rgba(229, 9, 20, 0.8), inset 0 1px 0 rgba(255,255,255,.25) !important; }
 
 .moveo-auth button[type="submit"]:hover { background: var(--moveo-accent-hover) !important; }
 
@@ -1881,7 +2103,7 @@ html:not(.is-seasonal) .mv-garland {
 
 .moveo-explore-summary button { min-height: 34px; padding: .4rem .7rem; border: 1px solid rgba(255,255,255,.16); border-radius: 5px; background: rgba(255,255,255,.035); color: rgba(255,255,255,.78); font-size: .7rem; transition: background var(--moveo-fast), color var(--moveo-fast); }
 
-.moveo-explore-summary button:hover { background: rgba(225,68,37,.15); color: white; }
+.moveo-explore-summary button:hover { background: rgba(229,9,20,.15); color: white; }
 
 @media (max-width: 767px) { .moveo-explore-page { padding-top: 6.6rem !important; }
   .moveo-explore-page > div > div:first-child { gap: 1.1rem !important; margin-bottom: 1.2rem !important; padding-bottom: 1.2rem; }
@@ -1963,7 +2185,7 @@ html:not(.is-seasonal) .mv-garland {
 
 .moveo-library-card-copy small { color:rgba(255,255,255,.62); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; }
 
-.moveo-library-play { display:grid; place-items:center; width:36px; height:36px; margin-bottom:.3rem; border:1px solid rgba(255,255,255,.2); border-radius:50%; background:rgba(225,68,37,.88); color:white; }
+.moveo-library-play { display:grid; place-items:center; width:36px; height:36px; margin-bottom:.3rem; border:1px solid rgba(255,255,255,.2); border-radius:50%; background:rgba(229,9,20,.88); color:white; }
 
 .moveo-library-remove { position:absolute; z-index:3; top:.65rem; right:.65rem; display:grid; place-items:center; width:40px; height:40px; border:1px solid rgba(255,255,255,.23); border-radius:50%; background:rgba(5,7,6,.68); color:white; opacity:0; backdrop-filter:blur(12px); transition:opacity 180ms,background 180ms,transform 180ms; }
 
@@ -1973,7 +2195,7 @@ html:not(.is-seasonal) .mv-garland {
 
 .moveo-library-remove:focus-visible { opacity:1; outline:2px solid var(--moveo-gold); outline-offset:3px; }
 
-.moveo-library-state { display:flex; min-height:330px; flex-direction:column; align-items:center; justify-content:center; padding:3rem 1.5rem; border:1px solid var(--moveo-line); background:transparent 58%),rgba(255,255,255,.012); text-align:center; }
+.moveo-library-state { display:flex; min-height:330px; flex-direction:column; align-items:center; justify-content:center; padding:3rem 1.5rem; border:1px solid var(--moveo-line); background:radial-gradient(700px 320px at 50% 0%, rgba(229, 9, 20, 0.12), transparent 65%), rgba(255,255,255,.02); text-align:center; }
 
 .moveo-library-state-icon { display:grid; place-items:center; width:54px; height:54px; margin-bottom:1.2rem; border:1px solid var(--moveo-line); border-radius:50%; color:var(--accent); }
 
@@ -1983,9 +2205,9 @@ html:not(.is-seasonal) .mv-garland {
 
 .moveo-library-state button, .moveo-library-state > a { display:inline-flex; align-items:center; justify-content:center; gap:.55rem; min-height:44px; padding:.65rem 1rem; border:1px solid rgba(255,255,255,.18); border-radius:5px; background:rgba(255,255,255,.06); color:white; font-size:.78rem; font-weight:650; transition:background 180ms,border-color 180ms; }
 
-.moveo-library-state button:hover, .moveo-library-state > a:hover { border-color:var(--moveo-accent-hover); background:rgba(225,68,37,.18); }
+.moveo-library-state button:hover, .moveo-library-state > a:hover { border-color:var(--moveo-accent-hover); background:rgba(229,9,20,.18); }
 
-.moveo-library-alert { margin:0 0 1rem; padding:.8rem 1rem; border:1px solid rgba(235,124,99,.3); background:rgba(225,68,37,.1); color:#f0c4b5; font-size:.82rem; }
+.moveo-library-alert { margin:0 0 1rem; padding:.8rem 1rem; border:1px solid rgba(235,124,99,.3); background:rgba(229,9,20,.1); color:#f0c4b5; font-size:.82rem; }
 
 .moveo-library-skeleton { aspect-ratio:2/3; border:1px solid rgba(255,255,255,.06); border-radius:7px; background:linear-gradient(105deg,#111512 25%,#1b201c 38%,#111512 62%); background-size:300% 100%; animation:moveo-skeleton 1.5s ease-in-out infinite; }
 
@@ -1999,13 +2221,13 @@ html:not(.is-seasonal) .mv-garland {
 
 .moveo-filmography-state p { margin:.65rem 0 1.1rem; color:rgba(237,231,220,.58); font-size:.85rem; }
 
-.moveo-filmography-state button { min-height:44px; padding:.65rem 1rem; border:1px solid var(--moveo-accent); border-radius:5px; background:rgba(225,68,37,.16); color:white; font-size:.8rem; font-weight:650; }
+.moveo-filmography-state button { min-height:44px; padding:.65rem 1rem; border:1px solid var(--moveo-accent); border-radius:5px; background:rgba(229,9,20,.16); color:white; font-size:.8rem; font-weight:650; }
 
 .moveo-filmography-state button:hover { background:var(--moveo-accent); }
 
 /* Banned state remains calm and direct; reserve the high-alert color for its
    information marker and give the user one clear action. */
-.moveo-banned-page { min-height:80svh; padding:6rem 1.25rem 3rem; background:transparent 40%),var(--moveo-bg); }
+.moveo-banned-page { min-height:80svh; padding:6rem 1.25rem 3rem; background:radial-gradient(800px 420px at 50% 20%, rgba(229, 9, 20, 0.18), transparent 65%), var(--moveo-bg); }
 
 .moveo-banned-panel { border:1px solid var(--moveo-line) !important; border-radius:10px !important; background:rgba(22,19,17,.86) !important; box-shadow:0 30px 90px rgba(0,0,0,.38) !important; }
 
@@ -2025,9 +2247,9 @@ html:not(.is-seasonal) .mv-garland {
 
 .moveo-admin-shell nav button:hover { border-color:rgba(255,255,255,.08); }
 
-.moveo-admin-shell nav button[aria-current="page"] { border-color:rgba(232,163,61,.24); background:rgba(225,68,37,.18) !important; color:white; }
+.moveo-admin-shell nav button[aria-current="page"] { border-color:rgba(232,163,61,.24); background:rgba(229,9,20,.18) !important; color:white; }
 
-.moveo-admin-shell main { background:transparent 38%),var(--ink) !important; }
+.moveo-admin-shell main { background: radial-gradient(900px 400px at 90% 0%, rgba(229, 9, 20, 0.1), transparent 65%), var(--ink) !important; }
 
 @media (max-width: 1023px) { .moveo-library-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
 
@@ -2064,7 +2286,7 @@ html:not(.is-seasonal) .mv-garland {
   .moveo-library-poster, .moveo-library-card-copy { transition:none; } }
 
 /* Branded system routes (404 and unexpected-render fallback). */
-.moveo-system-state { position:relative; isolation:isolate; display:flex; min-height:min(76svh,820px); flex-direction:column; align-items:center; justify-content:center; overflow:hidden; padding:7rem 1.25rem 4rem; background:transparent 42%),var(--moveo-bg); text-align:center; }
+.moveo-system-state { position:relative; isolation:isolate; display:flex; min-height:min(76svh,820px); flex-direction:column; align-items:center; justify-content:center; overflow:hidden; padding:7rem 1.25rem 4rem; background:radial-gradient(800px 440px at 50% 10%, rgba(229, 9, 20, 0.16), transparent 65%), var(--moveo-bg); text-align:center; }
 
 .moveo-system-state::before { position:absolute; z-index:-1; top:50%; left:50%; width:min(62vw,620px); aspect-ratio:1; border:1px solid rgba(255,255,255,.045); border-radius:50%; content:""; transform:translate(-50%,-50%); box-shadow:0 0 0 50px rgba(255,255,255,.012),0 0 0 100px rgba(255,255,255,.008); }
 
@@ -2208,20 +2430,24 @@ html:not(.is-seasonal) .mv-garland {
   color: var(--muted);
 }
 .moveo-detail-hero [class*="rounded-full"][class*="uppercase"] {
-  border-radius: 2px !important;
+  border-radius: 999px !important;
   font-family: var(--font-mono);
   font-weight: 500 !important;
   font-size: 0.62rem !important;
   letter-spacing: 0.14em !important;
-  background: rgba(237, 231, 220, 0.06) !important;
+  background: rgba(242, 239, 233, 0.06) !important;
   border: 1px solid var(--line);
-  color: rgba(237, 231, 220, 0.85) !important;
-  backdrop-filter: none !important;
+  color: rgba(242, 239, 233, 0.85) !important;
+  backdrop-filter: blur(8px) !important;
   box-shadow: none !important;
 }
-.moveo-detail-hero [class*="bg-[#E14425]"][class*="uppercase"] {
+.moveo-detail-hero [class*="rounded-full"][class*="uppercase"]:hover {
+  border-color: rgba(229, 9, 20, 0.55) !important;
+  color: #fff !important;
+}
+.moveo-detail-hero [class*="bg-[#e50914]"][class*="uppercase"] {
   background: transparent !important;
-  border-color: rgba(225, 68, 37, 0.55) !important;
+  border-color: rgba(229, 9, 20, 0.55) !important;
   color: #ef8a70 !important;
 }
 .moveo-detail-hero [class*="font-black"] {
@@ -2243,17 +2469,17 @@ html:not(.is-seasonal) .mv-garland {
 }
 .moveo-detail-hero .mv-btn,
 .moveo-detail-hero button[class*="rounded-full"] {
-  border-radius: var(--radius) !important;
+  border-radius: 999px !important;
   font-family: var(--font-sans);
   font-weight: 600 !important;
   letter-spacing: 0.02em;
   text-transform: none !important;
 }
 .moveo-detail-hero button[class*="bg-white text-black"] {
-  background: var(--accent) !important;
+  background: linear-gradient(180deg, #f4232e 0%, var(--accent) 60%, var(--accent-deep) 100%) !important;
   color: #fff !important;
-  border: 1px solid var(--accent) !important;
-  box-shadow: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 12px 34px -12px rgba(229, 9, 20, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
 }
 .moveo-detail-hero button[class*="bg-white text-black"]:hover {
   background: var(--accent-deep) !important;
@@ -2298,10 +2524,10 @@ html:not(.is-seasonal) .mv-garland {
   color: rgba(237, 231, 220, 0.6) !important;
 }
 .moveo-detail-hero [class*="bg-gradient-to-t"] {
-  background: linear-gradient(0deg, var(--ink) 2%, rgba(12, 11, 10, 0.8) 28%, rgba(12, 11, 10, 0.25) 68%, transparent 100%) !important;
+  background: linear-gradient(0deg, var(--ink) 2%, rgba(10, 10, 11, 0.8) 28%, rgba(10, 10, 11, 0.25) 68%, transparent 100%) !important;
 }
 .moveo-detail-hero [class*="bg-gradient-to-r"] {
-  background: linear-gradient(90deg, rgba(12, 11, 10, 0.85) 0%, rgba(12, 11, 10, 0.35) 45%, transparent 80%) !important;
+  background: linear-gradient(90deg, rgba(10, 10, 11, 0.85) 0%, rgba(10, 10, 11, 0.35) 45%, transparent 80%) !important;
 }
 .moveo-detail-hero img {
   opacity: 0.6 !important;
@@ -2375,15 +2601,17 @@ html:not(.is-seasonal) .mv-garland {
 /* ============================================================
    PANNEAU SOURCES DU LECTEUR — « Séances »
    Même structure sémantique (groupes FR audio / sous-titres /
-   original), exécution du système : surfaces plates, chips mono,
-   aucun halo, aucun dégradé. Les couleurs sémantiques subsistent
-   en filet et en pastille, pas en néon.
+   original), exécution du système : verre dépoli, rayons
+   généreux, halo rouge sur la source active.
    ============================================================ */
 .mv-player-section [aria-label="Sources de lecture"] {
-  border: 1px solid var(--line) !important;
-  border-radius: var(--radius) !important;
-  background: rgba(237, 231, 220, 0.02) !important;
+  border: 1px solid var(--glass-line) !important;
+  border-radius: var(--radius-lg) !important;
+  background: var(--glass) !important;
   background-image: none !important;
+  backdrop-filter: blur(16px) saturate(1.3) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.3) !important;
+  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.95) !important;
   padding: clamp(0.9rem, 2vw, 1.25rem) !important;
 }
 .mv-player-section [aria-label="Sources de lecture"] > div > div:first-child p:first-child {
@@ -2404,18 +2632,19 @@ html:not(.is-seasonal) .mv-garland {
   border-color: rgba(237, 231, 220, 0.45) !important;
   background: rgba(237, 231, 220, 0.06) !important;
 }
-/* Préférence de langue : chips carrées */
+/* Préférence de langue : chips pilule */
 .mv-player-section [role="group"][aria-label] button {
-  border-radius: 2px !important;
+  border-radius: 999px !important;
   font-family: var(--font-mono);
   font-size: 0.62rem !important;
   letter-spacing: 0.12em;
   min-height: 36px !important;
 }
 .mv-player-section [role="group"][aria-label] button[aria-pressed="true"] {
-  background: var(--accent) !important;
+  background: linear-gradient(180deg, #f4232e, var(--accent)) !important;
   border-color: var(--accent) !important;
   color: #fff !important;
+  box-shadow: 0 8px 22px -10px rgba(229, 9, 20, 0.8) !important;
 }
 /* Conteneur des boutons sources */
 .mv-player-section [aria-label="Sources de lecture"] > div > div:nth-child(3) {
@@ -2431,8 +2660,9 @@ html:not(.is-seasonal) .mv-garland {
   border: 1px solid var(--line) !important;
   border-left-width: 2px !important;
   border-radius: var(--radius) !important;
-  background: var(--ink-2) !important;
+  background: rgba(18, 18, 22, 0.72) !important;
   background-image: none !important;
+  backdrop-filter: blur(10px) !important;
   padding: clamp(0.8rem, 1.6vw, 1.1rem) !important;
 }
 .mv-player-section [aria-label="Sources de lecture"] section section[class*="emerald"],
@@ -2456,7 +2686,7 @@ html:not(.is-seasonal) .mv-garland {
 }
 /* Icône de groupe : carrée, sobre */
 .mv-player-section [aria-label="Sources de lecture"] h4 span:first-child {
-  border-radius: 3px !important;
+  border-radius: 9px !important;
   background: rgba(237, 231, 220, 0.07) !important;
   box-shadow: none !important;
   width: 28px !important;
@@ -2465,28 +2695,29 @@ html:not(.is-seasonal) .mv-garland {
 }
 /* Compteur de providers */
 .mv-player-section [aria-label="Sources de lecture"] h4 ~ span {
-  border-radius: 2px !important;
+  border-radius: 999px !important;
   font-family: var(--font-mono);
   background: transparent !important;
   border-color: var(--line) !important;
 }
-/* Boutons providers : rangées plates du système */
+/* Boutons providers : rangées du système, halo rouge si actives */
 .mv-player-section [aria-label="Sources de lecture"] button[aria-pressed] {
   border-radius: var(--radius) !important;
   border: 1px solid var(--line) !important;
-  background: rgba(237, 231, 220, 0.025) !important;
-  box-shadow: none !important;
+  background: rgba(242, 239, 233, 0.035) !important;
+  transition: box-shadow var(--slow) var(--ease) !important;
 }
 .mv-player-section [aria-label="Sources de lecture"] button[aria-pressed="true"] {
-  border-color: var(--accent) !important;
-  background: rgba(225, 68, 37, 0.1) !important;
+  border-color: rgba(229, 9, 20, 0.65) !important;
+  background: rgba(229, 9, 20, 0.12) !important;
   color: var(--text) !important;
+  box-shadow: 0 0 0 1px rgba(229, 9, 20, 0.3), 0 0 30px -8px rgba(229, 9, 20, 0.55) !important;
 }
-/* Badges langue : chips mono plates (couleur sémantique conservée) */
+/* Badges langue : chips pilule mono (couleur sémantique conservée) */
 .mv-player-section [aria-label="Sources de lecture"] button span[class*="rounded-full"] {
-  border-radius: 2px !important;
+  border-radius: 999px !important;
   font-family: var(--font-mono);
-  background: rgba(237, 231, 220, 0.05) !important;
+  background: rgba(242, 239, 233, 0.07) !important;
   background-image: none !important;
   box-shadow: none !important;
   border-color: var(--line) !important;

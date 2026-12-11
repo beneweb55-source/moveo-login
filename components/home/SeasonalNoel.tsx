@@ -85,9 +85,9 @@ const SeasonalNoel = () => {
       <div className="mv-seasonal-inner">
         <div className="mv-garland" aria-hidden="true"><span /><span /><span /></div>
         <div className="mv-section-head">
-          <span className="mv-section-idx" aria-hidden="true" style={{ color: "#c2371c" }}>08</span>
+          <span className="mv-section-idx" aria-hidden="true">08</span>
           <h2 className="mv-seasonal-title">{isFr ? "Noël au programme" : "Christmas programme"}</h2>
-          <span className="mv-section-rule" aria-hidden="true" style={{ background: "rgba(23,19,15,.16)" }} />
+          <span className="mv-section-rule" aria-hidden="true" />
           <Link href="/films" className="mv-section-link">
             {isFr ? "Tout voir" : "See all"}
             <ArrowUpRight aria-hidden="true" />

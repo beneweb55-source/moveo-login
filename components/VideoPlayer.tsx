@@ -861,7 +861,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
                     <button
                       onClick={() => handleServerChange(nextServerName)}
-                      className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs sm:text-sm font-medium transition-all duration-300"
+                      className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[var(--accent)] text-white hover:bg-[var(--accent-deep)] shadow-[0_10px_28px_-12px_rgba(229,9,20,0.85)] text-xs sm:text-sm font-medium transition-all duration-300"
                     >
                       {t.details.changeServer || "Changer de source"}
                     </button>
@@ -960,7 +960,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
                         resetPlaybackObservation();
                         dispatch({ type: "RETRY" });
                       }}
-                      className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs sm:text-sm font-medium transition-all duration-300 flex items-center gap-2"
+                      className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-[var(--accent)] text-white hover:bg-[var(--accent-deep)] shadow-[0_10px_28px_-12px_rgba(229,9,20,0.85)] text-xs sm:text-sm font-medium transition-all duration-300 flex items-center gap-2"
                     >
                       <RefreshCw className="w-4 h-4" />
                       {t.details.retry || "Réessayer"}
@@ -1170,7 +1170,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         {sourcesOpen && <div id="moveo-source-options" className="mt-4 space-y-4 border-t border-white/10 pt-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2" role="group" aria-label={t.details.languagePreference}>
-              {([{id: "fr", label: "VF"}, {id: "vostfr", label: "VOSTFR"}, {id: "original", label: "VO"}] as const).map(option => <button key={option.id} type="button" aria-pressed={sourceLanguage === option.id} onClick={() => setSourceLanguage(option.id)} className={`min-h-10 rounded-full border px-3 text-[11px] font-bold tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${sourceLanguage === option.id ? "border-white/40 bg-white text-black" : "border-white/10 bg-white/[0.03] text-white/65 hover:text-white"}`}>{option.label}</button>)}
+              {([{id: "fr", label: "VF"}, {id: "vostfr", label: "VOSTFR"}, {id: "original", label: "VO"}] as const).map(option => <button key={option.id} type="button" aria-pressed={sourceLanguage === option.id} onClick={() => setSourceLanguage(option.id)} className={`min-h-10 rounded-full border px-3 text-[11px] font-bold tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${sourceLanguage === option.id ? "border-white/30 bg-[var(--accent)] text-white shadow-[0_8px_22px_-10px_rgba(229,9,20,0.8)]" : "border-white/10 bg-white/[0.03] text-white/65 hover:text-white"}`}>{option.label}</button>)}
             </div>
             {videoUrl && <a href={videoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 px-2 text-xs text-white/50 transition hover:text-white"><span>{t.details.openInNewTab || "Ouvrir"}</span><ExternalLink className="h-3 w-3" /></a>}
           </div>

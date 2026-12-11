@@ -51,7 +51,7 @@ export default function ForgotPasswordPage() {
         transition={{ duration: 0.5, ease: "easeOut" }}
         className="relative w-full max-w-md"
       >
-        <div className="absolute -inset-px rounded-xl border border-[#E14425]/40" aria-hidden="true" />
+        <div className="absolute -inset-px rounded-xl border border-[#e50914]/40" aria-hidden="true" />
 
         <div className="relative rounded-2xl bg-black/40 p-8 shadow-2xl backdrop-blur-xl border border-white/10">
           <div className="mb-8 text-center">

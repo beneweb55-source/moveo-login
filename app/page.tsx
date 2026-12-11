@@ -21,7 +21,7 @@ import { sortItems, getUserWatchedIds, extractUserGenresFromItems, mixCatalog } 
 /**
  * ACCUEIL — composition « LE PROGRAMME ».
  *
- * Rythme : hero (plan image) → bande programme → bande papier
+ * Rythme : hero (plan image) → bande programme → salle de projection
  * (sélection éditoriale) → rayons indexés → Top 10 → mosaïque
  * univers & sagas → rayons de niche → module saisonnier → invitation.
  * Chaque section a une composition propre et des données réelles ;
@@ -245,7 +245,7 @@ export default function Home() {
           <HistorySection />
         </div>
 
-        {/* Rupture de rythme : bande papier éditoriale */}
+        {/* Rupture de rythme : salle de projection éditoriale */}
         <EditorialSelection items={editorialItems} loading={loading} />
 
         {/* Rayons indexés */}

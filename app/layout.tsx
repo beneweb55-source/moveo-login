@@ -13,6 +13,7 @@ import Footer from '@/components/Footer';
 import { LanguageProvider } from '@/context/LanguageContext';
 import PingTracker from '@/components/PingTracker';
 import GuestHistorySync from '@/components/GuestHistorySync';
+import Snowfall from '@/components/seasonal/Snowfall';
 
 // Measured before this: every route — /, /films, /movie/550, /search/dune —
 // served this same title and description, and no route carried any
@@ -78,6 +79,8 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
               carried into the account (§9).
             */}
             <GuestHistorySync />
+            {/* Neige de saison : canvas décoratif, auto-désactivé hors saison. */}
+            <Snowfall />
             <Header />
             <main className="min-h-screen pt-0 lg:pt-16 pb-24 lg:pb-0">{children}</main>
             <Footer />

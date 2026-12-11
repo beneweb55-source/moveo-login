@@ -34,7 +34,7 @@ const SwitchTabs = ({ data, onTabChange }: SwitchTabsProps) => {
           </span>
         ))}
         <span
-          className="h-full w-[100px] rounded-full bg-[#E14425] absolute left-0 transition-all duration-300 ease-in-out"
+          className="h-full w-[100px] rounded-full bg-[#e50914] absolute left-0 transition-all duration-300 ease-in-out"
           style={{ left }}
         />
       </div>
