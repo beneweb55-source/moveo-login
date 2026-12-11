@@ -33,7 +33,7 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
   const { language, t } = useLanguage();
 
   // Default red if no theme color provided
-  const accentColor = themeColor || "#E14425";
+  const accentColor = themeColor || "#e50914";
 
   useEffect(() => {
     // Load custom color from localStorage
@@ -123,12 +123,12 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
     if (language === 'fr') {
       if (hour >= 5 && hour < 12) return { text: "bonjour,", color: "#E8A33D" };
       if (hour >= 12 && hour < 18) return { text: "bon après-midi,", color: "#EDE7DC" };
-      if (hour >= 18 && hour < 22) return { text: "bonsoir,", color: "#E14425" };
+      if (hour >= 18 && hour < 22) return { text: "bonsoir,", color: "#e50914" };
       return { text: "toujours debout,", color: "#E8A33D" };
     } else {
       if (hour >= 5 && hour < 12) return { text: "morning sorted,", color: "#E8A33D" };
       if (hour >= 12 && hour < 18) return { text: "afternoon sorted,", color: "#EDE7DC" };
-      if (hour >= 18 && hour < 22) return { text: "evening sorted,", color: "#E14425" };
+      if (hour >= 18 && hour < 22) return { text: "evening sorted,", color: "#e50914" };
       return { text: "late night sorted,", color: "#E8A33D" };
     }
   };

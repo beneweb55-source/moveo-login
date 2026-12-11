@@ -1,5 +1,10 @@
 # MOVEO — Direction artistique « LE PROGRAMME »
 
+> **SUPERSEDÉE** par [`03-direction-cinema-minuit.md`](./03-direction-cinema-minuit.md)
+> — la mission de refonte complète a remplacé l'édition papier par la nuit
+> rouge et noire « CINÉMA DE MINUIT » (voir
+> [`04-refonte-nuit-rouge-rapport.md`](./04-refonte-nuit-rouge-rapport.md)).
+
 Date : 2026-12-11 · Branche : `arena/624eeebb-moveo-login`
 Statut : **direction retenue, en cours d'implémentation**
 

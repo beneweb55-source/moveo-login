@@ -37,7 +37,7 @@ const EditoCard = ({ item, size }: { item: any; size: "lead" | "small" }) => {
             onError={() => setErrored(true)}
           />
         ) : (
-          <div className="absolute inset-0 bg-[#e6dfd2]" />
+          <div className="absolute inset-0 bg-[#1d1d24]" />
         )}
       </div>
       <div className="mv-edito-kicker">
@@ -59,7 +59,7 @@ const EditoCard = ({ item, size }: { item: any; size: "lead" | "small" }) => {
 
 /**
  * Bande éditoriale « Sélection » — la rupture de rythme de l'accueil.
- * Fond papier, texte encre, cartes 16:9. Les métadonnées et synopsis
+ * Salle de projection : fond nuit, halo rouge, cartes 16:9. Les métadonnées et synopsis
  * affichés sont celles renvoyées par TMDB : rien n'est rédigé à la place
  * du film.
  */

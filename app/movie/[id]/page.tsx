@@ -136,7 +136,7 @@ export default function MovieDetails() {
         <h1 id="detail-load-title" className="mb-4 text-3xl font-bold sm:text-4xl">{loadFailed ? (language === "fr" ? "Impossible de charger ce titre" : "Could not load this title") : (language === "fr" ? "Contenu indisponible" : "Title unavailable")}</h1>
         <p role="alert" className="mb-8 max-w-xl text-white/65">{loadFailed ? (language === "fr" ? "La requête du catalogue a échoué. Vérifie la connexion ou la configuration du service, puis réessaie." : "The catalogue request failed. Check the service connection or configuration, then try again.") : (language === "fr" ? "Les informations de ce titre ne sont pas disponibles." : "Details for this title are not available.")}</p>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-md bg-[#E14425] px-6 py-3 font-bold transition-colors hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{language === "fr" ? "Réessayer" : "Try again"}</button>
+          <button type="button" onClick={() => setLoadAttempt((attempt) => attempt + 1)} className="min-h-11 rounded-md bg-[#e50914] px-6 py-3 font-bold transition-colors hover:bg-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{language === "fr" ? "Réessayer" : "Try again"}</button>
           <button type="button" onClick={() => router.push('/')} className="min-h-11 rounded-md border border-white/25 px-6 py-3 font-bold transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{language === "fr" ? "Retour à l’accueil" : "Back to home"}</button>
         </div>
       </section>
@@ -165,7 +165,7 @@ export default function MovieDetails() {
   const recommendations = data?.recommendations?.results?.slice(0, 10) || [];
 
   return (
-    <div className="moveo-detail min-h-screen bg-black text-white font-sans selection:bg-[#E14425] selection:text-white pb-20 overflow-x-hidden">
+    <div className="moveo-detail min-h-screen bg-black text-white font-sans selection:bg-[#e50914] selection:text-white pb-20 overflow-x-hidden">
       {/*
         THE TITLE AND THE POSTER ARE NOT DECORATION HERE.
 
@@ -197,7 +197,7 @@ export default function MovieDetails() {
       >
         <button
           onClick={() => router.back()}
-          className="flex items-center gap-2 bg-black/50 hover:bg-[#E14425] text-white px-4 py-2 rounded-full backdrop-blur-md border border-white/10 transition-all duration-300 group shadow-lg"
+          className="flex items-center gap-2 bg-black/50 hover:bg-[#e50914] text-white px-4 py-2 rounded-full backdrop-blur-md border border-white/10 transition-all duration-300 group shadow-lg"
         >
           <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
           <span className="font-medium hidden sm:inline">{t.details.back}</span>
@@ -249,7 +249,7 @@ export default function MovieDetails() {
                         {/* Badges */}
                         <div className="flex flex-wrap items-center gap-3 md:gap-4 mb-6 md:mb-8">
                             {data?.status && (
-                                <span className="px-4 py-1.5 md:px-6 md:py-2 text-[10px] md:text-xs font-black uppercase tracking-[0.2em] bg-[#E14425] text-white rounded-full shadow-2xl shadow-red-900/40">
+                                <span className="px-4 py-1.5 md:px-6 md:py-2 text-[10px] md:text-xs font-black uppercase tracking-[0.2em] bg-[#e50914] text-white rounded-full shadow-2xl shadow-red-900/40">
                                     {data.status}
                                 </span>
                             )}
@@ -280,7 +280,7 @@ export default function MovieDetails() {
                         <div className="flex flex-col sm:flex-row flex-wrap items-center gap-4 md:gap-6 mb-12 md:mb-20">
                             <button
                                 onClick={handleWatch}
-                                className="w-full sm:w-auto flex items-center justify-center gap-4 bg-white text-black hover:bg-zinc-200 px-8 py-3 md:py-4 rounded-full font-black transition-all duration-500 shadow-2xl hover:scale-105 active:scale-95 group cursor-pointer"
+                                className="w-full sm:w-auto flex items-center justify-center gap-4 bg-[var(--accent)] text-white hover:bg-[var(--accent-deep)] shadow-[0_14px_40px_-14px_rgba(229,9,20,0.85)] px-8 py-3 md:py-4 rounded-full font-black transition-all duration-500 shadow-2xl hover:scale-105 active:scale-95 group cursor-pointer"
                             >
                                 <Play className="w-5 h-5 fill-current" />
                                 <span className="uppercase tracking-widest text-sm md:text-base">{t.details.watch}</span>
@@ -328,7 +328,7 @@ export default function MovieDetails() {
                         {data?.overview && (
                             <div className="max-w-4xl mb-12 md:mb-16 xl:mb-20">
                                 <h3 className="text-xl md:text-2xl font-black mb-4 md:mb-6 flex items-center gap-3 uppercase tracking-tighter">
-                                    <span className="w-1 h-6 md:h-8 bg-[#E14425] rounded-full" />
+                                    <span className="w-1 h-6 md:h-8 bg-[#e50914] rounded-full" />
                                     {t.details.synopsis}
                                 </h3>
                                 <p className="text-base md:text-lg xl:text-xl text-white/70 leading-relaxed font-medium">
@@ -352,7 +352,7 @@ export default function MovieDetails() {
             <div className="py-20 border-t border-white/5 mt-10">
                 <div className="flex items-center justify-between mb-8">
                     <div className="flex items-center gap-4">
-                        <div className="w-1 h-8 bg-[#E14425] rounded-full" />
+                        <div className="w-1 h-8 bg-[#e50914] rounded-full" />
                         {/*
                           Names the section. It used to read "Lecture en cours"
                           / "Now Playing", rendered unconditionally — before the
@@ -434,7 +434,7 @@ export default function MovieDetails() {
             >
               <button 
                 onClick={() => setShowTrailer(false)}
-                className="absolute top-4 right-4 z-10 p-2 bg-black/50 hover:bg-[#E14425] text-white rounded-full transition-colors duration-300"
+                className="absolute top-4 right-4 z-10 p-2 bg-black/50 hover:bg-[#e50914] text-white rounded-full transition-colors duration-300"
               >
                 <X className="w-6 h-6" />
               </button>

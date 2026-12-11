@@ -1,0 +1,13 @@
+[
+  {
+    "name": "forgot-password",
+    "path": "/forgot-password",
+    "file": "docs/moveo-redesign/qa/v3forgot-password.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  }
+]

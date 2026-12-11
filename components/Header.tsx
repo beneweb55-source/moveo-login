@@ -423,7 +423,7 @@ const Header = () => {
                 {/* ... (Search Results Content) ... */}
                 {loading ? (
                   <div className="flex flex-col items-center justify-center p-8 gap-3">
-                    <Loader2 className="w-6 h-6 text-[#E14425] animate-spin" />
+                    <Loader2 className="w-6 h-6 text-[#e50914] animate-spin" />
                     {query.split(' ').length >= 3 || ["triste", "peur", "rire", "joyeux", "sombre", "calme", "amour", "action", "film", "serie", "space", "espace"].some(k => query.toLowerCase().includes(k)) ? (
                       <span className="text-xs text-white/50 animate-pulse">
                         Analyse de votre mood...
@@ -434,7 +434,7 @@ const Header = () => {
                   <div className="flex flex-col">
                     {aiReasoning && (
                       <div className="px-4 py-2 bg-white/5 border-b border-white/5 flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-[#E14425] animate-pulse" />
+                        <div className="w-2 h-2 rounded-full bg-[#e50914] animate-pulse" />
                         <span className="text-xs font-medium text-white/80 uppercase tracking-wide">
                           AI: {aiReasoning}
                         </span>
@@ -522,7 +522,7 @@ const posterUrl = isPerson
                     <Image src={user.avatar_url} alt={user.name} fill className="object-cover" referrerPolicy="no-referrer" />
                   </div>
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-[#E14425] flex items-center justify-center text-white font-bold text-sm">
+                  <div className="w-8 h-8 rounded-full bg-[#e50914] flex items-center justify-center text-white font-bold text-sm">
                     {user.name?.charAt(0).toUpperCase() || 'U'}
                   </div>
                 )}
@@ -563,7 +563,7 @@ const posterUrl = isPerson
                     <div className="mt-2 pt-2 border-t border-white/10">
                       <button
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[#E14425] hover:bg-[#E14425]/10 transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-[#e50914] hover:bg-[#e50914]/10 transition-colors cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" />
                         {t.nav.logout}
@@ -649,7 +649,7 @@ const posterUrl = isPerson
             <div className="flex-1 overflow-y-auto p-4">
               {loading ? (
                 <div className="flex justify-center p-8">
-                  <Loader2 className="w-8 h-8 text-[#E14425] animate-spin" />
+                  <Loader2 className="w-8 h-8 text-[#e50914] animate-spin" />
                 </div>
               ) : results.length > 0 ? (
                 <div className="flex flex-col gap-4">
@@ -746,7 +746,7 @@ const posterUrl = isPerson
                         <Image src={user.avatar_url} alt={user.name} fill className="object-cover" referrerPolicy="no-referrer" />
                       </div>
                     ) : (
-                      <div className="w-12 h-12 rounded-full bg-[#E14425] flex items-center justify-center text-white font-bold text-xl">
+                      <div className="w-12 h-12 rounded-full bg-[#e50914] flex items-center justify-center text-white font-bold text-xl">
                         {user.name?.charAt(0).toUpperCase() || 'U'}
                       </div>
                     )}
@@ -769,7 +769,7 @@ const posterUrl = isPerson
                       <Link
                         href="/register"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex-1 text-center py-2.5 rounded-lg bg-[#E14425] hover:bg-[#E14425]/90 transition-colors text-sm font-medium text-white shadow-lg shadow-red-500/20"
+                        className="flex-1 text-center py-2.5 rounded-lg bg-[#e50914] hover:bg-[#e50914]/90 transition-colors text-sm font-medium text-white shadow-lg shadow-red-500/20"
                       >
                         {t.nav.signUp}
                       </Link>

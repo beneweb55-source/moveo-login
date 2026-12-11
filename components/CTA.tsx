@@ -7,8 +7,8 @@ import { motion } from "motion/react";
 import { useLanguage } from "@/context/LanguageContext";
 
 /**
- * Invitation finale : une phrase éditoriale et une action.
- * Pas de badge, pas de halo — filet, serif, vermillon.
+ * Invitation finale : une phrase éditoriale et une action,
+ * posée sur un halo rouge et une poussière d'étoiles de saison.
  */
 const CTA = () => {
   const router = useRouter();
@@ -16,6 +16,7 @@ const CTA = () => {
 
   return (
     <section className="mv-cta mt-8">
+      <div className="mv-stars" aria-hidden="true" />
       <div className="mv-cta-inner">
         <motion.div
           initial={{ opacity: 0, y: 18 }}

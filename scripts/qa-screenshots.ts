@@ -57,8 +57,7 @@ function placeholderSvg(pathname: string): string {
     <stop offset="0" stop-color="${bg}"/><stop offset="1" stop-color="${bg2}"/>
   </linearGradient></defs>
   <rect width="${w}" height="${h}" fill="url(#g)"/>
-  <rect x="10" y="10" width="${w - 20}" height="${h - 20}" fill="none" stroke="rgba(237,231,220,.14)" stroke-width="1"/>
-  <rect x="40" y="52" width="34" height="3" fill="#e14425"/>
+  <rect x="40" y="52" width="34" height="3" fill="#e50914"/>
   <text x="40" y="86" fill="rgba(237,231,220,.6)" font-family="monospace" font-size="17" letter-spacing="4">MOVEO</text>
   ${svgTitle}
   ${year ? `<text x="40" y="${h - 56}" fill="rgba(237,231,220,.55)" font-family="monospace" font-size="20" letter-spacing="3">${esc(year)}</text>` : ""}
@@ -106,6 +105,11 @@ const SHOTS: Shot[] = [
   { path: "/search/dune", name: "search", ...DESKTOP, waitFor: ".mv-poster" },
   { path: "/turkiye", name: "turkiye", ...DESKTOP, waitFor: "main" },
   { path: "/login", name: "login", ...DESKTOP, waitFor: "form" },
+  { path: "/my-list", name: "my-list", ...DESKTOP, waitFor: "main" },
+  { path: "/profile", name: "profile", ...DESKTOP, waitFor: "main" },
+  { path: "/banned", name: "banned", ...DESKTOP, waitFor: "main" },
+  { path: "/register", name: "register", ...DESKTOP, waitFor: "form" },
+  { path: "/forgot-password", name: "forgot-password", ...DESKTOP, waitFor: "form" },
 ];
 
 async function main() {
@@ -119,7 +123,9 @@ async function main() {
 
   const report: any[] = [];
 
-  for (const shot of SHOTS) {
+const ONLY = process.env.ONLY;
+const SHOT_LIST = ONLY ? SHOTS.filter((x) => x.name.includes(ONLY)) : SHOTS;
+  for (const shot of SHOT_LIST) {
     const ctx = await browser.newContext({
       viewport: { width: shot.width, height: shot.height },
       deviceScaleFactor: 1,
