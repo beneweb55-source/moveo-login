@@ -18,25 +18,25 @@ import GuestHistorySync from '@/components/GuestHistorySync';
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.moveo.blog'),
   title: {
-    default: 'MOVEO - Streaming',
+    default: 'MOVEO — Films, séries et univers à découvrir',
     template: '%s | MOVEO',
   },
-  description: 'Ultra-modern streaming site for movies and TV shows',
+  description: 'Explorez les films, séries, anime et K-dramas du catalogue MOVEO.',
   icons: {
     icon: '/favicon.png',
   },
   openGraph: {
     type: 'website',
     siteName: 'MOVEO',
-    title: 'MOVEO - Streaming',
-    description: 'Ultra-modern streaming site for movies and TV shows',
+    title: 'MOVEO — Films, séries et univers à découvrir',
+    description: 'Explorez les films, séries, anime et K-dramas du catalogue MOVEO.',
     url: 'https://www.moveo.blog',
     images: [{ url: '/logo.png' }],
   },
   twitter: {
     card: 'summary',
-    title: 'MOVEO - Streaming',
-    description: 'Ultra-modern streaming site for movies and TV shows',
+    title: 'MOVEO — Films, séries et univers à découvrir',
+    description: 'Explorez les films, séries, anime et K-dramas du catalogue MOVEO.',
     images: ['/logo.png'],
   },
 };

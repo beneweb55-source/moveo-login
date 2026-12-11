@@ -1,129 +1,116 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ContentWrapper from "@/components/ContentWrapper";
 import Image from "next/image";
-import { Loader2, Trash2, Play, Film } from "lucide-react";
+import { Bookmark, Film, Loader2, Play, RotateCw, Trash2 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
+type ListEntry = { media_type: "movie" | "tv"; media_id: number; list_type: string; poster_path?: string | null; title?: string };
+
 export default function MyList() {
-  const [list, setList] = useState<any[]>([]);
+  const [list, setList] = useState<ListEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [removeFailed, setRemoveFailed] = useState(false);
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const french = language === "fr";
 
   useEffect(() => {
+    let cancelled = false;
     const fetchList = async () => {
+      setLoading(true);
+      setLoadFailed(false);
       try {
         const res = await fetch('/api/user/list?list_type=watchlist');
-        if (res.ok) {
-          const data = await res.json();
-          setList(data.list);
-        } else if (res.status === 401) {
+        if (res.status === 401) {
           router.push('/login');
+          return;
         }
+        if (!res.ok) throw new Error(`List request failed: ${res.status}`);
+        const data = await res.json();
+        if (!cancelled) setList(Array.isArray(data.list) ? data.list : []);
       } catch (error) {
         console.error('Error fetching list:', error);
+        if (!cancelled) setLoadFailed(true);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     fetchList();
-  }, [router]);
+    return () => { cancelled = true; };
+  }, [router, attempt]);
 
-  const removeFromList = async (e: React.MouseEvent, mediaType: string, mediaId: number, listType: string) => {
-    e.stopPropagation();
+  const removeFromList = async (mediaType: string, mediaId: number, listType: string) => {
+    setRemoveFailed(false);
     try {
-      const res = await fetch(`/api/user/list?media_type=${mediaType}&media_id=${mediaId}&list_type=${listType}`, {
-        method: 'DELETE',
-      });
-      if (res.ok) {
-        setList(list.filter(item => !(item.media_type === mediaType && item.media_id === mediaId && item.list_type === listType)));
-        window.dispatchEvent(new Event('list-updated'));
-      }
+      const params = new URLSearchParams({ media_type: mediaType, media_id: String(mediaId), list_type: listType });
+      const res = await fetch(`/api/user/list?${params}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error(`Remove request failed: ${res.status}`);
+      setList(current => current.filter(item => !(item.media_type === mediaType && item.media_id === mediaId && item.list_type === listType)));
+      window.dispatchEvent(new Event('list-updated'));
     } catch (error) {
       console.error('Error removing from list:', error);
+      setRemoveFailed(true);
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen pt-20 flex items-center justify-center bg-[#0A0A0A]">
-        <Loader2 className="w-10 h-10 text-[#E50914] animate-spin" />
-      </div>
-    );
-  }
-
   return (
-    <div className="moveo-list-page min-h-screen pt-24 pb-12 bg-[#0A0A0A]">
+    <div className="moveo-list-page min-h-screen pt-24 pb-20">
       <ContentWrapper>
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">{t.profile.myList}</h1>
-          <p className="text-white/50">{t.profile.myListDesc}</p>
-        </div>
-
-        {list.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-white/50 text-xl mb-6">{t.profile.emptyList}</div>
-            <button
-              onClick={() => router.push('/')}
-              className="bg-[#E50914] hover:bg-red-700 text-white px-8 py-3 rounded-full font-bold transition-colors"
-            >
-              {t.cta.discover}
-            </button>
+        <header className="moveo-library-heading">
+          <div>
+            <p className="moveo-page-eyebrow"><Bookmark size={14} aria-hidden="true" /> MOVEO <span aria-hidden="true">/</span> {french ? "Votre espace" : "Your space"}</p>
+            <h1>{t.profile.myList}</h1>
+            <p>{t.profile.myListDesc}</p>
           </div>
+          {!loading && !loadFailed && <span className="moveo-library-count">{list.length} {french ? (list.length === 1 ? "titre enregistré" : "titres enregistrés") : (list.length === 1 ? "saved title" : "saved titles")}</span>}
+        </header>
+
+        {removeFailed && <p className="moveo-library-alert" role="alert">{french ? "Impossible de retirer ce titre. Réessaie." : "Could not remove this title. Please try again."}</p>}
+
+        {loading ? (
+          <div className="moveo-library-grid" aria-label={french ? "Chargement de votre liste" : "Loading your list"}>
+            {Array.from({ length: 8 }, (_, index) => <div key={index} className="moveo-library-skeleton" aria-hidden="true" />)}
+          </div>
+        ) : loadFailed ? (
+          <section className="moveo-library-state" role="alert">
+            <span className="moveo-library-state-icon"><RotateCw aria-hidden="true" /></span>
+            <h2>{french ? "Votre liste n’a pas pu être chargée" : "Your list could not be loaded"}</h2>
+            <p>{french ? "Vérifie ta connexion, puis réessaie. Une erreur de chargement ne signifie pas que ta liste est vide." : "Check your connection and try again. A loading error does not mean your list is empty."}</p>
+            <button type="button" onClick={() => setAttempt(value => value + 1)}><RotateCw size={16} aria-hidden="true" />{french ? "Réessayer" : "Try again"}</button>
+          </section>
+        ) : list.length === 0 ? (
+          <section className="moveo-library-state">
+            <span className="moveo-library-state-icon"><Bookmark aria-hidden="true" /></span>
+            <h2>{t.profile.emptyList}</h2>
+            <p>{french ? "Ajoute les titres que tu souhaites retrouver ici." : "Save titles you want to come back to and they will appear here."}</p>
+            <Link href="/films">{t.cta.discover}</Link>
+          </section>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+          <div className="moveo-library-grid">
             {list.map((item) => {
+              const href = `/${item.media_type}/${item.media_id}`;
               const posterUrl = item.poster_path ? `https://image.tmdb.org/t/p/w500${item.poster_path}` : null;
-
               return (
-                <div
-                  key={`${item.media_type}-${item.media_id}`}
-                  className="relative group cursor-pointer rounded-xl overflow-hidden aspect-[2/3] bg-[#141414]"
-                  onClick={() => router.push(`/${item.media_type}/${item.media_id}`)}
-                >
-                  {posterUrl ? <Image src={posterUrl} alt={`${item.title} poster`} fill sizes="(max-width: 640px) 48vw, 20vw" className="object-cover transition-transform duration-500 group-hover:scale-110" referrerPolicy="no-referrer" /> : <Film className="absolute inset-0 m-auto h-10 w-10 text-white/25" aria-hidden="true" />}
-                  
-                  {/* Persistent Mobile Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 sm:hidden flex flex-col justify-between p-2">
-                    <div className="flex justify-end">
-                      <button
-                        onClick={(e) => removeFromList(e, item.media_type, item.media_id, item.list_type)}
-                        className="w-8 h-8 rounded-full bg-black/50 flex items-center justify-center text-white backdrop-blur-sm"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div>
-                      <h3 className="text-white font-bold text-xs line-clamp-2">{item.title}</h3>
-                    </div>
-                  </div>
-
-                  {/* Desktop Hover Overlay */}
-                  <div className="absolute inset-0 bg-black/60 opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 hidden sm:flex flex-col justify-between p-4">
-                    <div className="flex justify-end">
-                      <button
-                        onClick={(e) => removeFromList(e, item.media_type, item.media_id, item.list_type)}
-                        className="w-8 h-8 rounded-full bg-black/50 hover:bg-red-500/80 flex items-center justify-center text-white transition-colors backdrop-blur-sm"
-                        title={t.actionButtons.removedFrom}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                    
-                    <div className="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                      <div className="w-10 h-10 rounded-full bg-[#E50914] flex items-center justify-center mb-3 shadow-lg">
-                        <Play className="w-5 h-5 text-white fill-current ml-1" />
-                      </div>
-                      <h3 className="text-white font-bold text-sm line-clamp-2">{item.title}</h3>
-                      <span className="text-white/50 text-xs uppercase tracking-wider mt-1 block">
-                        {item.media_type === 'movie' ? t.nav.movies : t.nav.tvShows}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <article key={`${item.media_type}-${item.media_id}`} className="moveo-library-card group">
+                  <Link href={href} className="moveo-library-card-link" aria-label={`${item.title || (french ? "Titre" : "Title")} — ${french ? "ouvrir la fiche" : "open details"}`}>
+                    {posterUrl ? <Image src={posterUrl} alt="" fill sizes="(max-width: 640px) 44vw, (max-width: 1024px) 29vw, 18vw" className="moveo-library-poster" referrerPolicy="no-referrer" /> : <span className="moveo-library-no-poster"><Film aria-hidden="true" /></span>}
+                    <span className="moveo-library-shade" aria-hidden="true" />
+                    <span className="moveo-library-card-copy">
+                      <span className="moveo-library-play"><Play size={17} fill="currentColor" aria-hidden="true" /></span>
+                      <strong>{item.title || (french ? "Titre sans nom" : "Untitled")}</strong>
+                      <small>{item.media_type === 'movie' ? t.nav.movies : t.nav.tvShows}</small>
+                    </span>
+                  </Link>
+                  <button type="button" className="moveo-library-remove" onClick={() => removeFromList(item.media_type, item.media_id, item.list_type)} aria-label={`${t.actionButtons.removedFrom}: ${item.title || item.media_id}`} title={t.actionButtons.removedFrom}>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
+                </article>
               );
             })}
           </div>
