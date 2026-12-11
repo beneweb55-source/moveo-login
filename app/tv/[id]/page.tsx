@@ -354,15 +354,15 @@ export default function TvDetails() {
 
   if (loading) {
     return (
-      <div className="w-full h-screen bg-[#0A0A0A] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#E50914] border-t-transparent rounded-full animate-spin" />
-      </div>
+      <div className="moveo-route-loading"><span className="moveo-route-spinner" role="status" aria-label={language === "fr" ? "Chargement de la série" : "Loading series"} /></div>
     );
   }
 
   if (!data || data.error) {
     return (
-      <section className="min-h-screen bg-[#0A0A0A] px-5 text-white flex flex-col items-center justify-center text-center" aria-labelledby="detail-load-title">
+      <section className="moveo-route-state moveo-detail-error" aria-labelledby="detail-load-title">
+        <span className="moveo-route-state-icon"><Film aria-hidden="true" /></span>
+        <p className="moveo-page-eyebrow">MOVEO <span aria-hidden="true">/</span> {language === "fr" ? "Fiche de la série" : "Series details"}</p>
         <h1 id="detail-load-title" className="mb-4 text-3xl font-bold sm:text-4xl">{loadFailed ? (language === "fr" ? "Impossible de charger ce titre" : "Could not load this title") : (language === "fr" ? "Contenu indisponible" : "Title unavailable")}</h1>
         <p role="alert" className="mb-8 max-w-xl text-white/65">{loadFailed ? (language === "fr" ? "La requête du catalogue a échoué. Vérifie la connexion ou la configuration du service, puis réessaie." : "The catalogue request failed. Check the service connection or configuration, then try again.") : (language === "fr" ? "Les informations de ce titre ne sont pas disponibles." : "Details for this title are not available.")}</p>
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -568,20 +568,21 @@ export default function TvDetails() {
                         </div>
 
                         {/* Synopsis */}
-                        <div className="max-w-4xl mb-12 md:mb-16 xl:mb-20">
-                            <h3 className="text-xl md:text-2xl font-black mb-4 md:mb-6 flex items-center gap-3 uppercase tracking-tighter">
-                                <span className="w-1 h-6 md:h-8 bg-[#E50914] rounded-full" />
-                                {t.details.synopsis}
-                            </h3>
-                            <p className="text-base md:text-lg xl:text-xl text-white/70 leading-relaxed font-medium">
-                                {data?.overview}
-                            </p>
-                        </div>
-                        
+                        {data?.overview && (
+                            <div className="max-w-4xl mb-12 md:mb-16 xl:mb-20">
+                                <h3 className="text-xl md:text-2xl font-black mb-4 md:mb-6 flex items-center gap-3 uppercase tracking-tighter">
+                                    <span className="w-1 h-6 md:h-8 bg-[#E50914] rounded-full" />
+                                    {t.details.synopsis}
+                                </h3>
+                                <p className="text-base md:text-lg xl:text-xl text-white/70 leading-relaxed font-medium">
+                                    {data.overview}
+                                </p>
+                            </div>
+                        )}
+
                         {/* Cast */}
-                        <div className="mb-12 md:mb-20">
-                            <CastList cast={data?.credits?.cast || []} />
-                        </div>
+                        <CastList cast={data?.credits?.cast || []} />
+
                     </motion.div>
                 </div>
             </div>

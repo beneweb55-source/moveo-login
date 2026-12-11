@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { fetchDataFromApi } from "@/utils/api";
 import ContentWrapper from "@/components/ContentWrapper";
@@ -42,6 +43,7 @@ const Explore = () => {
   const failedPageRef = useRef<number | null>(null);
 
   const { mediaType } = useParams();
+  const validMediaType = mediaType === "movie" || mediaType === "tv";
   const { language, t } = useLanguage();
 
   // Fetch Watched IDs on mount
@@ -53,6 +55,7 @@ const Explore = () => {
 
   // Fetch Genres
   useEffect(() => {
+    if (!validMediaType) return;
     const fetchGenres = async () => {
       try {
         const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
@@ -65,10 +68,11 @@ const Explore = () => {
       }
     };
     fetchGenres();
-  }, [mediaType, language]);
+  }, [mediaType, language, validMediaType]);
 
   // Fetch Initial Data
   useEffect(() => {
+    if (!validMediaType) return;
     const fetchInitialData = () => {
       setLoading(true);
       setInitialLoadFailed(false);
@@ -153,7 +157,7 @@ const Explore = () => {
     };
 
     fetchInitialData();
-  }, [mediaType, language, sortBy, selectedGenre, watchedIds, initialLoadAttempt]);
+  }, [mediaType, language, sortBy, selectedGenre, watchedIds, initialLoadAttempt, validMediaType]);
 
   const fetchNextPageData = () => {
     // Guard 1: one in-flight request at a time. InfiniteScroll can fire `next`
@@ -251,6 +255,20 @@ const Explore = () => {
     setLoadMoreFailed(false);
     fetchNextPageData();
   };
+
+  if (!validMediaType) {
+    return (
+      <section className="moveo-system-state" aria-labelledby="explore-not-found-title">
+        <div className="moveo-system-mark" aria-hidden="true">404</div>
+        <p className="moveo-page-eyebrow">MOVEO <span aria-hidden="true">/</span> {language === "fr" ? "DÉCOUVERTE" : "DISCOVERY"}</p>
+        <h1 id="explore-not-found-title">{language === "fr" ? "Ce catalogue n’existe pas." : "This catalogue does not exist."}</h1>
+        <p>{language === "fr" ? "Choisis les films ou les séries pour explorer le catalogue." : "Choose movies or series to explore the catalogue."}</p>
+        <nav className="moveo-system-actions" aria-label={language === "fr" ? "Catalogues" : "Catalogues"}>
+          <Link href="/films">{t.nav.movies}</Link><Link className="secondary" href="/series">{t.nav.tvShows}</Link>
+        </nav>
+      </section>
+    );
+  }
 
   return (
     <div className="moveo-explore-page min-h-screen pt-[120px] pb-20 bg-[#0A0A0A] overflow-x-hidden">

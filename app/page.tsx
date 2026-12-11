@@ -163,8 +163,6 @@ export default function Home() {
           'kdramas': mixCatalog(sortItems(rawKdramas, userGenres))
         }));
         
-        // Debugging
-        console.log('Home page - triggering AI recommendation with:', [...rawTrending, ...rawTopFrance, ...rawPopularMovies, ...rawTopRatedTv].slice(0, 10));
       } catch (error) {
         console.error("Failed to fetch homepage data:", error);
         setHomeError(true);
@@ -193,7 +191,7 @@ export default function Home() {
         customMovie={customHero}
       />
       
-      <section className="moveo-home flex-1 relative z-20 w-full pb-40">
+      <section className="moveo-home flex-1 relative z-20 w-full pb-28 md:pb-36">
         <DiscoveryRail />
         {homeError && (
           <div role="alert" className="mx-auto mt-6 max-w-[1480px] px-4 sm:px-8 lg:px-12">
@@ -211,7 +209,7 @@ export default function Home() {
         </div>
 
         {/* Trending Section - Bento Grid */}
-        <section className="relative z-30 mb-24 md:mb-40">
+        <section className="relative z-30 mb-16 md:mb-24">
           <FeaturedGrid 
             title={t.home.trending} 
             data={trending} 
@@ -220,7 +218,7 @@ export default function Home() {
         </section>
         
         {/* Other Sections - Carousels */}
-        <div className="max-w-[1800px] mx-auto px-4 sm:px-8 lg:px-12 space-y-24 md:space-y-40">
+        <div className="max-w-[1800px] mx-auto px-4 sm:px-8 lg:px-12 space-y-16 md:space-y-24">
           {pinnedSections.length > 0 ? (
             pinnedSections.filter((section) => loading || (sectionData[section.id]?.length ?? 0) > 0).map((section) => (
               <Carousel

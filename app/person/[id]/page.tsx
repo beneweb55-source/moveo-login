@@ -32,6 +32,8 @@ export default function PersonDetails() {
   
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   // Filmography states
   const [mediaTypeFilter, setMediaTypeFilter] = useState<"movie" | "tv">("movie");
@@ -43,6 +45,8 @@ export default function PersonDetails() {
   const [creditsPage, setCreditsPage] = useState(1);
   const creditsPageRef = useRef(1);
   const [creditsLoading, setCreditsLoading] = useState(false);
+  const [creditsFailed, setCreditsFailed] = useState(false);
+  const [creditsAttempt, setCreditsAttempt] = useState(0);
 
   useEffect(() => {
     if (data?.name) {
@@ -58,21 +62,26 @@ export default function PersonDetails() {
 
   // Fetch Person Details
   useEffect(() => {
+    let cancelled = false;
     const fetchDetails = async () => {
       setLoading(true);
+      setLoadFailed(false);
+      setData(null);
       try {
         const res = await fetchDataFromApi(`/person/${id}`, { 
           language: langParam,
         });
-        setData(res);
+        if (!cancelled) setData(res);
       } catch (error) {
         console.error("Error fetching person details:", error);
+        if (!cancelled) setLoadFailed(true);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     fetchDetails();
-  }, [id, langParam]);
+    return () => { cancelled = true; };
+  }, [id, langParam, loadAttempt]);
 
   // Fetch Genres based on mediaTypeFilter
   useEffect(() => {
@@ -93,6 +102,7 @@ export default function PersonDetails() {
   useEffect(() => {
     const fetchInitialCredits = async () => {
       setCreditsLoading(true);
+      setCreditsFailed(false);
       setCredits(null);
       creditsPageRef.current = 1;
       setCreditsPage(1);
@@ -148,13 +158,14 @@ export default function PersonDetails() {
         setCreditsPage(2);
       } catch (error) {
         console.error("Error fetching credits:", error);
+        setCreditsFailed(true);
       } finally {
         setCreditsLoading(false);
       }
     };
 
     fetchInitialCredits();
-  }, [id, mediaTypeFilter, sortBy, selectedGenre, langParam]);
+  }, [id, mediaTypeFilter, sortBy, selectedGenre, langParam, creditsAttempt]);
 
   // Fetch Next Page of Credits
   const fetchNextCreditsPage = async () => {
@@ -174,21 +185,23 @@ export default function PersonDetails() {
 
   if (loading) {
     return (
-      <div className="w-full h-screen bg-[#0A0A0A] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#E50914] border-t-transparent rounded-full animate-spin" />
-      </div>
+      <div className="moveo-route-loading"><span className="moveo-route-spinner" role="status" aria-label={language === "fr" ? "Chargement du profil" : "Loading profile"} /></div>
     );
   }
 
   if (!data || data.error) {
+    const title = language === "fr" ? (loadFailed ? "Cette page n’a pas pu être chargée" : "Profil indisponible") : (loadFailed ? "This page could not be loaded" : "Profile unavailable");
     return (
-      <div className="w-full h-screen bg-[#0A0A0A] flex flex-col items-center justify-center text-white">
-        <h1 className="text-4xl font-bold mb-4">Contenu indisponible</h1>
-        <p className="text-white/60 mb-8">Ce contenu a été retiré ou n&apos;existe pas.</p>
-        <button onClick={() => router.push('/')} className="px-6 py-3 bg-[#E50914] rounded-full font-bold hover:bg-red-700 transition-colors">
-          Retour à l&apos;accueil
-        </button>
-      </div>
+      <section className="moveo-route-state" aria-labelledby="person-error-title">
+        <span className="moveo-route-state-icon"><User aria-hidden="true" /></span>
+        <p className="moveo-page-eyebrow">MOVEO <span aria-hidden="true">/</span> {language === "fr" ? "Distribution" : "People"}</p>
+        <h1 id="person-error-title">{title}</h1>
+        <p role="alert">{language === "fr" ? (loadFailed ? "La fiche et sa filmographie ne sont pas accessibles pour le moment." : "Les informations de cette personne ne sont pas disponibles.") : (loadFailed ? "This profile and filmography are currently unavailable." : "Details for this person are unavailable.")}</p>
+        <div className="moveo-route-actions">
+          {loadFailed && <button type="button" onClick={() => setLoadAttempt(value => value + 1)}>{language === "fr" ? "Réessayer" : "Try again"}</button>}
+          <button type="button" className="secondary" onClick={() => router.push('/')}>{language === "fr" ? "Retour à l’accueil" : "Back to home"}</button>
+        </div>
+      </section>
     );
   }
 
@@ -286,6 +299,8 @@ export default function PersonDetails() {
               {/* Media Type Toggle */}
               <div className="flex items-center bg-white/5 rounded-full p-1 border border-white/10 w-full sm:w-auto">
                 <button
+                  type="button"
+                  aria-pressed={mediaTypeFilter === "movie"}
                   onClick={() => {
                     setMediaTypeFilter("movie");
                     setSelectedGenre("");
@@ -297,6 +312,8 @@ export default function PersonDetails() {
                   {t.person?.movies || "Movies"}
                 </button>
                 <button
+                  type="button"
+                  aria-pressed={mediaTypeFilter === "tv"}
                   onClick={() => {
                     setMediaTypeFilter("tv");
                     setSelectedGenre("");
@@ -312,6 +329,7 @@ export default function PersonDetails() {
               {/* Sort By Dropdown */}
               <div className="relative group flex-1 sm:flex-none min-w-[140px]">
                 <select
+                  aria-label={language === "fr" ? "Trier la filmographie" : "Sort filmography"}
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   className="w-full appearance-none bg-white/5 border border-white/10 text-white text-sm rounded-full pl-4 pr-10 py-2 outline-none focus:border-[#E50914] transition-colors cursor-pointer"
@@ -328,6 +346,7 @@ export default function PersonDetails() {
               {/* Genre Dropdown */}
               <div className="relative group flex-1 sm:flex-none min-w-[140px]">
                 <select
+                  aria-label={language === "fr" ? "Filtrer la filmographie par genre" : "Filter filmography by genre"}
                   value={selectedGenre}
                   onChange={(e) => setSelectedGenre(e.target.value)}
                   className="w-full appearance-none bg-white/5 border border-white/10 text-white text-sm rounded-full pl-4 pr-10 py-2 outline-none focus:border-[#E50914] transition-colors cursor-pointer"
@@ -347,7 +366,13 @@ export default function PersonDetails() {
           </div>
 
           {/* Results Grid */}
-          {creditsLoading && !credits?.results ? (
+          {creditsFailed ? (
+            <section className="moveo-filmography-state" role="alert">
+              <h3>{language === "fr" ? "La filmographie n’a pas pu être chargée" : "Filmography could not be loaded"}</h3>
+              <p>{language === "fr" ? "Une erreur de service ne signifie pas qu’il n’existe aucun titre." : "A service error does not mean this person has no credits."}</p>
+              <button type="button" onClick={() => setCreditsAttempt(value => value + 1)}>{language === "fr" ? "Réessayer" : "Try again"}</button>
+            </section>
+          ) : creditsLoading && !credits?.results ? (
             <Spinner initial={true} />
           ) : credits?.results?.length > 0 ? (
             <InfiniteScroll

@@ -76,7 +76,7 @@ export default function AdminPage() {
   };
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center bg-[#0A0A0A] text-white">{t.admin.loading}</div>;
+    return <div className="moveo-route-loading"><span className="moveo-route-spinner" role="status" aria-label={t.admin.loading} /></div>;
   }
 
   if (!user) return null;
@@ -118,7 +118,7 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#0A0A0A] relative">
+    <div className="moveo-admin-shell flex h-screen overflow-hidden bg-[#0A0A0A] relative">
       {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
         <div 
@@ -129,7 +129,7 @@ export default function AdminPage() {
 
       {/* Sidebar */}
       <div className={`
-        fixed inset-y-0 left-0 z-50 w-64 bg-[#111] border-r border-white/10 flex flex-col transition-transform duration-300 transform
+        moveo-admin-sidebar fixed inset-y-0 left-0 z-50 w-64 bg-[#111] border-r border-white/10 flex flex-col transition-transform duration-300 transform
         ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}
         lg:relative lg:translate-x-0
       `}>
@@ -158,6 +158,8 @@ export default function AdminPage() {
               return (
                 <li key={section.id}>
                   <button
+                    type="button"
+                    aria-current={isActive ? 'page' : undefined}
                     onClick={() => {
                       setActiveSection(section.id);
                       setIsSidebarOpen(false);
