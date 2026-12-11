@@ -159,11 +159,19 @@ const SearchResult = () => {
   const media = data?.results?.filter((item: any) => item.media_type !== "person") || [];
 
   return (
-    <div className="min-h-[700px] pt-[100px] pb-20 overflow-x-hidden">
+    <div className="moveo-search-page min-h-[700px] pt-[100px] pb-20 overflow-x-hidden">
       {loading && <Spinner initial={true} />}
       {!loading && (
         <ContentWrapper>
-          <h1 className="mb-6 text-2xl font-bold text-white">{t.search.resultsFor} &apos;{decodeURIComponent(query as string)}&apos;</h1>
+          <header className="moveo-search-heading">
+            <p className="moveo-search-kicker">MOVEO <span aria-hidden="true">/</span> {language === "fr" ? "Recherche" : "Search"}</p>
+            <h1>{t.search.resultsFor} <span>“{decodeURIComponent(query as string)}”</span></h1>
+            <div className="moveo-search-summary" aria-live="polite">
+              <span>{data?.total_results?.toLocaleString(language === "fr" ? "fr-FR" : "en-US") ?? data?.results?.length ?? 0} {language === "fr" ? "résultats dans les titres et les personnes" : "results across titles and people"}</span>
+              <span className="moveo-search-summary-dot" aria-hidden="true" />
+              <span>{language === "fr" ? "Affinez votre recherche avec un nom ou un titre précis." : "Narrow your search with a specific name or title."}</span>
+            </div>
+          </header>
           {data?.results?.length > 0 ? (
             // Fallback Multi Search View
             <>

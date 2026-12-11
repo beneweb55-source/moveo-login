@@ -27,6 +27,8 @@ const Explore = () => {
   const [data, setData] = useState<any>(null);
   const [pageNum, setPageNum] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [initialLoadFailed, setInitialLoadFailed] = useState(false);
+  const [initialLoadAttempt, setInitialLoadAttempt] = useState(0);
   const [genres, setGenres] = useState<Genre[]>([]);
   const [selectedGenre, setSelectedGenre] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("popularity.desc");
@@ -52,10 +54,14 @@ const Explore = () => {
   // Fetch Genres
   useEffect(() => {
     const fetchGenres = async () => {
-      const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
-      const res = await fetchDataFromApi(`/genre/${mediaType}/list`, { language: langParam });
-      if (res?.genres) {
-        setGenres(res.genres);
+      try {
+        const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
+        const res = await fetchDataFromApi(`/genre/${mediaType}/list`, { language: langParam });
+        if (res?.genres) setGenres(res.genres);
+      } catch (error) {
+        // The page-level loading state below reports the unavailable catalogue;
+        // keep this auxiliary filter request from becoming an unhandled rejection.
+        console.error("[explore] failed to load genres:", error);
       }
     };
     fetchGenres();
@@ -65,6 +71,7 @@ const Explore = () => {
   useEffect(() => {
     const fetchInitialData = () => {
       setLoading(true);
+      setInitialLoadFailed(false);
       setData(null);
       pageRef.current = 1;
       setPageNum(1);
@@ -139,13 +146,14 @@ const Explore = () => {
         // unhandled AND setLoading(false) never ran, because it sat inside the
         // .then — so the page showed skeletons forever, with no error and no retry.
         console.error("[explore] failed to load the initial catalogue:", error);
+        setInitialLoadFailed(true);
       }).finally(() => {
         setLoading(false);
       });
     };
 
     fetchInitialData();
-  }, [mediaType, language, sortBy, selectedGenre, watchedIds]);
+  }, [mediaType, language, sortBy, selectedGenre, watchedIds, initialLoadAttempt]);
 
   const fetchNextPageData = () => {
     // Guard 1: one in-flight request at a time. InfiniteScroll can fire `next`
@@ -245,16 +253,19 @@ const Explore = () => {
   };
 
   return (
-    <div className="min-h-screen pt-[120px] pb-20 bg-[#0A0A0A] overflow-x-hidden">
+    <div className="moveo-explore-page min-h-screen pt-[120px] pb-20 bg-[#0A0A0A] overflow-x-hidden">
       <ContentWrapper>
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-12 md:mb-20 gap-8">
-          <h1 className="text-4xl md:text-6xl font-black text-white capitalize tracking-tighter">
-            {mediaType === "tv" ? t.explore.exploreTv : t.explore.exploreMovies}
-          </h1>
+          <div className="moveo-explore-heading">
+            <p className="moveo-search-kicker">MOVEO <span aria-hidden="true">/</span> {language === "fr" ? "Découverte" : "Discover"}</p>
+            <h1>{mediaType === "tv" ? t.explore.exploreTv : t.explore.exploreMovies}</h1>
+            <p>{language === "fr" ? "Explorez le catalogue et affinez votre sélection." : "Explore the catalogue and refine your selection."}</p>
+          </div>
           
           <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
             <div className="relative group flex-1 sm:flex-none">
               <select
+                aria-label={language === "fr" ? "Trier les résultats" : "Sort results"}
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 className="w-full appearance-none bg-white/5 backdrop-blur-2xl text-white px-6 py-4 pr-12 rounded-2xl border border-white/10 focus:border-[#E50914] focus:outline-none cursor-pointer hover:bg-white/10 transition-all duration-500 text-sm font-black uppercase tracking-widest sm:min-w-[200px] shadow-2xl"
@@ -270,6 +281,7 @@ const Explore = () => {
 
             <div className="relative group flex-1 sm:flex-none">
               <select
+                aria-label={language === "fr" ? "Filtrer par genre" : "Filter by genre"}
                 value={selectedGenre}
                 onChange={(e) => setSelectedGenre(e.target.value)}
                 className="w-full appearance-none bg-white/5 backdrop-blur-2xl text-white px-6 py-4 pr-12 rounded-2xl border border-white/10 focus:border-[#E50914] focus:outline-none cursor-pointer hover:bg-white/10 transition-all duration-500 text-sm font-black uppercase tracking-widest sm:min-w-[200px] lg:max-w-[300px] shadow-2xl"
@@ -286,6 +298,11 @@ const Explore = () => {
           </div>
         </div>
 
+        <div className="moveo-explore-summary" aria-live="polite">
+          <span>{loading ? (language === "fr" ? "Chargement du catalogue…" : "Loading catalogue…") : initialLoadFailed ? (language === "fr" ? "Catalogue indisponible" : "Catalogue unavailable") : `${(data?.total_results ?? data?.results?.length ?? 0).toLocaleString(language === "fr" ? "fr-FR" : "en-US")} ${language === "fr" ? "titres" : "titles"}`}</span>
+          {selectedGenre && <button type="button" onClick={() => setSelectedGenre("")}>{language === "fr" ? "Effacer le genre" : "Clear genre"} · {genres.find(genre => String(genre.id) === selectedGenre)?.name}</button>}
+        </div>
+
         {loading && (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 md:gap-10">
             {[...Array(12)].map((_, i) => (
@@ -296,7 +313,12 @@ const Explore = () => {
         
         {!loading && (
           <>
-            {data?.results?.length > 0 ? (
+            {initialLoadFailed ? (
+              <div className="moveo-catalog-error" role="alert">
+                <p>{language === "fr" ? "Le catalogue n’a pas pu être chargé. Vérifiez la connexion ou la configuration, puis réessayez." : "The catalogue could not be loaded. Check the connection or configuration, then try again."}</p>
+                <button type="button" onClick={() => setInitialLoadAttempt(attempt => attempt + 1)}>{language === "fr" ? "Réessayer" : "Try again"}</button>
+              </div>
+            ) : data?.results?.length > 0 ? (
               <InfiniteScroll
                 dataLength={data?.results?.length || 0}
                 next={fetchNextPageData}

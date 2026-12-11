@@ -1,0 +1,395 @@
+{
+  "build": "Next.js production build (isolated output directory)",
+  "limits": [
+    "TMDB_API_KEY unavailable",
+    "DATABASE_URL unavailable",
+    "Reference websites unavailable to browser"
+  ],
+  "screenshots": [
+    "home-1920x1080.png",
+    "home-1440x1000.png",
+    "home-1280x800.png",
+    "home-768x1024.png",
+    "home-390x844.png",
+    "home-360x800.png",
+    "films-desktop.png",
+    "films-mobile.png",
+    "series-desktop.png",
+    "series-mobile.png",
+    "animes-desktop.png",
+    "animes-mobile.png",
+    "kdrama-desktop.png",
+    "kdrama-mobile.png",
+    "turkiye-desktop.png",
+    "turkiye-mobile.png",
+    "explore-movie-desktop.png",
+    "explore-movie-mobile.png",
+    "movie-detail-desktop.png",
+    "movie-detail-mobile.png",
+    "tv-detail-desktop.png",
+    "tv-detail-mobile.png",
+    "search-desktop.png",
+    "search-mobile.png"
+  ],
+  "viewports": [
+    {
+      "label": "1920x1080",
+      "status": 200,
+      "viewport": "1920x1080",
+      "documentWidth": 1920,
+      "bodyWidth": 1920,
+      "heroHeight": 930,
+      "heading": "À vous de choisir.",
+      "discoveryLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ],
+      "horizontalOverflow": false
+    },
+    {
+      "label": "1440x1000",
+      "status": 200,
+      "viewport": "1440x1000",
+      "documentWidth": 1440,
+      "bodyWidth": 1440,
+      "heroHeight": 880,
+      "heading": "À vous de choisir.",
+      "discoveryLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ],
+      "horizontalOverflow": false
+    },
+    {
+      "label": "1280x800",
+      "status": 200,
+      "viewport": "1280x800",
+      "documentWidth": 1280,
+      "bodyWidth": 1280,
+      "heroHeight": 704,
+      "heading": "À vous de choisir.",
+      "discoveryLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ],
+      "horizontalOverflow": false
+    },
+    {
+      "label": "768x1024",
+      "status": 200,
+      "viewport": "768x1024",
+      "documentWidth": 768,
+      "bodyWidth": 768,
+      "heroHeight": 780,
+      "heading": "À vous de choisir.",
+      "discoveryLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ],
+      "horizontalOverflow": false
+    },
+    {
+      "label": "390x844",
+      "status": 200,
+      "viewport": "390x844",
+      "documentWidth": 390,
+      "bodyWidth": 390,
+      "heroHeight": 641,
+      "heading": "À vous de choisir.",
+      "discoveryLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ],
+      "horizontalOverflow": false
+    },
+    {
+      "label": "360x800",
+      "status": 200,
+      "viewport": "360x800",
+      "documentWidth": 360,
+      "bodyWidth": 360,
+      "heroHeight": 608,
+      "heading": "À vous de choisir.",
+      "discoveryLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ],
+      "horizontalOverflow": false
+    }
+  ],
+  "routes": [
+    {
+      "route": "/films",
+      "status": 200,
+      "viewport": 1440,
+      "path": "/films",
+      "title": "MOVEO - Streaming",
+      "h1": "À vous de choisir.",
+      "width": 1440,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/films",
+      "status": 200,
+      "viewport": 390,
+      "path": "/films",
+      "title": "MOVEO - Streaming",
+      "h1": "À vous de choisir.",
+      "width": 390,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/series",
+      "status": 200,
+      "viewport": 1440,
+      "path": "/series",
+      "title": "MOVEO - Streaming",
+      "h1": "À vous de choisir.",
+      "width": 1440,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/series",
+      "status": 200,
+      "viewport": 390,
+      "path": "/series",
+      "title": "MOVEO - Streaming",
+      "h1": "À vous de choisir.",
+      "width": 390,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/animes",
+      "status": 200,
+      "viewport": 1440,
+      "path": "/animes",
+      "title": "MOVEO - Streaming",
+      "h1": "À vous de choisir.",
+      "width": 1440,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/animes",
+      "status": 200,
+      "viewport": 390,
+      "path": "/animes",
+      "title": "MOVEO - Streaming",
+      "h1": "À vous de choisir.",
+      "width": 390,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/kdrama",
+      "status": 200,
+      "viewport": 1440,
+      "path": "/kdrama",
+      "title": "MOVEO - Streaming",
+      "h1": "À vous de choisir.",
+      "width": 1440,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/kdrama",
+      "status": 200,
+      "viewport": 390,
+      "path": "/kdrama",
+      "title": "MOVEO - Streaming",
+      "h1": "À vous de choisir.",
+      "width": 390,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/turkiye",
+      "status": 200,
+      "viewport": 1440,
+      "path": "/turkiye",
+      "title": "MOVEO - Streaming",
+      "h1": "Le cinéma turc,\nà découvrir.",
+      "width": 1440,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/turkiye",
+      "status": 200,
+      "viewport": 390,
+      "path": "/turkiye",
+      "title": "MOVEO - Streaming",
+      "h1": "Le cinéma turc,\nà découvrir.",
+      "width": 390,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/explore/movie",
+      "status": 200,
+      "viewport": 1440,
+      "path": "/explore/movie",
+      "title": "MOVEO - Streaming",
+      "h1": "Explorer Les Films",
+      "width": 1440,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/explore/movie",
+      "status": 200,
+      "viewport": 390,
+      "path": "/explore/movie",
+      "title": "MOVEO - Streaming",
+      "h1": "Explorer Les Films",
+      "width": 390,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/movie/550",
+      "status": 200,
+      "viewport": 1440,
+      "path": "/movie/550",
+      "title": "MOVEO - Streaming",
+      "h1": "Impossible de charger ce titre",
+      "width": 1440,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/movie/550",
+      "status": 200,
+      "viewport": 390,
+      "path": "/movie/550",
+      "title": "MOVEO - Streaming",
+      "h1": "Impossible de charger ce titre",
+      "width": 390,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/tv/1396",
+      "status": 200,
+      "viewport": 1440,
+      "path": "/tv/1396",
+      "title": "MOVEO - Streaming",
+      "h1": "Impossible de charger ce titre",
+      "width": 1440,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/tv/1396",
+      "status": 200,
+      "viewport": 390,
+      "path": "/tv/1396",
+      "title": "MOVEO - Streaming",
+      "h1": "Impossible de charger ce titre",
+      "width": 390,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/search/heart",
+      "status": 200,
+      "viewport": 1440,
+      "path": "/search/heart",
+      "title": "MOVEO - Streaming",
+      "h1": "Résultats pour 'heart'",
+      "width": 1440,
+      "player": false,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/search/heart",
+      "status": 200,
+      "viewport": 390,
+      "path": "/search/heart",
+      "title": "MOVEO - Streaming",
+      "h1": "Résultats pour 'heart'",
+      "width": 390,
+      "player": false,
+      "horizontalOverflow": false
+    }
+  ],
+  "interactions": [
+    {
+      "action": "open mobile menu",
+      "dialogCount": 1
+    },
+    {
+      "action": "Escape dismisses mobile menu",
+      "dialogCountAfterAnimation": 0,
+      "visible": false
+    },
+    {
+      "action": "desktop search Enter submits to search route",
+      "path": "/search/Spider-Man"
+    }
+  ],
+  "axe": [
+    {
+      "viewport": "desktop",
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1
+    },
+    {
+      "viewport": "mobile",
+      "violations": [],
+      "passes": 24,
+      "incomplete": 1
+    }
+  ],
+  "pageErrors": [
+    {
+      "path": "/explore/movie",
+      "message": "Request failed with status code 500"
+    },
+    {
+      "path": "/explore/movie",
+      "message": "Request failed with status code 500"
+    }
+  ],
+  "httpErrorCounts": {
+    "/api/ping 403": 29,
+    "/api/auth/me 401": 57,
+    "/api/tmdb-proxy 500": 303,
+    "/api/settings 500": 10,
+    "/api/admin/sections 500": 10,
+    "/api/user/list 401": 13
+  },
+  "browser": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "reducedMotion": true
+  }
+}

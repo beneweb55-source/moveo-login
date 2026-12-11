@@ -258,7 +258,7 @@ function ProfileContent() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white pb-20 relative">
+    <div className="moveo-profile min-h-screen bg-black text-white pb-20 relative">
       {/* Toast Notification */}
       <AnimatePresence>
         {toast && (

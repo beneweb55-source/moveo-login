@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import MovieCard from "./MovieCard";
 import Link from "next/link";
+import { useLanguage } from "@/context/LanguageContext";
 
 interface CarouselProps {
   data: any[];
@@ -15,6 +16,7 @@ interface CarouselProps {
 
 const Carousel = ({ data, loading, endpoint, title, href, viewLabel, renderItem }: CarouselProps) => {
   const carouselContainer = useRef<HTMLDivElement>(null);
+  const { language } = useLanguage();
 
   const navigation = (dir: string) => {
     const container = carouselContainer.current;
@@ -55,10 +57,10 @@ const Carousel = ({ data, loading, endpoint, title, href, viewLabel, renderItem 
         </div>
       )}
       <div className="relative group">
-        <button type="button" aria-label="Scroll titles left" onClick={() => navigation("left")} className="moveo-carousel-control absolute -left-2 sm:-left-6 top-[40%] -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-black/80 text-white shadow-2xl opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hidden sm:grid hover:bg-[#E50914]">
+        <button type="button" aria-label={language === "fr" ? "Faire défiler les titres vers la gauche" : "Scroll titles left"} onClick={() => navigation("left")} className="moveo-carousel-control absolute -left-2 sm:-left-6 top-[40%] -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-black/80 text-white shadow-2xl opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hidden sm:grid hover:bg-[#E50914]">
           <ChevronLeft aria-hidden="true" />
         </button>
-        <button type="button" aria-label="Scroll titles right" onClick={() => navigation("right")} className="moveo-carousel-control absolute -right-2 sm:-right-6 top-[40%] -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-black/80 text-white shadow-2xl opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hidden sm:grid hover:bg-[#E50914]">
+        <button type="button" aria-label={language === "fr" ? "Faire défiler les titres vers la droite" : "Scroll titles right"} onClick={() => navigation("right")} className="moveo-carousel-control absolute -right-2 sm:-right-6 top-[40%] -translate-y-1/2 grid h-11 w-11 place-items-center rounded-full border border-white/10 bg-black/80 text-white shadow-2xl opacity-0 sm:group-hover:opacity-100 transition-all duration-300 hidden sm:grid hover:bg-[#E50914]">
           <ChevronRight aria-hidden="true" />
         </button>
 

@@ -1,45 +1,49 @@
 "use client";
 
-import { PlayCircle, Github, Twitter, Instagram } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { useLanguage } from "@/context/LanguageContext";
 
 const Footer = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const french = language === "fr";
+  const catalogue = [
+    ["/films", french ? "Films" : "Movies"],
+    ["/series", french ? "Séries" : "Series"],
+    ["/animes", "Anime"],
+    ["/kdrama", "K-Drama"],
+    ["/turkiye", "Türkiye"],
+  ];
+  const explore = [
+    ["/explore/movie", french ? "Explorer les films" : "Explore movies"],
+    ["/explore/tv", french ? "Explorer les séries" : "Explore series"],
+    ["/my-list", french ? "Ma liste" : "My list"],
+  ];
+  const informationalLabels = french
+    ? ["Mentions légales", "Confidentialité", "À propos", "Blog", "FAQ"]
+    : [t.footer.terms, t.footer.privacy, t.footer.about, t.footer.blog, t.footer.faq];
 
   return (
-    <footer className="bg-[#0A0A0A] border-t border-white/5 pt-16 pb-24 md:pb-8 mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center justify-center text-center">
-          <Link href="/" className="flex items-center gap-2 mb-6 hover:scale-105 transition-transform duration-300">
-            <Logo />
-          </Link>
-          
-          <ul className="flex flex-wrap justify-center gap-6 text-sm text-white/60 mb-8">
-            <li className="hover:text-[#E50914] transition-colors cursor-pointer">{t.footer.terms}</li>
-            <li className="hover:text-[#E50914] transition-colors cursor-pointer">{t.footer.privacy}</li>
-            <li className="hover:text-[#E50914] transition-colors cursor-pointer">{t.footer.about}</li>
-            <li className="hover:text-[#E50914] transition-colors cursor-pointer">{t.footer.blog}</li>
-            <li className="hover:text-[#E50914] transition-colors cursor-pointer">{t.footer.faq}</li>
-          </ul>
-
-          <p className="text-xs text-white/65 max-w-2xl mb-8 leading-relaxed">
-            {t.footer.description}
-          </p>
-
-          <div className="flex items-center gap-6">
-            <span aria-hidden="true" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/70">
-              <Instagram className="w-5 h-5" />
-            </span>
-            <span aria-hidden="true" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/70">
-              <Twitter className="w-5 h-5" />
-            </span>
-            <span aria-hidden="true" className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-white/70">
-              <Github className="w-5 h-5" />
-            </span>
-          </div>
+    <footer className="moveo-footer mt-20 border-t border-white/10 bg-[#080a09] pb-24 pt-12 md:pb-8 md:pt-16">
+      <div className="mx-auto grid w-full max-w-[1480px] gap-10 px-5 sm:px-8 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-12">
+        <div className="max-w-md">
+          <Link href="/" className="inline-flex items-center gap-2 transition-opacity hover:opacity-80"><Logo /></Link>
+          <p className="mt-5 max-w-sm text-sm leading-6 text-white/50">{t.footer.description}</p>
+          <p className="mt-6 text-[11px] tracking-wide text-white/65">© {new Date().getFullYear()} MOVEO</p>
         </div>
+        <nav aria-label={french ? "Catalogues" : "Catalogues"}>
+          <h2 className="mb-4 text-xs font-bold uppercase tracking-[.18em] text-white/75">{french ? "Catalogues" : "Catalogues"}</h2>
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-3 text-sm text-white/50">
+            {catalogue.map(([href, label]) => <li key={href}><Link className="transition-colors hover:text-white" href={href}>{label}</Link></li>)}
+          </ul>
+        </nav>
+        <nav aria-label={french ? "Explorer MOVEO" : "Explore MOVEO"}>
+          <h2 className="mb-4 text-xs font-bold uppercase tracking-[.18em] text-white/75">{french ? "Explorer" : "Explore"}</h2>
+          <ul className="grid gap-3 text-sm text-white/50">
+            {explore.map(([href, label]) => <li key={href}><Link className="transition-colors hover:text-white" href={href}>{label}</Link></li>)}
+            <li className="pt-2 text-xs leading-5 text-white/60">{informationalLabels.join(" · ")}</li>
+          </ul>
+        </nav>
       </div>
     </footer>
   );

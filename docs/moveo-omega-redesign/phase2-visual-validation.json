@@ -1,0 +1,599 @@
+{
+  "build": "Next.js production build, isolated .next-omega output",
+  "limits": [
+    "TMDB_API_KEY absent; live catalogue/detail/search data unavailable",
+    "DATABASE_URL absent; authenticated/database behavior unavailable",
+    "MIAW/MOVIX browser access previously failed with ERR_CONNECTION_CLOSED; no repeat attempt"
+  ],
+  "screenshots": [
+    "phase2-home-1920x1080.png",
+    "phase2-home-1440x1000.png",
+    "phase2-home-1280x800.png",
+    "phase2-home-768x1024.png",
+    "phase2-home-390x844.png",
+    "phase2-home-360x800.png",
+    "phase2-films-desktop-full.png",
+    "phase2-films-mobile-full.png",
+    "phase2-series-desktop-full.png",
+    "phase2-series-mobile-full.png",
+    "phase2-animes-desktop-full.png",
+    "phase2-animes-mobile-full.png",
+    "phase2-kdrama-desktop-full.png",
+    "phase2-kdrama-mobile-full.png",
+    "phase2-turkiye-desktop-full.png",
+    "phase2-turkiye-mobile-full.png",
+    "phase2-explore-movie-desktop-full.png",
+    "phase2-explore-movie-mobile-full.png",
+    "phase2-explore-tv-desktop-full.png",
+    "phase2-explore-tv-mobile-full.png",
+    "phase2-search-desktop-full.png",
+    "phase2-search-mobile-full.png",
+    "phase2-movie-detail-desktop-full.png",
+    "phase2-movie-detail-mobile-full.png",
+    "phase2-tv-detail-desktop-full.png",
+    "phase2-tv-detail-mobile-full.png",
+    "phase2-my-list-desktop-full.png",
+    "phase2-my-list-mobile-full.png",
+    "phase2-profile-desktop-full.png",
+    "phase2-profile-mobile-full.png",
+    "phase2-login-desktop-full.png",
+    "phase2-login-mobile-full.png"
+  ],
+  "homepage": [
+    {
+      "viewport": "1920x1080",
+      "status": 200,
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "documentHeight": 2599,
+      "heading": "À vous de choisir.",
+      "overflow": false,
+      "navLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ]
+    },
+    {
+      "viewport": "1440x1000",
+      "status": 200,
+      "width": 1440,
+      "height": 1000,
+      "documentWidth": 1440,
+      "documentHeight": 2549,
+      "heading": "À vous de choisir.",
+      "overflow": false,
+      "navLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ]
+    },
+    {
+      "viewport": "1280x800",
+      "status": 200,
+      "width": 1280,
+      "height": 800,
+      "documentWidth": 1280,
+      "documentHeight": 2373,
+      "heading": "À vous de choisir.",
+      "overflow": false,
+      "navLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ]
+    },
+    {
+      "viewport": "768x1024",
+      "status": 200,
+      "width": 768,
+      "height": 1024,
+      "documentWidth": 768,
+      "documentHeight": 2889,
+      "heading": "À vous de choisir.",
+      "overflow": false,
+      "navLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ]
+    },
+    {
+      "viewport": "390x844",
+      "status": 200,
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "documentHeight": 2807,
+      "heading": "À vous de choisir.",
+      "overflow": false,
+      "navLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ]
+    },
+    {
+      "viewport": "360x800",
+      "status": 200,
+      "width": 360,
+      "height": 800,
+      "documentWidth": 360,
+      "documentHeight": 2895,
+      "heading": "À vous de choisir.",
+      "overflow": false,
+      "navLinks": [
+        "/explore/movie",
+        "/films",
+        "/series",
+        "/animes",
+        "/kdrama",
+        "/turkiye"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "route": "/films",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/films",
+      "h1": "Films",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": true,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/films",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/films",
+      "h1": "Films",
+      "documentWidth": 390,
+      "documentHeight": 1807,
+      "overflow": false,
+      "catalogIntro": true,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/series",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/series",
+      "h1": "Séries",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": true,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/series",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/series",
+      "h1": "Séries",
+      "documentWidth": 390,
+      "documentHeight": 1807,
+      "overflow": false,
+      "catalogIntro": true,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/animes",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/animes",
+      "h1": "Anime",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": true,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/animes",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/animes",
+      "h1": "Anime",
+      "documentWidth": 390,
+      "documentHeight": 1869,
+      "overflow": false,
+      "catalogIntro": true,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/kdrama",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/kdrama",
+      "h1": "K-Drama",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": true,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/kdrama",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/kdrama",
+      "h1": "K-Drama",
+      "documentWidth": 390,
+      "documentHeight": 1869,
+      "overflow": false,
+      "catalogIntro": true,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/turkiye",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/turkiye",
+      "h1": "Le cinéma turc,\nà découvrir.",
+      "documentWidth": 1440,
+      "documentHeight": 1682,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": false
+    },
+    {
+      "route": "/turkiye",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/turkiye",
+      "h1": "Le cinéma turc,\nà découvrir.",
+      "documentWidth": 390,
+      "documentHeight": 2364,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": false
+    },
+    {
+      "route": "/explore/movie",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/explore/movie",
+      "h1": "Explorer les Films",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/explore/movie",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/explore/movie",
+      "h1": "Explorer les Films",
+      "documentWidth": 390,
+      "documentHeight": 1804,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/explore/tv",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/explore/tv",
+      "h1": "Explorer les Séries",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/explore/tv",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/explore/tv",
+      "h1": "Explorer les Séries",
+      "documentWidth": 390,
+      "documentHeight": 1804,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/search/heart",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/search/heart",
+      "h1": "Résultats pour “heart”",
+      "documentWidth": 1440,
+      "documentHeight": 1477,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/search/heart",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/search/heart",
+      "h1": "Résultats pour “heart”",
+      "documentWidth": 390,
+      "documentHeight": 1708,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/movie/550",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/movie/550",
+      "h1": "Impossible de charger ce titre",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/movie/550",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/movie/550",
+      "h1": "Impossible de charger ce titre",
+      "documentWidth": 390,
+      "documentHeight": 1804,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/tv/1396",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/tv/1396",
+      "h1": "Impossible de charger ce titre",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/tv/1396",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/tv/1396",
+      "h1": "Impossible de charger ce titre",
+      "documentWidth": 390,
+      "documentHeight": 1804,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": true
+    },
+    {
+      "route": "/my-list",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/login",
+      "h1": "MOVEO",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": false
+    },
+    {
+      "route": "/my-list",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/login",
+      "h1": "MOVEO",
+      "documentWidth": 390,
+      "documentHeight": 1804,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": false
+    },
+    {
+      "route": "/profile",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/login",
+      "h1": "MOVEO",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": false
+    },
+    {
+      "route": "/profile",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/login",
+      "h1": "MOVEO",
+      "documentWidth": 390,
+      "documentHeight": 1804,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": false
+    },
+    {
+      "route": "/login",
+      "viewport": "desktop",
+      "status": 200,
+      "url": "/login",
+      "h1": "MOVEO",
+      "documentWidth": 1440,
+      "documentHeight": 1557,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": false
+    },
+    {
+      "route": "/login",
+      "viewport": "mobile",
+      "status": 200,
+      "url": "/login",
+      "h1": "MOVEO",
+      "documentWidth": 390,
+      "documentHeight": 1804,
+      "overflow": false,
+      "catalogIntro": false,
+      "playerMounted": false,
+      "errorState": false
+    }
+  ],
+  "interactions": [
+    {
+      "action": "catalogue intro jumps to results/filter region",
+      "hash": "#catalog-results",
+      "targetTop": 0
+    },
+    {
+      "action": "catalogue sort control changes",
+      "value": "vote_average.desc",
+      "errorPanelVisible": false
+    },
+    {
+      "action": "mobile menu open",
+      "dialog": 1
+    },
+    {
+      "action": "mobile menu Escape closes and restores",
+      "dialog": 0,
+      "focused": "Ouvrir le menu"
+    },
+    {
+      "action": "desktop search submits by Enter",
+      "url": "/search/Spider-Man"
+    },
+    {
+      "action": "explore initial-load error and manual retry",
+      "initialAlertVisible": true,
+      "retryAlertRestoredAfterFailedRequest": true,
+      "accessibleSelectLabels": [
+        "Sort results",
+        "Filter by genre"
+      ],
+      "pageErrors": []
+    }
+  ],
+  "accessibility": [
+    {
+      "route": "/",
+      "viewport": "home-desktop",
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1
+    },
+    {
+      "route": "/",
+      "viewport": "home-mobile",
+      "violations": [],
+      "passes": 24,
+      "incomplete": 1
+    },
+    {
+      "route": "/films",
+      "viewport": "catalogue-desktop",
+      "violations": [],
+      "passes": 28,
+      "incomplete": 1
+    },
+    {
+      "route": "/films",
+      "viewport": "catalogue-mobile",
+      "violations": [],
+      "passes": 27,
+      "incomplete": 1
+    },
+    {
+      "route": "/search/heart",
+      "viewport": "search-desktop",
+      "violations": [],
+      "passes": 26,
+      "incomplete": 1
+    },
+    {
+      "route": "/search/heart",
+      "viewport": "search-mobile",
+      "violations": [],
+      "passes": 24,
+      "incomplete": 1
+    },
+    {
+      "route": "/explore/movie",
+      "viewport": "explore-desktop",
+      "violations": [],
+      "passes": 27,
+      "incomplete": 1
+    },
+    {
+      "route": "/login",
+      "viewport": "login-mobile",
+      "violations": [],
+      "passes": 29,
+      "incomplete": 1
+    }
+  ],
+  "pageErrors": [],
+  "httpErrors": {
+    "/api/ping 403": 48,
+    "/api/auth/me 401": 70,
+    "/api/tmdb-proxy 500": 378,
+    "/api/settings 500": 10,
+    "/api/admin/sections 500": 10,
+    "/api/user/list 401": 25,
+    "/api/profile/stats 401": 2
+  },
+  "browser": {
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+    "reducedMotion": true
+  }
+}

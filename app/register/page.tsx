@@ -114,7 +114,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-black px-4 py-12 sm:px-6 lg:px-8">
+    <div className="moveo-auth relative flex min-h-screen items-center justify-center bg-black px-4 py-12 sm:px-6 lg:px-8">
       {/* Dynamic Background */}
       <div className="absolute inset-0 overflow-hidden">
         {background && (

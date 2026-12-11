@@ -8,7 +8,7 @@ import MovieCard from "@/components/MovieCard";
 import { useLanguage } from "@/context/LanguageContext";
 import { ChevronDown } from "lucide-react";
 import { motion } from "motion/react";
-import HeroBanner from "@/components/HeroBanner";
+import CatalogPageIntro from "@/components/CatalogPageIntro";
 import SkeletonCard from "@/components/SkeletonCard";
 import { sortItems, getUserWatchedIds, extractUserGenresFromItems, mixCatalog, sameIdSet } from "@/utils/sorting";
 
@@ -206,14 +206,10 @@ const Films = () => {
 
   return (
     <div className="moveo-catalog min-h-screen bg-[#0A0A0A]">
-      <HeroBanner endpoint="/discover/movie" params={{ "vote_count.gte": 50 }} />
-      <div className="moveo-catalog-content pt-10 pb-10">
+      <CatalogPageIntro kind="films" />
+      <div id="catalog-results" className="moveo-catalog-content pt-10 pb-10">
         <ContentWrapper>
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-6">
-          <h1 className="moveo-page-title text-3xl md:text-4xl font-bold text-white capitalize tracking-tight">
-            {t.nav.movies}
-          </h1>
-          
           <div className="flex flex-wrap gap-4 w-full md:w-auto">
             {/* Genre Select */}
             <div className="relative group">
