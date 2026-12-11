@@ -242,7 +242,7 @@ const Animes = () => {
   };
 
   return (
-    <div className="moveo-catalog min-h-screen bg-[#0A0A0A]">
+    <div className="moveo-catalog min-h-screen">
       <CatalogPageIntro kind="anime" />
       <div id="catalog-results" className="moveo-catalog-content pt-10 pb-10">
         <ContentWrapper>
@@ -252,13 +252,13 @@ const Animes = () => {
             <div className="bg-zinc-900 p-1 rounded-xl flex items-center border border-zinc-800 shadow-lg">
                 <button 
                     onClick={() => setMediaType("tv")}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${mediaType === "tv" ? "bg-[#E50914] text-white shadow-md" : "text-zinc-400 hover:text-white"}`}
+                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${mediaType === "tv" ? "bg-[#E14425] text-white shadow-md" : "text-zinc-400 hover:text-white"}`}
                 >
                     {t.nav.tvShows}
                 </button>
                 <button 
                     onClick={() => setMediaType("movie")}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${mediaType === "movie" ? "bg-[#E50914] text-white shadow-md" : "text-zinc-400 hover:text-white"}`}
+                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${mediaType === "movie" ? "bg-[#E14425] text-white shadow-md" : "text-zinc-400 hover:text-white"}`}
                 >
                     {t.nav.movies}
                 </button>
@@ -271,7 +271,7 @@ const Animes = () => {
                 disabled={genreLoadFailed}
                 value={selectedGenre}
                 onChange={(e) => setSelectedGenre(e.target.value)}
-                className="appearance-none bg-zinc-900 text-white px-6 py-3 pr-12 rounded-xl border border-zinc-800 focus:border-[#E50914] focus:outline-none cursor-pointer hover:bg-zinc-800 transition-all duration-300 text-sm font-medium min-w-[160px] shadow-lg"
+                className="appearance-none bg-zinc-900 text-white px-6 py-3 pr-12 rounded-xl border border-zinc-800 focus:border-[#E14425] focus:outline-none cursor-pointer hover:bg-zinc-800 transition-all duration-300 text-sm font-medium min-w-[160px] shadow-lg"
               >
                 <option value="">{genreLoadFailed ? (language === "fr" ? "Genres indisponibles" : "Genres unavailable") : t.explore.allGenres}</option>
                 {genres.map((genre) => (
@@ -280,7 +280,7 @@ const Animes = () => {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 pointer-events-none group-hover:text-[#E50914] transition-colors" />
+              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 pointer-events-none group-hover:text-[#E14425] transition-colors" />
             </div>
 
             {/* Sort By Select */}
@@ -289,7 +289,7 @@ const Animes = () => {
                 aria-label={language === "fr" ? "Trier les résultats" : "Sort results"}
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="appearance-none bg-zinc-900 text-white px-6 py-3 pr-12 rounded-xl border border-zinc-800 focus:border-[#E50914] focus:outline-none cursor-pointer hover:bg-zinc-800 transition-all duration-300 text-sm font-medium min-w-[160px] shadow-lg"
+                className="appearance-none bg-zinc-900 text-white px-6 py-3 pr-12 rounded-xl border border-zinc-800 focus:border-[#E14425] focus:outline-none cursor-pointer hover:bg-zinc-800 transition-all duration-300 text-sm font-medium min-w-[160px] shadow-lg"
               >
                 {sortOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -297,7 +297,7 @@ const Animes = () => {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 pointer-events-none group-hover:text-[#E50914] transition-colors" />
+              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50 pointer-events-none group-hover:text-[#E14425] transition-colors" />
             </div>
           </div>
         </div>
@@ -372,7 +372,7 @@ const Animes = () => {
                     <button
                       type="button"
                       onClick={retryNextPage}
-                      className="rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-3 text-sm font-medium text-white transition-all duration-300 hover:bg-zinc-800 hover:border-[#E50914]"
+                      className="rounded-xl border border-zinc-800 bg-zinc-900 px-6 py-3 text-sm font-medium text-white transition-all duration-300 hover:bg-zinc-800 hover:border-[#E14425]"
                     >
                       {t.explore.retry}
                     </button>

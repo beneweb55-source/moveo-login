@@ -211,9 +211,9 @@ const StartedEpisodes = ({ id, season, episode }: StartedEpisodesProps) => {
           <Link
             key={slotKey(row.season, row.episode)}
             href={`/tv/${id}?s=${row.season}&e=${row.episode}`}
-            className="group flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 transition-colors hover:border-[#E50914]/50 hover:bg-[#E50914]/10"
+            className="group flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 transition-colors hover:border-[#E14425]/50 hover:bg-[#E14425]/10"
           >
-            <Play className="w-4 h-4 text-[#E50914] shrink-0" />
+            <Play className="w-4 h-4 text-[#E14425] shrink-0" />
             <span className="flex flex-col leading-tight">
               <span className="text-sm font-semibold text-white">
                 S{row.season} · {t.details.episode} {row.episode}

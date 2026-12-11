@@ -72,7 +72,7 @@ function BannedContent() {
 
 export default function BannedPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0A0A0A] text-white flex items-center justify-center">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[var(--ink)] text-white flex items-center justify-center">Loading...</div>}>
       <BannedContent />
     </Suspense>
   );

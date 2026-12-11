@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Play, Star, Film } from "lucide-react";
+import { Film, Play } from "lucide-react";
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
 import { useSelector } from "react-redux";
@@ -10,9 +10,15 @@ import { useSelector } from "react-redux";
 interface MovieCardProps {
   data: any;
   mediaType?: string;
+  /** Position dans un Top 10 : affiche le numéro géant en contour. */
+  rank?: number;
 }
 
-const MovieCard = ({ data, mediaType }: MovieCardProps) => {
+/**
+ * Carte affiche du programme : 2:3 net, radius 4px, méta discrète
+ * sous l'affiche (titre / année / note). Aucun halo, aucune pill.
+ */
+const MovieCard = ({ data, mediaType, rank }: MovieCardProps) => {
   const { t } = useLanguage();
   const { genres } = useSelector((state: any) => state.home);
 
@@ -36,12 +42,12 @@ const MovieCard = ({ data, mediaType }: MovieCardProps) => {
     ? parsedReleaseDate.getFullYear()
     : null;
 
-  const rating = data.vote_average ? data.vote_average.toFixed(1) : "NR";
+  const rating = data.vote_average && data.vote_average > 0 ? data.vote_average.toFixed(1) : null;
   const type = data.media_type || mediaType || "movie";
 
   const getGenreNames = (genreIds: number[]) => {
     if (!genreIds || !genres) return [];
-    return genreIds.map((id: number) => genres[id]?.name || genres[id]).filter((g: any) => g).slice(0, 2);
+    return genreIds.map((id: number) => genres[id]?.name || genres[id]).filter((g: any) => g).slice(0, 1);
   };
 
   const movieGenres = getGenreNames(data.genre_ids);
@@ -49,62 +55,53 @@ const MovieCard = ({ data, mediaType }: MovieCardProps) => {
   return (
     <Link
       href={`/${type}/${data.id}`}
-      className="moveo-card relative flex flex-col gap-4 cursor-pointer group/card w-full flex-shrink-0 transition-transform duration-200" aria-label={`${data.title || data.name}${releaseYear ? `, ${releaseYear}` : ""}${rating !== "NR" ? `, ${rating}` : ""}`}
+      className="mv-poster"
+      aria-label={`${data.title || data.name}${releaseYear ? `, ${releaseYear}` : ""}${rating ? `, ${rating}` : ""}`}
     >
-      {/* Poster Container */}
-      <div className="relative w-full aspect-[2/3] rounded-2xl overflow-hidden shadow-2xl bg-[#1a1a1a] transition-all duration-500 ease-in-out group-hover/card:shadow-[0_0_30px_rgba(229,9,20,0.3)] group-hover/card:scale-105 border border-white/5">
+      <div className="mv-poster-frame">
         {posterUrl ? (
           <Image
             src={posterUrl}
             alt={data.title || data.name || t.details.noPoster}
             fill
             sizes="(max-width: 640px) 42vw, (max-width: 1024px) 28vw, 18vw"
-            className="object-cover transition-transform duration-700 ease-in-out group-hover/card:scale-110"
+            className="object-cover"
             referrerPolicy="no-referrer"
             onError={() => setErrored(true)}
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-[linear-gradient(145deg,#202321,#101211)] text-white/25" aria-label={t.details.noPoster}>
-            <Film className="h-10 w-10" aria-hidden="true" />
+          <div className="absolute inset-0 flex items-center justify-center bg-[#161311] text-white/20" aria-label={t.details.noPoster}>
+            <Film className="h-9 w-9" aria-hidden="true" />
           </div>
         )}
 
-        {/* Dark Overlay & Play Button on Hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent opacity-0 sm:group-hover/card:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-          <div className="w-14 h-14 rounded-full bg-[#E50914] flex items-center justify-center transform scale-0 sm:group-hover/card:scale-100 transition-transform duration-500 delay-75 shadow-2xl">
-            <Play className="w-7 h-7 text-white fill-current ml-1" />
-          </div>
-        </div>
+        {rank !== undefined && <span className="mv-poster-num" aria-hidden="true">{rank}</span>}
 
-        {/* Rating Badge on Mobile */}
-        <div className="absolute top-2 right-2 bg-black/70 backdrop-blur-md px-2 py-1 rounded border border-white/15 flex items-center gap-1.5">
-          <Star className="w-3 h-3 text-yellow-500 fill-current" />
-          <span className="text-[10px] font-black text-white">{rating}</span>
+        <div className="mv-poster-hover" aria-hidden="true">
+          <span>
+            <Play className="fill-current" />
+            {t.home.watchNow}
+          </span>
         </div>
       </div>
 
-      {/* Info Section */}
-      <div className="moveo-card-info flex flex-col px-1">
-        <h3 className="min-h-[2.45em] line-clamp-2 text-base sm:text-lg font-semibold text-white transition-colors duration-300 tracking-tight">
-          {data.title || data.name}
-        </h3>
-        <div className="flex items-center justify-between mt-1.5 text-white/65">
-          {releaseYear !== null ? <span className="text-xs sm:text-sm font-bold text-white/70">{releaseYear}</span> : <span aria-hidden="true" />}
-          <div className="hidden sm:flex items-center gap-1.5">
-            <Star className="w-3.5 h-3.5 text-[var(--moveo-gold)] fill-current" aria-hidden="true" />
-            <span className="text-xs font-semibold text-white/85">{rating}</span>
-          </div>
+      <div className="mv-poster-info">
+        <h3 className="mv-poster-title">{data.title || data.name}</h3>
+        <div className="mv-poster-meta">
+          {releaseYear !== null && <span>{releaseYear}</span>}
+          {movieGenres.length > 0 && (
+            <>
+              <span className="mv-dot" aria-hidden="true" />
+              <span>{movieGenres[0]}</span>
+            </>
+          )}
+          {rating && (
+            <>
+              <span className="mv-dot" aria-hidden="true" />
+              <span className="mv-score">{rating}</span>
+            </>
+          )}
         </div>
-        {/* Genre Pills */}
-        {movieGenres.length > 0 && (
-          <div className="flex flex-wrap gap-x-2 gap-y-1.5 mt-2.5">
-            {movieGenres.map((genre: any, i: number) => (
-              <span key={i} className="bg-white/5 text-white/60 text-[9px] sm:text-[10px] font-black px-2.5 py-1 rounded-lg border border-white/5 uppercase tracking-widest">
-                {genre}
-              </span>
-            ))}
-          </div>
-        )}
       </div>
     </Link>
   );

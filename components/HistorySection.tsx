@@ -50,17 +50,19 @@ const HistorySection = () => {
   }
 
   return (
-    <div className="relative mb-12">
-      <h2 className="text-2xl md:text-3xl font-bold mb-8 text-white flex items-center gap-2">
-        <span className="w-1 h-8 bg-[#E50914] rounded-full mr-2"></span>
-        <History className="w-6 h-6 text-[#E50914]" />
-        {t.home.resumeWatching}
-      </h2>
+    <div className="moveo-rail" style={{ marginBottom: "clamp(2.5rem,5vw,4rem)" }}>
+      <div className="mv-section-head">
+        <span className="mv-section-idx flex items-center gap-1.5" aria-hidden="true">
+          <History className="w-3.5 h-3.5" />
+        </span>
+        <h2 className="mv-section-title">{t.home.resumeWatching}</h2>
+        <span className="mv-section-rule" aria-hidden="true" />
+      </div>
 
       {/* Above the strip, not instead of it: the rows below are real, and what
           is missing is the rest of them. */}
       {serverUnavailable && (
-        <p className="text-amber-500 text-sm mb-4">{t.home.historyUnavailable}</p>
+        <p className="mb-4 text-sm" style={{ color: "var(--amber)" }}>{t.home.historyUnavailable}</p>
       )}
 
       {items.length > 0 && (

@@ -203,12 +203,12 @@ export default function CustomVideoPlayer({
   if (error) {
     return (
       <div className={`relative w-full aspect-video bg-black flex flex-col items-center justify-center text-white gap-4 ${className}`}>
-        <AlertCircle className="w-12 h-12 text-[#E50914]" />
+        <AlertCircle className="w-12 h-12 text-[#E14425]" />
         <p className="text-lg font-medium">{error}</p>
         {onBack && (
           <button 
             onClick={onBack}
-            className="px-6 py-2 bg-[#E50914] rounded-full font-bold hover:bg-red-700 transition-colors cursor-pointer"
+            className="px-6 py-2 bg-[#E14425] rounded-full font-bold hover:bg-red-700 transition-colors cursor-pointer"
           >
             Retour au lecteur standard
           </button>
@@ -238,7 +238,7 @@ export default function CustomVideoPlayer({
       {/* Loading Spinner */}
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10">
-          <div className="w-12 h-12 border-4 border-[#E50914] border-t-transparent rounded-full animate-spin" />
+          <div className="w-12 h-12 border-4 border-[#E14425] border-t-transparent rounded-full animate-spin" />
         </div>
       )}
 
@@ -265,22 +265,22 @@ export default function CustomVideoPlayer({
             className="absolute bottom-[-5px] left-0 w-full h-3 opacity-0 group-hover/progress:opacity-100 cursor-pointer z-20"
           />
           <div 
-            className="absolute bottom-0 left-0 h-1 bg-[#E50914] rounded-full pointer-events-none z-10 relative"
+            className="absolute bottom-0 left-0 h-1 bg-[#E14425] rounded-full pointer-events-none z-10 relative"
             style={{ width: `${(progress / duration) * 100}%` }}
           >
-            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-[#E50914] rounded-full scale-0 group-hover/progress:scale-100 transition-transform shadow-lg" />
+            <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-[#E14425] rounded-full scale-0 group-hover/progress:scale-100 transition-transform shadow-lg" />
           </div>
         </div>
 
         {/* Buttons Row */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-6">
-            <button onClick={togglePlay} className="hover:text-[#E50914] transition-colors cursor-pointer">
+            <button onClick={togglePlay} className="hover:text-[#E14425] transition-colors cursor-pointer">
               {isPlaying ? <Pause className="w-8 h-8 fill-current" /> : <Play className="w-8 h-8 fill-current" />}
             </button>
 
             <div className="flex items-center gap-2 group/volume">
-              <button onClick={toggleMute} className="hover:text-[#E50914] transition-colors cursor-pointer">
+              <button onClick={toggleMute} className="hover:text-[#E14425] transition-colors cursor-pointer">
                 {isMuted || volume === 0 ? <VolumeX className="w-6 h-6" /> : <Volume2 className="w-6 h-6" />}
               </button>
               <div className="w-0 overflow-hidden group-hover/volume:w-24 transition-all duration-300">
@@ -307,9 +307,9 @@ export default function CustomVideoPlayer({
               <div className="relative">
                 <button 
                   onClick={() => setShowSettings(!showSettings)}
-                  className="hover:text-[#E50914] transition-colors p-1"
+                  className="hover:text-[#E14425] transition-colors p-1"
                 >
-                  <Settings className={`w-6 h-6 ${showSettings ? "text-[#E50914] rotate-90" : ""} transition-all`} />
+                  <Settings className={`w-6 h-6 ${showSettings ? "text-[#E14425] rotate-90" : ""} transition-all`} />
                 </button>
                 
                 {showSettings && (
@@ -317,7 +317,7 @@ export default function CustomVideoPlayer({
                     <div className="text-xs font-bold text-white/50 mb-2 px-2 uppercase tracking-wider">Qualité</div>
                     <button
                       onClick={() => changeQuality(-1)}
-                      className={`w-full text-left px-3 py-1.5 rounded-md text-sm hover:bg-white/10 transition-colors ${currentQuality === -1 ? "text-[#E50914] font-bold" : "text-white"}`}
+                      className={`w-full text-left px-3 py-1.5 rounded-md text-sm hover:bg-white/10 transition-colors ${currentQuality === -1 ? "text-[#E14425] font-bold" : "text-white"}`}
                     >
                       Auto
                     </button>
@@ -325,7 +325,7 @@ export default function CustomVideoPlayer({
                       <button
                         key={index}
                         onClick={() => changeQuality(index)}
-                        className={`w-full text-left px-3 py-1.5 rounded-md text-sm hover:bg-white/10 transition-colors ${currentQuality === index ? "text-[#E50914] font-bold" : "text-white"}`}
+                        className={`w-full text-left px-3 py-1.5 rounded-md text-sm hover:bg-white/10 transition-colors ${currentQuality === index ? "text-[#E14425] font-bold" : "text-white"}`}
                       >
                         {level.height}p
                       </button>
@@ -335,7 +335,7 @@ export default function CustomVideoPlayer({
               </div>
             )}
 
-            <button onClick={toggleFullscreen} className="hover:text-[#E50914] transition-colors cursor-pointer">
+            <button onClick={toggleFullscreen} className="hover:text-[#E14425] transition-colors cursor-pointer">
               <Maximize className="w-6 h-6" />
             </button>
           </div>
@@ -346,7 +346,7 @@ export default function CustomVideoPlayer({
       {onBack && (
         <button 
           onClick={onBack}
-          className={`absolute top-4 left-4 z-30 bg-black/60 hover:bg-[#E50914] text-white px-4 py-2 rounded-full backdrop-blur-md border border-white/10 transition-all duration-300 flex items-center gap-2 text-sm font-medium ${
+          className={`absolute top-4 left-4 z-30 bg-black/60 hover:bg-[#E14425] text-white px-4 py-2 rounded-full backdrop-blur-md border border-white/10 transition-all duration-300 flex items-center gap-2 text-sm font-medium ${
             showControls ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
           }`}
         >

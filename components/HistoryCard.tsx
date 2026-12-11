@@ -121,10 +121,10 @@ const HistoryCard = ({ item, onRemove }: HistoryCardProps) => {
     <div className="relative w-full flex-shrink-0 group/card">
       <Link
         href={href}
-        className="relative flex flex-col gap-3 cursor-pointer w-full"
+        className="mv-poster"
       >
         {/* Poster Container */}
-        <div className="relative w-full aspect-[2/3] rounded-xl overflow-hidden shadow-lg bg-[#1a1a1a] transition-all duration-300 ease-in-out group-hover/card:shadow-[0_0_20px_rgba(229,9,20,0.4)] group-hover/card:scale-105 border border-white/5">
+        <div className="mv-poster-frame">
           {/*
             NO ARTWORK IS NOT AN INVITATION TO INVENT SOME.
 
@@ -158,16 +158,17 @@ const HistoryCard = ({ item, onRemove }: HistoryCardProps) => {
 
           {/* Progress Bar — rendered only against a runtime we actually hold. */}
           {progressPercent > 0 && (
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-800">
-              <div className="h-full bg-[#E50914]" style={{ width: `${progressPercent}%` }} />
+            <div className="absolute bottom-0 left-0 right-0 h-1 z-10" style={{ background: "rgba(12,11,10,.8)" }}>
+              <div className="h-full" style={{ width: `${progressPercent}%`, background: "var(--accent)" }} />
             </div>
           )}
 
           {/* Play Button Overlay */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 bg-black/40 backdrop-blur-[2px]">
-            <div className="w-12 h-12 rounded-full bg-[#E50914] flex items-center justify-center transform scale-0 group-hover/card:scale-100 transition-transform duration-300 shadow-lg">
-              <ActionIcon className="w-6 h-6 text-white fill-current ml-1" />
-            </div>
+          <div className="mv-poster-hover">
+            <span>
+              <ActionIcon className="fill-current" />
+              {t.home.watchNow}
+            </span>
           </div>
 
           {/* Season/Episode badge — season 0 renders as the specials season. */}
@@ -191,18 +192,16 @@ const HistoryCard = ({ item, onRemove }: HistoryCardProps) => {
         </div>
 
         {/* Info Section */}
-        <div className="flex flex-col px-1">
-          <h3 className="text-sm font-semibold text-white truncate group-hover/card:text-[#E50914] transition-colors duration-300">
-            {displayTitle}
-          </h3>
+        <div className="mv-poster-info">
+          <h3 className="mv-poster-title">{displayTitle}</h3>
 
           {/* "Saison 2 · Épisode 7" — the episode line §10 asks for. */}
           {episodeLabel && (
-            <p className="text-xs text-zinc-400 truncate mt-0.5">{episodeLabel}</p>
+            <p className="mv-poster-meta mt-1">{episodeLabel}</p>
           )}
 
-          <div className="flex items-center justify-between mt-1 opacity-80 group-hover/card:opacity-100 transition-opacity duration-300 gap-2">
-            <span className="text-xs text-zinc-400 flex items-center gap-1 min-w-0">
+          <div className="mv-poster-meta">
+            <span className="flex items-center gap-1 min-w-0">
               {finished && hasPosition ? (
                 <RotateCcw className="w-3 h-3 flex-shrink-0" />
               ) : (
@@ -212,7 +211,7 @@ const HistoryCard = ({ item, onRemove }: HistoryCardProps) => {
             </span>
             {/* "32:14 / 47:10" — present only when a position was measured. */}
             {progressText && (
-              <span className="text-xs text-zinc-500 tabular-nums flex-shrink-0">
+              <span className="tabular-nums flex-shrink-0">
                 {progressText}
               </span>
             )}
@@ -236,7 +235,7 @@ const HistoryCard = ({ item, onRemove }: HistoryCardProps) => {
           }}
           aria-label={`${t.home.removeFromHistory} — ${displayTitle}`}
           title={t.home.removeFromHistory}
-          className="absolute top-2 left-2 z-20 p-1.5 rounded-md bg-black/60 hover:bg-[#E50914] text-white/70 hover:text-white backdrop-blur-md border border-white/10 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E50914]"
+          className="absolute top-2 left-2 z-20 p-1.5 rounded-md bg-black/60 hover:bg-[#E14425] text-white/70 hover:text-white backdrop-blur-md border border-white/10 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E14425]"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>

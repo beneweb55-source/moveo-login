@@ -30,7 +30,11 @@ export default function LoginPage() {
       try {
         const res = await fetchDataFromApi('/trending/all/day');
         const random = res.results[Math.floor(Math.random() * res.results.length)];
-        setBackground(random?.backdrop_path);
+        // URL complète : un chemin brut (`/b123.jpg`) ferait une requête vers
+        // notre propre origine et finirait en 404 sur /_next/image.
+        setBackground(
+          random?.backdrop_path ? `https://image.tmdb.org/t/p/original${random.backdrop_path}` : ""
+        );
       } catch (err) {
         console.error('Failed to fetch background', err);
       }
@@ -121,7 +125,7 @@ export default function LoginPage() {
           </motion.div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/40" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-black/40 to-black" />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(0deg, rgba(0,0,0,.72) 0%, rgba(0,0,0,.28) 55%, rgba(0,0,0,.45) 100%)" }} />
       </div>
 
       <motion.div

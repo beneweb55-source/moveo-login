@@ -3,11 +3,14 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import HeroBanner from "@/components/HeroBanner";
-import FeaturedGrid from "@/components/FeaturedGrid";
 import Carousel from "@/components/Carousel";
 import CTA from "@/components/CTA";
 import HistorySection from "@/components/HistorySection";
 import DiscoveryRail from "@/components/DiscoveryRail";
+import EditorialSelection from "@/components/home/EditorialSelection";
+import TopTen from "@/components/home/TopTen";
+import UniversMosaic from "@/components/home/UniversMosaic";
+import SeasonalNoel from "@/components/home/SeasonalNoel";
 import { fetchDataFromApi } from "@/utils/api";
 import { getApiConfiguration, getGenres } from "@/store/homeSlice";
 import { useLanguage } from "@/context/LanguageContext";
@@ -15,6 +18,15 @@ import { useMoveoCore } from "@/hooks/useMoveoCore";
 
 import { sortItems, getUserWatchedIds, extractUserGenresFromItems, mixCatalog } from "@/utils/sorting";
 
+/**
+ * ACCUEIL — composition « LE PROGRAMME ».
+ *
+ * Rythme : hero (plan image) → bande programme → bande papier
+ * (sélection éditoriale) → rayons indexés → Top 10 → mosaïque
+ * univers & sagas → rayons de niche → module saisonnier → invitation.
+ * Chaque section a une composition propre et des données réelles ;
+ * les sections éditoriales se masquent quand TMDB n'a rien renvoyé.
+ */
 export default function Home() {
   const dispatch = useDispatch();
   const [trending, setTrending] = useState<any[]>([]);
@@ -65,16 +77,16 @@ export default function Home() {
         if (res.ok) {
           const data = await res.json();
           setPinnedSections(data);
-          
+
           const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
-          
+
           const results = await Promise.all(data.map(async (section: any) => {
             const [path, queryString] = section.endpoint.split('?');
             const params = Object.fromEntries(new URLSearchParams(queryString));
             const resData = await fetchDataFromApi(path, { ...params, language: langParam });
             return { id: section.id, data: resData?.results || [] };
           }));
-          
+
           const newData: Record<string | number, any[]> = {};
           results.forEach(r => newData[r.id] = r.data);
           setSectionData(prev => ({ ...prev, ...newData }));
@@ -114,7 +126,7 @@ export default function Home() {
       setHomeError(false);
       try {
         const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
-        
+
         // Use Discover endpoint for trending to support genre filtering
         // This replaces the static /trending/all/day
         const trendingEndpoint = "/trending/all/day";
@@ -155,14 +167,14 @@ export default function Home() {
         setTopFrance(sortItems(rawTopFrance, userGenres)); // Top 10 usually doesn't need mixing
         setPopularMovies(mixCatalog(sortItems(rawPopularMovies, userGenres)));
         setTopRatedTv(mixCatalog(sortItems(rawTopRatedTv, userGenres)));
-        
+
         // Add extra data for fallback sections
         setSectionData(prev => ({
           ...prev,
           'animes': mixCatalog(sortItems(rawAnimes, userGenres)),
           'kdramas': mixCatalog(sortItems(rawKdramas, userGenres))
         }));
-        
+
       } catch (error) {
         console.error("Failed to fetch homepage data:", error);
         setHomeError(true);
@@ -176,11 +188,33 @@ export default function Home() {
     }
   }, [language, profile, reloadSeed]);
 
+  // Sélection éditoriale : un titre de chaque pool, sans doublon —
+  // le lead et les deux compagnons viennent de données TMDB réelles.
+  const editorialItems = (() => {
+    const pools = [trending, topRatedTv, popularMovies];
+    const picked: any[] = [];
+    const seen = new Set<string>();
+    for (const pool of pools) {
+      for (const item of pool) {
+        const key = `${item.media_type || "movie"}-${item.id}`;
+        if (!seen.has(key) && (item.backdrop_path || item.poster_path)) {
+          seen.add(key);
+          picked.push(item);
+          break;
+        }
+      }
+      if (picked.length >= 3) break;
+    }
+    return picked;
+  })();
+
+  const viewAll = language === "fr" ? "Tout voir" : "See all";
+
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col overflow-x-hidden">
-      <HeroBanner 
+    <div className="min-h-screen flex flex-col overflow-x-hidden" style={{ background: "var(--ink)", color: "var(--text)" }}>
+      <HeroBanner
         endpoint="/discover/movie"
-        params={{ 
+        params={{
             with_genres: profile.genreIds?.join(","),
             without_genres: profile.genreIds?.includes(16) ? undefined : "16",
             sort_by: "popularity.desc",
@@ -190,57 +224,119 @@ export default function Home() {
         themeColor={profile.color}
         customMovie={customHero}
       />
-      
-      <section className="moveo-home flex-1 relative z-20 w-full pb-28 md:pb-36">
+
+      <section className="moveo-home flex-1 relative z-20 w-full pb-16 md:pb-24">
+        {/* Bande programme */}
         <DiscoveryRail />
+
         {homeError && (
-          <div role="alert" className="mx-auto mt-6 max-w-[1480px] px-4 sm:px-8 lg:px-12">
-            <div className="flex flex-col gap-3 border border-red-900/60 bg-red-950/30 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-white/80">{language === "fr" ? "Le catalogue n’a pas pu être chargé. Vérifie ta connexion puis réessaie." : "The catalogue could not be loaded. Check your connection and try again."}</p>
-              <button type="button" onClick={() => setReloadSeed((value) => value + 1)} className="min-h-11 border border-white/20 px-4 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-offset-4">
+          <div role="alert" className="mx-auto mt-8 w-[min(100%,var(--content))] px-[var(--gutter)]">
+            <div className="mv-notice">
+              <p>{language === "fr" ? "Le catalogue n'a pas pu être chargé. Vérifie ta connexion puis réessaie." : "The catalogue could not be loaded. Check your connection and try again."}</p>
+              <button type="button" onClick={() => setReloadSeed((value) => value + 1)} className="mv-btn mv-btn-ghost">
                 {language === "fr" ? "Réessayer" : "Try again"}
               </button>
             </div>
           </div>
         )}
-        {/* Reprendre la lecture (History) immediately after Hero */}
-        <div className="max-w-[1800px] mx-auto px-4 sm:px-8 lg:px-12 relative z-40 -mt-12 md:-mt-20 mb-12">
+
+        {/* Reprendre la lecture — la bande de programme de chacun */}
+        <div className="w-[min(100%,var(--content))] mx-auto px-[var(--gutter)] relative z-40 mt-10 md:mt-14">
           <HistorySection />
         </div>
 
-        {/* Trending Section - Bento Grid */}
-        <section className="relative z-30 mb-16 md:mb-24">
-          <FeaturedGrid 
-            title={t.home.trending} 
-            data={trending} 
-            loading={loading} 
-          />
-        </section>
-        
-        {/* Other Sections - Carousels */}
-        <div className="max-w-[1800px] mx-auto px-4 sm:px-8 lg:px-12 space-y-16 md:space-y-24">
+        {/* Rupture de rythme : bande papier éditoriale */}
+        <EditorialSelection items={editorialItems} loading={loading} />
+
+        {/* Rayons indexés */}
+        <div className="mt-12 md:mt-16">
+          {(loading || trending.length > 0) && (
+            <Carousel
+              index={1}
+              title={language === "fr" ? "Tendances de la semaine" : "Trending this week"}
+              subtitle={language === "fr" ? "ce que le catalogue regarde" : "what the catalogue is watching"}
+              data={trending}
+              loading={loading}
+              href="/explore/movie"
+              viewLabel={viewAll}
+            />
+          )}
+
+          <TopTen items={topFrance} loading={loading} href="/films" />
+
+          <UniversMosaic />
+
           {pinnedSections.length > 0 ? (
-            pinnedSections.filter((section) => loading || (sectionData[section.id]?.length ?? 0) > 0).map((section) => (
+            pinnedSections.filter((section) => loading || (sectionData[section.id]?.length ?? 0) > 0).map((section, i) => (
               <Carousel
                 key={section.id}
+                index={4 + i}
                 title={section.title}
                 data={sectionData[section.id] || []}
                 loading={!sectionData[section.id]}
                 endpoint={section.endpoint.includes('/tv/') || section.endpoint.startsWith('tv/') ? 'tv' : 'movie'}
+                href="/explore/movie"
+                viewLabel={viewAll}
               />
             ))
           ) : (
             <>
-              {(loading || topFrance.length > 0) && <Carousel title={t.home.top10} data={topFrance.slice(0, 10)} loading={loading} endpoint="movie" href="/films" viewLabel={language === "fr" ? "Tout voir" : "See all"} />}
-              {(loading || Boolean(sectionData['animes']?.length)) && <Carousel title="Animes" data={sectionData['animes'] || []} loading={loading} endpoint="tv" href="/animes" viewLabel={language === "fr" ? "Tout voir" : "See all"} />}
-              {(loading || Boolean(sectionData['kdramas']?.length)) && <Carousel title="K-Dramas" data={sectionData['kdramas'] || []} loading={loading} endpoint="tv" href="/kdrama" viewLabel={language === "fr" ? "Tout voir" : "See all"} />}
-              {(loading || popularMovies.length > 0) && <Carousel title={t.home.popularMovies} data={popularMovies} loading={loading} endpoint="movie" href="/films" viewLabel={language === "fr" ? "Tout voir" : "See all"} />}
-              {(loading || topRatedTv.length > 0) && <Carousel title={t.home.popularTv} data={topRatedTv} loading={loading} endpoint="tv" href="/series" viewLabel={language === "fr" ? "Tout voir" : "See all"} />}
+              {(loading || topRatedTv.length > 0) && (
+                <Carousel
+                  index={4}
+                  title={language === "fr" ? "Séries à suivre" : "Series to follow"}
+                  subtitle={language === "fr" ? "les mieux notées du moment" : "the highest-rated right now"}
+                  data={topRatedTv}
+                  loading={loading}
+                  endpoint="tv"
+                  href="/series"
+                  viewLabel={viewAll}
+                />
+              )}
+              {(loading || Boolean(sectionData['animes']?.length)) && (
+                <Carousel
+                  index={5}
+                  title="Anime"
+                  subtitle={language === "fr" ? "productions japonaises" : "Japanese animation"}
+                  data={sectionData['animes'] || []}
+                  loading={loading}
+                  endpoint="tv"
+                  href="/animes"
+                  viewLabel={viewAll}
+                />
+              )}
+              {(loading || Boolean(sectionData['kdramas']?.length)) && (
+                <Carousel
+                  index={6}
+                  title="K-Drama"
+                  subtitle={language === "fr" ? "séries coréennes" : "Korean series"}
+                  data={sectionData['kdramas'] || []}
+                  loading={loading}
+                  endpoint="tv"
+                  href="/kdrama"
+                  viewLabel={viewAll}
+                />
+              )}
+              {(loading || popularMovies.length > 0) && (
+                <Carousel
+                  index={7}
+                  title={t.home.popularMovies}
+                  subtitle={language === "fr" ? "les plus vus en ce moment" : "most watched right now"}
+                  data={popularMovies}
+                  loading={loading}
+                  endpoint="movie"
+                  href="/films"
+                  viewLabel={viewAll}
+                />
+              )}
             </>
           )}
+
+          {/* Module saisonnier — rendu seulement si `is-seasonal` (serveur). */}
+          <SeasonalNoel />
         </div>
 
-        {/* Call to Action */}
+        {/* Invitation */}
         <CTA />
       </section>
     </div>

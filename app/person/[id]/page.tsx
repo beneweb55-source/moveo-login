@@ -208,7 +208,7 @@ export default function PersonDetails() {
   const profileUrl = data?.profile_path ? `https://image.tmdb.org/t/p/w500${data.profile_path}` : null;
 
   return (
-    <div className="moveo-detail moveo-person min-h-screen bg-[#0A0A0A] text-white font-sans selection:bg-[#E50914] selection:text-white pb-20 overflow-x-hidden">
+    <div className="moveo-detail moveo-person min-h-screen bg-[var(--ink)] text-white font-sans selection:bg-[#E14425] selection:text-white pb-20 overflow-x-hidden">
       {/* Navigation */}
       <motion.nav
         initial={{ opacity: 0, y: -20 }}
@@ -217,7 +217,7 @@ export default function PersonDetails() {
       >
         <button
           onClick={() => router.back()}
-          className="flex items-center gap-2 bg-black/50 hover:bg-[#E50914] text-white px-4 py-2 rounded-full backdrop-blur-md border border-white/10 transition-all duration-300 group shadow-lg"
+          className="flex items-center gap-2 bg-black/50 hover:bg-[#E14425] text-white px-4 py-2 rounded-full backdrop-blur-md border border-white/10 transition-all duration-300 group shadow-lg"
         >
           <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
           <span className="font-medium inline">{t.details.back}</span>
@@ -251,19 +251,19 @@ export default function PersonDetails() {
                         <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 md:gap-6 text-sm md:text-base font-medium text-white/80 mb-8">
                             {data?.known_for_department && (
                                 <div className="flex items-center gap-2 bg-black/30 px-3 py-1.5 rounded-full border border-white/10 backdrop-blur-sm">
-                                    <User className="w-4 h-4 text-[#E50914]" />
+                                    <User className="w-4 h-4 text-[#E14425]" />
                                     <span className="text-white">{data.known_for_department}</span>
                                 </div>
                             )}
                             {data?.birthday && (
                                 <div className="flex items-center gap-2">
-                                    <Calendar className="w-4 h-4 text-[#E50914]" />
+                                    <Calendar className="w-4 h-4 text-[#E14425]" />
                                     <span>{new Date(data.birthday).toLocaleDateString(langParam)}</span>
                                 </div>
                             )}
                             {data?.place_of_birth && (
                                 <div className="flex items-center gap-2">
-                                    <MapPin className="w-4 h-4 text-[#E50914]" />
+                                    <MapPin className="w-4 h-4 text-[#E14425]" />
                                     <span>{data.place_of_birth}</span>
                                 </div>
                             )}
@@ -287,7 +287,7 @@ export default function PersonDetails() {
       </div>
 
       {/* Filmography Section */}
-      <div className="relative z-20 bg-[#0A0A0A] pb-10">
+      <div className="relative z-20 bg-[var(--ink)] pb-10">
         <ContentWrapper>
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
             <h2 className="text-2xl md:text-3xl font-bold">
@@ -306,7 +306,7 @@ export default function PersonDetails() {
                     setSelectedGenre("");
                   }}
                   className={`flex-1 sm:flex-none px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
-                    mediaTypeFilter === "movie" ? "bg-[#E50914] text-white" : "text-white/70 hover:text-white"
+                    mediaTypeFilter === "movie" ? "bg-[#E14425] text-white" : "text-white/70 hover:text-white"
                   }`}
                 >
                   {t.person?.movies || "Movies"}
@@ -319,7 +319,7 @@ export default function PersonDetails() {
                     setSelectedGenre("");
                   }}
                   className={`flex-1 sm:flex-none px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
-                    mediaTypeFilter === "tv" ? "bg-[#E50914] text-white" : "text-white/70 hover:text-white"
+                    mediaTypeFilter === "tv" ? "bg-[#E14425] text-white" : "text-white/70 hover:text-white"
                   }`}
                 >
                   {t.person?.tvShows || "TV Shows"}
@@ -332,7 +332,7 @@ export default function PersonDetails() {
                   aria-label={language === "fr" ? "Trier la filmographie" : "Sort filmography"}
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full appearance-none bg-white/5 border border-white/10 text-white text-sm rounded-full pl-4 pr-10 py-2 outline-none focus:border-[#E50914] transition-colors cursor-pointer"
+                  className="w-full appearance-none bg-white/5 border border-white/10 text-white text-sm rounded-full pl-4 pr-10 py-2 outline-none focus:border-[#E14425] transition-colors cursor-pointer"
                 >
                   {sortOptions.map((option) => (
                     <option key={option.value} value={option.value} className="bg-[#141414] text-white">
@@ -349,7 +349,7 @@ export default function PersonDetails() {
                   aria-label={language === "fr" ? "Filtrer la filmographie par genre" : "Filter filmography by genre"}
                   value={selectedGenre}
                   onChange={(e) => setSelectedGenre(e.target.value)}
-                  className="w-full appearance-none bg-white/5 border border-white/10 text-white text-sm rounded-full pl-4 pr-10 py-2 outline-none focus:border-[#E50914] transition-colors cursor-pointer"
+                  className="w-full appearance-none bg-white/5 border border-white/10 text-white text-sm rounded-full pl-4 pr-10 py-2 outline-none focus:border-[#E14425] transition-colors cursor-pointer"
                 >
                   <option value="" className="bg-[#141414] text-white">
                     {t.explore.allGenres || "All Genres"}

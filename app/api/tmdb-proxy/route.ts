@@ -72,10 +72,6 @@ export async function GET(request: Request) {
   const TMDB_API_KEY = process.env.TMDB_API_KEY || process.env.NEXT_PUBLIC_TMDB_API_KEY;
   const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY;
 
-  if (!TMDB_API_KEY) {
-    return NextResponse.json({ error: "TMDB API key missing" }, { status: 500 });
-  }
-
   // 1. Determine Query and Endpoint
   let q = searchParams.get("q");
   const endpoint = searchParams.get("endpoint");
@@ -107,6 +103,26 @@ export async function GET(request: Request) {
     } catch (e) {
       console.error("Error parsing endpoint query", e);
     }
+  }
+
+  // Fixtures de développement (QA visuelle sans clé TMDB) — voir
+  // lib/tmdb-fixtures.ts. Jamais actif en production : la variable
+  // MOVEO_SEASONAL-like MOVEO_FIXTURES n'existe que dans .env.local.
+  // `path=` est accepté en plus de `endpoint=` : certains appels internes
+  // (et le QA) utilisent encore l'ancien nom de paramètre.
+  const fixtureEndpoint = endpoint || searchParams.get("path");
+  if (process.env.MOVEO_FIXTURES === "1" && fixtureEndpoint) {
+    try {
+      const { fixtureResponse } = await import("@/lib/tmdb-fixtures");
+      const fixture = fixtureResponse(fixtureEndpoint, params);
+      if (fixture) return NextResponse.json(fixture);
+    } catch (e) {
+      console.error("Fixture lookup failed, falling through to TMDB:", e);
+    }
+  }
+
+  if (!TMDB_API_KEY) {
+    return NextResponse.json({ error: "TMDB API key missing" }, { status: 500 });
   }
 
   // 2. Smart Routing Logic

@@ -1,0 +1,146 @@
+[
+  {
+    "name": "home",
+    "path": "/",
+    "file": "docs/moveo-redesign/qa/home.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "500 http://localhost:3000/api/settings",
+      "500 http://localhost:3000/api/admin/sections",
+      "401 http://localhost:3000/api/user/list"
+    ]
+  },
+  {
+    "name": "home-mobile",
+    "path": "/",
+    "file": "docs/moveo-redesign/qa/home-mobile.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "500 http://localhost:3000/api/settings",
+      "500 http://localhost:3000/api/admin/sections",
+      "401 http://localhost:3000/api/user/list"
+    ]
+  },
+  {
+    "name": "films",
+    "path": "/films",
+    "file": "docs/moveo-redesign/qa/films.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "401 http://localhost:3000/api/user/list",
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  },
+  {
+    "name": "series",
+    "path": "/series",
+    "file": "docs/moveo-redesign/qa/series.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "401 http://localhost:3000/api/user/list"
+    ]
+  },
+  {
+    "name": "animes",
+    "path": "/animes",
+    "file": "docs/moveo-redesign/qa/animes.jpg",
+    "errors": [
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "401 http://localhost:3000/api/user/list"
+    ]
+  },
+  {
+    "name": "movie-detail",
+    "path": "/movie/693134",
+    "file": "docs/moveo-redesign/qa/movie-detail.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+    ]
+  },
+  {
+    "name": "movie-detail-mobile",
+    "path": "/movie/693134",
+    "file": "docs/moveo-redesign/qa/movie-detail-mobile.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+    ]
+  },
+  {
+    "name": "tv-detail",
+    "path": "/tv/1396",
+    "file": "docs/moveo-redesign/qa/tv-detail.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: net::ERR_CONNECTION_CLOSED"
+    ]
+  },
+  {
+    "name": "explore-90s",
+    "path": "/explore/movie?from=1990&to=1999",
+    "file": "docs/moveo-redesign/qa/explore-90s.jpg",
+    "errors": [
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "401 http://localhost:3000/api/user/list"
+    ]
+  },
+  {
+    "name": "search",
+    "path": "/search/dune",
+    "file": "docs/moveo-redesign/qa/search.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "401 http://localhost:3000/api/user/list",
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  },
+  {
+    "name": "turkiye",
+    "path": "/turkiye",
+    "file": "docs/moveo-redesign/qa/turkiye.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  {
+    "name": "login",
+    "path": "/login",
+    "file": "docs/moveo-redesign/qa/login.jpg",
+    "errors": [
+      "401 http://localhost:3000/api/auth/me",
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "500 http://localhost:3000/api/ping",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  }
+]
