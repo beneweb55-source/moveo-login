@@ -427,3 +427,108 @@ QA immersive **22/22** · dev redémarré (HTTP 200).
 (pincement + vague), `app/globals.css` (radio, portes, cadeau,
 interactions, mouvement réduit),
 `scripts/qa-immersive.ts` + `scripts/qa-immersive-shots.ts` (nouveaux).
+
+---
+
+## 11. Phase 5 — récupération artistique (« MOVEO — CREATIVE ART DIRECTION RECOVERY »)
+
+### 11.1 Diagnostic (vraie capture navigateur, closeups `qa/s5-diag-*`)
+
+Ce qui criait « slop IA » une fois isolé au pixel près :
+
+- **Éléments collés** : nœuds et rubans rouges identiques posés sur les
+  affiches (aucun lien physique avec le décor), ornement de pellicule flottant,
+  guirlande + ampoules « ligne + cercles ».
+- **Effets répétitifs** : champ cristallin uniforme par-dessus tout le texte
+  (bande, CTA, pied de page), champs d'étoiles qui clignotent (3 couches
+  `mv-twinkle`), neige de bord en « trait blanc », marques génériques.
+- **Aucune profondeur** : décorations en 2D plaquée, ni ombres cohérentes, ni
+  matière identifiable, ni composition (tout réparti uniformément).
+
+### 11.2 Récupération sélective (pas de reset global)
+
+**Supprimé** (montages + CSS, par parseur de blocs à braces) :
+`SnowEdge`, `GarlandLights`, `HangingOrnaments`, `FrostCorner`,
+`FilmStripLights`, `ReelOrnament`, `GiftBow` (après remplacement),
+champs d'étoiles `::after` de la bande et du voile hero + `.mv-stars`
+(CTA, intro catalogue) + `mv-twinkle`, ruban `.mv-gift::before`,
+marques d'étoiles d'en-tête (CSS seul).
+
+**Conservé (délibéré)** : `FirSprig` (pied de page + séance), `TicketStub`,
+les faisceaux coniques `.mv-seasonal-band::before`, l'index de section,
+la radio, la fonctionnalité « cadeau » du trio, la gate saison.
+
+### 11.3 Les trois concepts — et le choisi
+
+- **A « The Last Cinema Before Christmas »** — la lumière est la matière :
+  le dernier cinéma encore ouvert avant Noël. Faisceaux de projecteurs,
+  poussière chaude qui danse dedans, enseigne qui s'allume une fois, givre
+  sur la vitre du hall. Les objets disparaissent, la lumière raconte.
+- **B « The Enchanted Winter Film Atelier »** — l'atelier de fabrication
+  des films d'hiver : établis, bobines, outils, poussière de bois givrée.
+- **C « A Christmas Film Journal »** — le journal de bord cinéphile de
+  décembre : papier, coupures, marges, annotations manuscrites.
+
+**Choix : A.** C'est le seul qui s'installe dans le cinéma *même* (le lieu
+que Moveo est), au lieu d'y poser un décor de Noël par-dessus ; il transforme
+l'existant (faisceaux déjà présents, hero, bande) plutôt que d'ajouter des
+objets ; il offre le plus fort contraste richesse/vide (bande riche,
+catalogue silencieux) et sa signature — *la lumière comme unique matériau* —
+n'est pas reproductible par un générateur de landing page « Christmas
+streaming website ».
+
+### 11.4 Créé / réécrit (signature A)
+
+- **`Snowfall` v3 — « la fenêtre du cinéma »** : trois bandes de profondeur
+  (paneau r4–30 flou bord-biaisé, dérive r4–9, grain r1–2.4 dont 1/3 chaud),
+  zéro cristal bitmap, zéro scintillement ; mobile2/4/8 ; statique en
+  mouvement réduit ; ré-init au resize (220 ms).
+- **`FrostPane` (nouveau)** — givre de vitre semé : cristallisation
+  branchée déterministe (mulberry32, SVG `line` progressives + barbiches)
+  qui pousse du coin haut-gauche du hero + texture photo `public/xmas/frost.jpg`
+  (screen, masque elliptique). Aucune forme géométrique, jamais les mêmes
+  branches.
+- **Enseigne de bande** : allumage unique au chargement
+  (`mv-sign-on`,2,6 s, une seule fois — pas de clignotement permanent),
+  eyebrow mono ambre, halo rouge au repos.
+- **Poussière chaude** :14 motes dans les faisceaux coniques existants
+  (positions/durées/délais déterministes), plus de champ d'étoiles.
+- **Étiquette kraft « OFFERT »** (trio) : papier `kraft.jpg`, trou perforé,
+  ficelle, cachet de cire « M » — remplace les nœuds rouges. Le ruban
+  vertical `.mv-gift::before` a disparu.
+- **Portes du club → billets** : encoches perforées (mask radial composé
+  à58 %), ligne de déchirure pointillée, microtexte mono « ENTRÉE / ADMIT
+  ONE », pulse du jour en glow interne (l'ombre externe était masquée).
+- **`TicketStub`** : encoches de perforation au droit du talon.
+- **Cadeau de minuit → colis kraft** : papier `kraft.jpg`, ficelle en croix,
+  cachet de cire ; la levière du couvercle est conservée, le cachet « se
+  casse » à l'ouverture. `GiftBow` supprimé du code (plus monté nulle part).
+- **Textures générées** : `public/xmas/kraft.jpg`, `public/xmas/frost.jpg`.
+
+### 11.5 QA (captures réelles)
+
+Planche `qa/_sheet-phase5.png` + closeups `qa/p5-{hero,frost-close,band,tag,doors,parcel,band-mobile}.jpg`.
+Deux défauts vus en capture et corrigés : l'étiquette masquait la note ★ de
+chaque carte (repositionnée sur l'affiche) ; les fixtures d'affiches
+n'affichaient pas les titres (lookup du pathname `/t/p/…`).
+Script : `scripts/_phase5-shots.ts` (filirable par nom d'écran).
+
+### 11.6 Portes (phase 5) — toutes vertes
+
+`eslint` 0 (repo entier) · `tsc --noEmit` 0 · tests **720/720** ·
+`next build` 0 · QA immersive **22/22** · dev redémarré (HTTP 200).
+
+### 11.7 Fichiers touchés (phase 5)
+
+`components/seasonal/FrostPane.tsx` (nouveau),
+`components/seasonal/Snowfall.tsx` (réécrit), `components/seasonal/Deco.tsx`
+(élagage + suppression `GiftBow`), `components/seasonal/MidnightGift.tsx`
+(colis kraft), `components/home/SeasonalNoel.tsx` (enseigne, poussière,
+étiquettes), `components/home/DecemberClub.tsx` (microtexte billet),
+`components/HeroBanner.tsx` (givre), `components/CTA.tsx`,
+`components/CatalogPageIntro.tsx`, `components/DiscoveryRail.tsx`,
+`components/Footer.tsx` (démontages), `app/globals.css` (récupération +
+nouveaux styles), `scripts/qa-immersive.ts` (sélecteur décor),
+`scripts/_phase5-shots.ts` (nouveau), `public/xmas/{kraft,frost}.jpg`.
+
+**Statut §12 : travail NON commité — en attente d'autorisation.**

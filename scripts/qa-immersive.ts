@@ -71,7 +71,7 @@ async function runAllowed(browser: any) {
   ok("aucun écran/bouton d'entrée imposé", entryButtons === 0 && overlays === 0);
   const heroVisible = await page.locator(".mv-poster, .moveo-hero").first().isVisible().catch(() => false);
   ok("catalogue visible dès la première peinture", heroVisible === true);
-  ok("décorations présentes", (await page.locator(".mv-ornaments").count()) > 0);
+  ok("décorations présentes", (await page.locator(".mv-frost-pane, .mv-fir-footer, .mv-ticket").count()) > 0);
   ok("neige de saison active", (await page.locator("canvas.mv-snow").count()) > 0);
 
   // 2. Autoplay autorisé : lecture seule au chargement.

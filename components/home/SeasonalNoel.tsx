@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import MovieCard from "@/components/MovieCard";
 import { useLanguage } from "@/context/LanguageContext";
-import { SnowEdge, ReelOrnament, FirSprig, TicketStub, GiftBow } from "@/components/seasonal/Deco";
+import { FirSprig, TicketStub } from "@/components/seasonal/Deco";
 import { useChristmasCatalog } from "@/components/seasonal/useChristmasCatalog";
 
 /**
@@ -110,9 +110,37 @@ const SeasonalNoel = () => {
 
   return (
     <section className="mv-seasonal-band" aria-label={isFr ? "La séance de minuit" : "The midnight screening"}>
-      <SnowEdge />
-      <ReelOrnament />
 
+      <div className="mv-band-motes" aria-hidden="true">
+        {[
+          { l: 9, t: 6, d: 11.5, dl: -2, s: 3 },
+          { l: 17, t: 22, d: 14, dl: -7, s: 2 },
+          { l: 26, t: 11, d: 9.5, dl: -4, s: 2.5 },
+          { l: 34, t: 30, d: 13, dl: -11, s: 2 },
+          { l: 41, t: 7, d: 10.5, dl: -1, s: 3 },
+          { l: 47, t: 19, d: 15, dl: -6, s: 2 },
+          { l: 55, t: 9, d: 12, dl: -9, s: 2.5 },
+          { l: 62, t: 26, d: 10, dl: -3, s: 2 },
+          { l: 69, t: 14, d: 14.5, dl: -12, s: 3 },
+          { l: 76, t: 33, d: 11, dl: -5, s: 2 },
+          { l: 83, t: 8, d: 13.5, dl: -8, s: 2.5 },
+          { l: 90, t: 21, d: 9, dl: -10, s: 2 },
+          { l: 14, t: 38, d: 12.5, dl: -13, s: 2 },
+          { l: 87, t: 40, d: 10.8, dl: -2.5, s: 2.5 },
+        ].map((m, i) => (
+          <span
+            key={i}
+            style={{
+              left: `${m.l}%`,
+              top: `${m.t}%`,
+              width: m.s,
+              height: m.s,
+              animationDuration: `${m.d}s`,
+              animationDelay: `${m.dl}s`,
+            }}
+          />
+        ))}
+      </div>
       <div className="mv-seasonal-inner">
         {/* Bandeau d'ouverture */}
         <header className="flex flex-wrap items-end justify-between gap-6 mb-10">
@@ -154,7 +182,14 @@ const SeasonalNoel = () => {
           <div className="grid gap-6 md:gap-8 md:grid-cols-3">
             {midnight.map((m, i) => (
               <article key={m.id} className="mv-seance mv-gift">
-                <GiftBow className="mv-seancebow" />
+                <div className="mv-gift-tag" aria-hidden="true">
+                  <span className="mv-gift-string" />
+                  <span className="mv-gift-tagbody">
+                    <strong>{isFr ? "Offert" : "Compliments"}</strong>
+                    <em>MOVEO</em>
+                    <i className="mv-gift-seal">M</i>
+                  </span>
+                </div>
                 <div className="flex items-baseline justify-between gap-3 mb-3">
                   <span className="mv-eyebrow">
                     {isFr ? "Ordre du soir" : "Evening order"} · N° 0{i + 1}

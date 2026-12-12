@@ -9,7 +9,8 @@ import { Play, Info, Pencil, Check, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useSelector } from "react-redux";
 import { useLanguage } from "@/context/LanguageContext";
-import { HangingOrnaments, FrostCorner, useSeasonal } from "@/components/seasonal/Deco";
+import { useSeasonal } from "@/components/seasonal/Deco";
+import FrostPane from "@/components/seasonal/FrostPane";
 import { fetchChristmasCatalog } from "@/components/seasonal/useChristmasCatalog";
 
 /**
@@ -214,9 +215,9 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
       </div>
       <div className="moveo-hero-veil" aria-hidden="true" />
 
+      <FrostPane />
+
       {/* Décorations de saison (auto-désactivées hors `is-seasonal`) */}
-      <HangingOrnaments />
-      <FrostCorner className="mv-frost-hero" />
 
       {/* Colonne programme */}
       <div className="moveo-hero-inner">
