@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useChristmasCatalog } from "@/components/seasonal/useChristmasCatalog";
-import { GiftBow } from "@/components/seasonal/Deco";
 import { soundtrack } from "@/components/audio/winterSoundtrack";
 
 /**
@@ -59,7 +58,7 @@ export default function MidnightGift() {
       >
         <span className="mv-mg-box" aria-hidden="true">
           <span className="mv-mg-lid" />
-          <GiftBow className="mv-mg-bow" />
+          <span className="mv-mg-seal">M</span>
         </span>
         <span className="mv-mg-label">
           <strong>{isFr ? "Cadeau de minuit" : "Midnight gift"}</strong>

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { motion } from "motion/react";
 import { useLanguage } from "@/context/LanguageContext";
-import { SnowEdge } from "@/components/seasonal/Deco";
 
 /**
  * Invitation finale : une phrase éditoriale et une action,
@@ -17,8 +16,6 @@ const CTA = () => {
 
   return (
     <section className="mv-cta mt-8">
-      <SnowEdge />
-      <div className="mv-stars" aria-hidden="true" />
       <div className="mv-cta-inner">
         <motion.div
           initial={{ opacity: 0, y: 18 }}

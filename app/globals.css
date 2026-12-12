@@ -454,25 +454,39 @@ html.is-seasonal .moveo-header::after {
     linear-gradient(0deg, var(--ink) 0%, rgba(10, 10, 11, 0.55) 18%, transparent 55%);
 }
 /* Poussière d'étoiles hivernale (saison uniquement). */
-html.is-seasonal .moveo-hero-veil::after {
-  content: "";
+/* Givre de vitre : cristallisation semée du coin haut-gauche du hero. */
+.mv-frost-pane {
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.8) 1px, transparent 1.5px),
-    radial-gradient(circle at 64% 14%, rgba(255, 255, 255, 0.55) 1px, transparent 1.5px),
-    radial-gradient(circle at 82% 38%, rgba(255, 240, 210, 0.7) 1px, transparent 1.5px),
-    radial-gradient(circle at 42% 8%, rgba(255, 255, 255, 0.5) 1px, transparent 1.5px),
-    radial-gradient(circle at 92% 66%, rgba(255, 255, 255, 0.45) 1px, transparent 1.5px);
-  background-size: 340px 340px, 460px 460px, 520px 520px, 380px 380px, 600px 600px;
-  animation: mv-twinkle 5.5s ease-in-out infinite alternate;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
 }
-@keyframes mv-twinkle {
-  from {
-    opacity: 0.35;
-  }
-  to {
-    opacity: 0.9;
+.mv-frost {
+  position: absolute;
+  top: -4px;
+  left: -6px;
+  width: min(54vw, 660px);
+  height: auto;
+  opacity: 0.9;
+}
+.mv-frost-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(68vw, 820px);
+  height: min(52%, 380px);
+  background-image: url("/xmas/frost.jpg");
+  background-size: cover;
+  background-position: 30% 40%;
+  mix-blend-mode: screen;
+  opacity: 0.14;
+  -webkit-mask-image: radial-gradient(ellipse 92% 104% at 0% 0%, #000 26%, transparent 76%);
+  mask-image: radial-gradient(ellipse 92% 104% at 0% 0%, #000 26%, transparent 76%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv-frost-pane {
+    opacity: 1;
   }
 }
 .moveo-hero-inner {
@@ -1316,9 +1330,6 @@ html.is-seasonal .moveo-hero-veil::after {
     var(--ink);
   overflow: hidden;
 }
-.mv-catalog-intro .mv-stars {
-  z-index: 0;
-}
 .mv-catalog-intro-inner {
   z-index: 1;
 }
@@ -1749,6 +1760,7 @@ html.is-seasonal .moveo-hero-veil::after {
   position: relative;
   overflow: hidden;
   background:
+    radial-gradient(980px 230px at 50% 112%, rgba(232, 163, 61, 0.15), transparent 72%),
     radial-gradient(760px 320px at 12% 110%, rgba(229, 9, 20, 0.2), transparent 65%),
     radial-gradient(600px 300px at 88% -10%, rgba(232, 163, 61, 0.12), transparent 65%),
     linear-gradient(180deg, #131014 0%, var(--ink) 100%);
@@ -1776,82 +1788,90 @@ html.is-seasonal .moveo-hero-veil::after {
   font-size: 0.9rem;
   line-height: 1.65;
 }
-/* Poussière d'étoiles sur la bande. */
-.mv-seasonal-band::after {
-  content: "";
+.mv-seasonal-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(232, 163, 61, 0.88);
+}
+/* Enseigne : allumage unique au chargement (démarrage d'hôte, pas de clignotement). */
+@keyframes mv-sign-on {
+  0% {
+    opacity: 0.5;
+    text-shadow: none;
+  }
+  9% {
+    opacity: 1;
+    text-shadow: 0 0 44px rgba(229, 9, 20, 0.4), 0 0 16px rgba(229, 9, 20, 0.28);
+  }
+  15% {
+    opacity: 0.68;
+    text-shadow: 0 0 10px rgba(229, 9, 20, 0.12);
+  }
+  24% {
+    opacity: 1;
+    text-shadow: 0 0 44px rgba(229, 9, 20, 0.4), 0 0 16px rgba(229, 9, 20, 0.28);
+  }
+  33% {
+    opacity: 0.84;
+    text-shadow: 0 0 26px rgba(229, 9, 20, 0.24);
+  }
+  100% {
+    opacity: 1;
+    text-shadow: 0 0 44px rgba(229, 9, 20, 0.4), 0 0 16px rgba(229, 9, 20, 0.28);
+  }
+}
+.mv-seasonal-title {
+  animation: mv-sign-on 2600ms ease-out both;
+}
+/* Poussière chaude : uniquement dans les faisceaux de la bande. */
+.mv-band-motes {
   position: absolute;
   inset: 0;
+  z-index: 0;
+  overflow: hidden;
   pointer-events: none;
-  background-image:
-    radial-gradient(circle at 22% 30%, rgba(255, 255, 255, 0.75) 1px, transparent 1.5px),
-    radial-gradient(circle at 58% 18%, rgba(255, 240, 210, 0.7) 1px, transparent 1.5px),
-    radial-gradient(circle at 84% 44%, rgba(255, 255, 255, 0.5) 1px, transparent 1.5px),
-    radial-gradient(circle at 40% 72%, rgba(255, 255, 255, 0.4) 1px, transparent 1.5px);
-  background-size: 300px 300px, 420px 420px, 360px 360px, 480px 480px;
-  animation: mv-twinkle 5s ease-in-out infinite alternate;
+}
+.mv-band-motes span {
+  position: absolute;
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 214, 0.95), rgba(255, 228, 180, 0));
+  animation: mv-mote linear infinite;
+}
+@keyframes mv-mote {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.6;
+  }
+  55% {
+    transform: translate3d(9px, 30px, 0);
+  }
+  86% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(-5px, 62px, 0);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv-seasonal-title {
+    animation: none;
+  }
+  .mv-band-motes span {
+    animation: none;
+    opacity: 0.4;
+  }
 }
 /* Guirlande : ampoules rouge / or / givre réparties sur le fil,
    qui respirent doucement. */
 /* Guirlande : câble en chaînette + ampoules verre/laiton (SVG). */
-.mv-garland {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 470px;
-  margin-bottom: 1.2rem;
-  line-height: 0;
-}
-.mv-garland-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.mv-gb-halo {
-  animation: mv-gar-breathe 4.6s ease-in-out infinite alternate;
-}
-.mv-gb-glass {
-  animation: mv-gar-glasspulse 4.6s ease-in-out infinite alternate;
-}
-.mv-gb.g1 .mv-gb-halo,
-.mv-gb.g1 .mv-gb-glass {
-  animation-delay: 0s;
-}
-.mv-gb.g2 .mv-gb-halo,
-.mv-gb.g2 .mv-gb-glass {
-  animation-delay: 0.9s;
-}
-.mv-gb.g3 .mv-gb-halo,
-.mv-gb.g3 .mv-gb-glass {
-  animation-delay: 1.8s;
-}
-.mv-gb.g4 .mv-gb-halo,
-.mv-gb.g4 .mv-gb-glass {
-  animation-delay: 2.7s;
-}
-.mv-gb.g5 .mv-gb-halo,
-.mv-gb.g5 .mv-gb-glass {
-  animation-delay: 3.6s;
-}
-@keyframes mv-gar-breathe {
-  from {
-    opacity: 0.68;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes mv-gar-glasspulse {
-  from {
-    filter: brightness(0.92);
-  }
-  to {
-    filter: brightness(1.14);
-  }
-}
-html:not(.is-seasonal) .mv-garland {
-  display: none;
-}
 html:not(.is-seasonal) .mv-seasonal-band::after {
   display: none;
 }
@@ -1877,22 +1897,6 @@ html:not(.is-seasonal) .mv-seasonal-band::after {
   filter: blur(10px);
 }
 
-/* Champ d'étoiles discret (saison). */
-.mv-stars {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.7) 1px, transparent 1.5px),
-    radial-gradient(circle at 70% 16%, rgba(255, 240, 210, 0.6) 1px, transparent 1.5px),
-    radial-gradient(circle at 88% 60%, rgba(255, 255, 255, 0.45) 1px, transparent 1.5px),
-    radial-gradient(circle at 44% 78%, rgba(255, 255, 255, 0.4) 1px, transparent 1.5px);
-  background-size: 320px 320px, 440px 440px, 380px 380px, 500px 500px;
-  animation: mv-twinkle 5.5s ease-in-out infinite alternate;
-}
-html:not(.is-seasonal) .mv-stars {
-  display: none;
-}
 
 /* Neige : canvas plein écran, purement décoratif, jamais au-dessus du focus. */
 .mv-snow {
@@ -1915,267 +1919,105 @@ html:not(.is-seasonal) .mv-snow {
    ============================================================ */
 
 /* --- Ornements suspendus (hero) : balançoire lente, transform only --- */
-.mv-ornaments {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  overflow: hidden;
-}
-.mv-orn {
-  position: absolute;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform-origin: top center;
-  animation: mv-sway var(--mv-sway-dur, 6s) ease-in-out infinite alternate;
-}
-.mv-orn-thread {
-  position: relative;
-  width: 1px;
-  height: var(--mv-thread, 100px);
-  background: linear-gradient(180deg, rgba(242, 239, 233, 0.03), rgba(242, 239, 233, 0.4));
-}
-.mv-orn-thread::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 50%;
-  width: 6px;
-  height: 4px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: linear-gradient(180deg, #e8c078, #7c5a24);
-}
-.mv-orn svg {
-  display: block;
-  filter: drop-shadow(0 10px 20px rgba(4, 6, 12, 0.55));
-}
-.mv-orn .mv-orn-bulb {
-  filter: drop-shadow(0 10px 20px rgba(4, 6, 12, 0.5)) drop-shadow(0 0 14px rgba(255, 206, 130, 0.4));
-}
-.mv-orn-pool {
-  position: absolute;
-  top: var(--mv-thread, 100px);
-  left: 50%;
-  width: 190px;
-  height: 190px;
-  transform: translate(-50%, -34%);
-  background: radial-gradient(
-    circle,
-    rgba(255, 204, 130, 0.2) 0%,
-    rgba(255, 190, 110, 0.08) 42%,
-    transparent 68%
-  );
-  pointer-events: none;
-  animation: mv-pool 5.2s ease-in-out infinite alternate;
-}
-@keyframes mv-pool {
-  from {
-    opacity: 0.66;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes mv-sway {
-  from {
-    transform: rotate(-2.4deg);
-  }
-  to {
-    transform: rotate(2.4deg);
-  }
-}
 @media (max-width: 900px) {
-  .mv-orn:nth-child(1),
-  .mv-orn:nth-child(5) {
-    display: none;
-  }
-  .mv-orn {
-    transform: scale(0.82);
-    transform-origin: top center;
-  }
+  
+  
 }
 
 /* --- Pellicule-lumière : papier photo + ampoules verre/laiton --- */
-.mv-filmstrip-wrap {
-  position: relative;
-}
-.mv-snowdust {
-  position: absolute;
-  top: -8px;
-  left: 0;
-  width: 100%;
-  height: 13px;
-  z-index: 3;
-  pointer-events: none;
-  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
-}
-.mv-filmstrip {
-  position: relative;
-  height: 28px;
-  background:
-    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #25252d 0%, #17171d 45%, #0d0d11 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.65);
-  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><path fill='white' fill-rule='evenodd' d='M0 0h26v26H0V0Z M6 3.5h14v6H6v-6Z M6 16.5h14v6H6v-6Z'/></svg>");
-  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><path fill='white' fill-rule='evenodd' d='M0 0h26v26H0V0Z M6 3.5h14v6H6v-6Z M6 16.5h14v6H6v-6Z'/></svg>");
-  -webkit-mask-size: 26px 100%;
-  mask-size: 26px 100%;
-  -webkit-mask-repeat: repeat-x;
-  mask-repeat: repeat-x;
-}
-.mv-filmstrip-bulbs {
-  position: absolute;
-  inset-inline: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  justify-content: space-evenly;
-  align-items: center;
-  padding-inline: 6px;
-}
-.mv-filmstrip-bulbs i {
-  position: relative;
-  width: 7px;
-  height: 9.5px;
-  border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
-  background: radial-gradient(circle at 32% 26%, #fff8e6 0%, #ffe2a4 34%, #f2b656 68%, #c98a35 100%);
-  box-shadow:
-    0 0 7px rgba(255, 206, 130, 0.9),
-    0 0 18px rgba(255, 186, 100, 0.42),
-    inset -1.4px -2.2px 3px rgba(120, 70, 10, 0.5);
-  opacity: 0;
-  animation: mv-ignite 0.5s ease-out forwards, mv-filmbulb 4.2s ease-in-out infinite;
-}
-.mv-filmstrip-bulbs i::before {
-  content: "";
-  position: absolute;
-  top: -3.4px;
-  left: 50%;
-  width: 4.4px;
-  height: 3.6px;
-  transform: translateX(-50%);
-  border-radius: 1px;
-  background: linear-gradient(180deg, #f2cd8b, #8a6428);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-}
-.mv-filmstrip-bulbs i.is-red {
-  background: radial-gradient(circle at 32% 26%, #ffe3e4 0%, #ff7d83 34%, #e50914 70%, #8f060d 100%);
-  box-shadow:
-    0 0 7px rgba(255, 90, 99, 0.85),
-    0 0 18px rgba(229, 9, 20, 0.4),
-    inset -1.4px -2.2px 3px rgba(90, 4, 10, 0.5);
-}
-.mv-filmstrip-bulbs i.is-frost {
-  background: radial-gradient(circle at 32% 26%, #ffffff 0%, #eef4fb 40%, #c9d6ea 75%, #9fb2cc 100%);
-  box-shadow:
-    0 0 7px rgba(230, 240, 255, 0.85),
-    0 0 18px rgba(200, 215, 240, 0.35),
-    inset -1.4px -2.2px 3px rgba(90, 110, 140, 0.45);
-}
-@keyframes mv-ignite {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes mv-filmbulb {
-  0%,
-  100% {
-    filter: brightness(1);
-  }
-  50% {
-    filter: brightness(1.55);
-  }
-}
 
 /* --- Corniche de neige --- */
-.mv-snowedge {
-  position: absolute;
-  inset-inline: 0;
-  top: -2px;
-  width: 100%;
-  height: 52px;
-  z-index: 3;
-  pointer-events: none;
-  filter: drop-shadow(0 10px 16px rgba(5, 9, 18, 0.5));
-}
-.mv-snowedge.is-flip {
-  top: auto;
-  bottom: -1px;
-  transform: scaleY(-1);
-}
 
 /* --- Branche givrée / bobine / nœud --- */
 .mv-fir {
   display: block;
   flex: 0 0 auto;
 }
-.mv-reel-orn {
-  position: absolute;
-  top: -6px;
-  right: clamp(1rem, 7vw, 8rem);
-  z-index: 2;
-  pointer-events: none;
-  transform-origin: top center;
-  animation: mv-sway 7.6s ease-in-out infinite alternate;
-  filter: drop-shadow(0 14px 24px rgba(4, 6, 12, 0.55));
-}
 .mv-gift {
   position: relative;
 }
-.mv-gift::before,
-.mv-gift::after {
-  content: "";
+/* Étiquette kraft « OFFERT » : la seule carte-cadeau, en papier et cachet. */
+.mv-gift-tag {
   position: absolute;
-  z-index: 3;
+  top: 44px;
+  right: 12px;
+  z-index: 4;
+  transform: rotate(3.5deg);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
   pointer-events: none;
 }
-.mv-gift::before {
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 13px;
-  transform: translateX(-50%);
-  background:
-    linear-gradient(
-      90deg,
-      rgba(0, 0, 0, 0.34) 0,
-      rgba(0, 0, 0, 0) 20%,
-      rgba(255, 255, 255, 0.3) 40%,
-      rgba(255, 255, 255, 0) 56%,
-      rgba(0, 0, 0, 0.16) 80%,
-      rgba(0, 0, 0, 0.36) 100%
-    ),
-    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.055) 0 2px, rgba(0, 0, 0, 0.05) 2px 4px),
-    linear-gradient(90deg, #9c060e, #e50914 46%, #c40710 100%);
+.mv-gift-string {
+  display: block;
+  width: 30px;
+  height: 14px;
+  margin: 0 auto -3px;
+  border: 1.5px solid rgba(242, 239, 233, 0.42);
+  border-bottom: none;
+  border-radius: 50% 50% 0 0;
+}
+.mv-gift-tagbody {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 78px;
+  padding: 9px 10px 13px;
+  background-image:
+    linear-gradient(rgba(186, 141, 92, 0.86), rgba(160, 117, 72, 0.9)),
+    url("/xmas/kraft.jpg");
+  background-size: cover;
+  background-position: center;
+  border-radius: 2px;
   box-shadow:
-    inset 0 0 0 1px rgba(232, 163, 61, 0.42),
-    5px 0 14px rgba(0, 0, 0, 0.42),
-    -5px 0 14px rgba(0, 0, 0, 0.42);
+    inset 0 0 0 1px rgba(64, 42, 22, 0.45),
+    inset 0 0 18px rgba(64, 42, 22, 0.3);
 }
-.mv-gift .mv-giftbow {
+.mv-gift-tagbody::before {
+  content: "";
   position: absolute;
-  top: -6px;
+  top: 3.5px;
   left: 50%;
-  z-index: 4;
-  width: 72px;
-  height: auto;
-  transform: translate(-50%, -38%);
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
-  transition: transform var(--slow) var(--ease);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: #2a1b0d;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
 }
-.mv-gift:hover .mv-giftbow {
-  transform: translate(-50%, -38%) scale(1.1) rotate(-3deg);
+.mv-gift-tagbody strong {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #2b1c0f;
 }
-.mv-seance .mv-seancebow {
-  top: 6px;
+.mv-gift-tagbody em {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 0.46rem;
+  letter-spacing: 0.34em;
+  color: rgba(43, 28, 15, 0.62);
+}
+.mv-gift-seal {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle at 34% 30%, #d81f2b, #9c060e 72%);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1.5px rgba(0, 0, 0, 0.28);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.62rem;
+  color: rgba(255, 235, 220, 0.92);
 }
 
 /* --- Ticket-cadeau --- */
@@ -2186,6 +2028,15 @@ html:not(.is-seasonal) .mv-snow {
   gap: 0;
   border: 1px dashed rgba(242, 239, 233, 0.4);
   border-radius: 8px;
+  /* encoches de perforation au droit du talon */
+  -webkit-mask-image:
+    radial-gradient(circle 6px at 30px 0, transparent 96%, #000 100%),
+    radial-gradient(circle 6px at 30px 100%, transparent 96%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 6px at 30px 0, transparent 96%, #000 100%),
+    radial-gradient(circle 6px at 30px 100%, transparent 96%, #000 100%);
+  mask-composite: intersect;
   background:
     url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='70'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='70' height='70' filter='url(%23n)' opacity='0.3'/></svg>"),
     linear-gradient(160deg, rgba(246, 241, 232, 0.09), rgba(246, 241, 232, 0.035));
@@ -2216,12 +2067,6 @@ html:not(.is-seasonal) .mv-snow {
 }
 
 /* --- Coin de givre (micro-détail) --- */
-.mv-frost {
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0.85;
-}
 
 /* --- Marques d'en-tête de section (systémiques, CSS only) --- */
 html.is-seasonal .mv-section-idx {
@@ -2229,30 +2074,9 @@ html.is-seasonal .mv-section-idx {
   align-items: center;
   gap: 0.5em;
 }
-html.is-seasonal .mv-section-idx::after {
-  content: "";
-  width: 11px;
-  height: 11px;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M6 0 L7.1 4.9 L12 6 L7.1 7.1 L6 12 L4.9 7.1 L0 6 L4.9 4.9 Z' fill='%23e8a33d'/><path d='M6 2.6 L6.8 5.2 L9.4 6 L6.8 6.8 L6 9.4 L5.2 6.8 L2.6 6 L5.2 5.2 Z' fill='%23fff3d6'/></svg>")
-    center / contain no-repeat;
-  filter: drop-shadow(0 0 6px rgba(232, 163, 61, 0.9));
-}
 .mv-section-rule {
   position: relative;
 }
-html.is-seasonal .mv-section-rule::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 8px;
-  height: 8px;
-  transform: translate(-50%, -50%) rotate(45deg);
-  background: linear-gradient(135deg, #f9dfa8, #e8a33d 55%, #a9742a);
-  box-shadow: 0 0 10px rgba(232, 163, 61, 0.9), inset 0 0 0 0.5px rgba(255, 243, 214, 0.7);
-  border-radius: 1px;
-}
-
 /* --- Bande « Séance » : faisceaux de projecteurs --- */
 .mv-seasonal-band::before {
   content: "";
@@ -2266,12 +2090,7 @@ html.is-seasonal .mv-section-rule::after {
   mix-blend-mode: screen;
 }
 @media (max-width: 700px) {
-  .mv-reel-orn {
-    right: 0.4rem;
-    transform: scale(0.62);
-    transform-origin: top right;
-    opacity: 0.85;
-  }
+  
 }
 
 /* --- Pied de page : halde de neige + chaleur de la salle --- */
@@ -2299,13 +2118,7 @@ html.is-seasonal .mv-footer h2::before {
 }
 
 /* --- Ancrages : givre du hero, sapin du footer --- */
-.moveo-hero .mv-frost-hero {
-  top: 64px;
-  left: 2px;
-  width: 74px;
-  height: auto;
-  opacity: 0.9;
-}
+
 .mv-fir-footer {
   width: clamp(108px, 13vw, 158px);
   height: auto;
@@ -2374,9 +2187,6 @@ html.is-seasonal .mv-footer h2::before {
     radial-gradient(600px 300px at 8% -20%, rgba(229, 9, 20, 0.12), transparent 65%),
     var(--ink);
   border-top: 1px solid var(--line);
-}
-.mv-cta .mv-stars {
-  z-index: 0;
 }
 .mv-cta-inner {
   position: relative;
@@ -3244,8 +3054,16 @@ html.is-seasonal .mv-footer h2::before {
   width: 56px;
   height: 36px;
   border-radius: 4px;
-  background: linear-gradient(165deg, #7d1219, #48090e 72%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.42);
+  background-image:
+    linear-gradient(0deg, transparent 46%, rgba(84, 59, 34, 0.92) 46%, rgba(84, 59, 34, 0.92) 54%, transparent 54%),
+    linear-gradient(rgba(190, 146, 98, 0.78), rgba(152, 110, 68, 0.88)),
+    url("/xmas/kraft.jpg");
+  background-size: 100% 100%, cover, cover;
+  background-position: center;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 0 14px rgba(64, 42, 22, 0.4),
+    0 4px 10px rgba(0, 0, 0, 0.42);
 }
 .mv-mg-box::before {
   content: "";
@@ -3253,10 +3071,10 @@ html.is-seasonal .mv-footer h2::before {
   left: 50%;
   top: 0;
   bottom: 0;
-  width: 9px;
+  width: 3.5px;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, #9c060e, #e50914 46%, #c40710);
-  box-shadow: inset 0 0 0 1px rgba(232, 163, 61, 0.4);
+  background: linear-gradient(90deg, #4f3820, #8f6f49 45%, #6b4e2f);
+  box-shadow: 1px 0 2px rgba(0, 0, 0, 0.3), -1px 0 2px rgba(0, 0, 0, 0.3);
 }
 .mv-mg-lid {
   position: absolute;
@@ -3265,8 +3083,12 @@ html.is-seasonal .mv-footer h2::before {
   top: -7px;
   height: 10px;
   border-radius: 4px;
-  background: linear-gradient(180deg, #93141d, #5c0d12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 5px rgba(0, 0, 0, 0.45);
+  background-image:
+    linear-gradient(rgba(182, 138, 92, 0.9), rgba(146, 104, 64, 0.95)),
+    url("/xmas/kraft.jpg");
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 2px 5px rgba(0, 0, 0, 0.45);
   transition: transform 0.55s var(--ease, ease);
 }
 .mv-mg-lid::after {
@@ -3275,28 +3097,42 @@ html.is-seasonal .mv-footer h2::before {
   left: 50%;
   top: 0;
   bottom: 0;
-  width: 9px;
+  width: 3.5px;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, #a80710, #f01925 46%, #c40710);
+  background: linear-gradient(90deg, #4f3820, #8f6f49 45%, #6b4e2f);
 }
-.mv-mg-bow {
+.mv-mg-seal {
   position: absolute;
   left: 50%;
-  top: -32px;
-  width: 46px;
-  height: auto;
-  transform: translateX(-50%);
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
-  transition: transform 0.55s var(--ease, ease);
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 34% 30%, #d81f2b, #9c060e 72%);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 2px rgba(0, 0, 0, 0.22),
+    inset 0 0 8px rgba(0, 0, 0, 0.35);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.72rem;
+  line-height: 1;
+  color: rgba(255, 235, 220, 0.92);
+  transition: transform 0.55s var(--ease, ease), opacity 0.55s var(--ease, ease);
   pointer-events: none;
 }
 .mv-mg.is-opening .mv-mg-lid,
 .mv-mg.is-open .mv-mg-lid {
   transform: translateY(-9px) rotate(-7deg);
 }
-.mv-mg.is-opening .mv-mg-bow,
-.mv-mg.is-open .mv-mg-bow {
-  transform: translateX(-50%) translateY(-11px) rotate(-9deg);
+.mv-mg.is-opening .mv-mg-seal,
+.mv-mg.is-open .mv-mg-seal {
+  transform: translate(-50%, -50%) translateY(-11px) rotate(-16deg) scale(0.72);
+  opacity: 0.55;
 }
 .mv-mg-label {
   display: flex;
@@ -3458,6 +3294,15 @@ html.is-seasonal .mv-footer h2::before {
   overflow: hidden;
   perspective: 520px;
   transition: border-color 0.25s var(--ease, ease), box-shadow 0.25s var(--ease, ease);
+  /* Ticket de cinéma : deux encoches perforées sur la ligne de déchirure. */
+  -webkit-mask-image:
+    radial-gradient(circle 8px at 0% 58%, transparent 96%, #000 100%),
+    radial-gradient(circle 8px at 100% 58%, transparent 96%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 8px at 0% 58%, transparent 96%, #000 100%),
+    radial-gradient(circle 8px at 100% 58%, transparent 96%, #000 100%);
+  mask-composite: intersect;
 }
 .mv-door:focus-visible {
   outline: 2px solid #e8a33d;
@@ -3484,12 +3329,41 @@ html.is-seasonal .mv-footer h2::before {
   align-items: center;
   justify-content: center;
   gap: 3px;
+  padding-bottom: 34%;
   border-radius: 8px;
   background: linear-gradient(165deg, #2c1318, #170c0f 72%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
   transform-origin: left center;
   transition: transform 0.62s cubic-bezier(0.4, 0.05, 0.2, 1),
     background 0.3s var(--ease, ease);
+}
+.mv-door-face::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  top: 58%;
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(242, 239, 233, 0.32) 0 4px,
+    transparent 4px 9px
+  );
+}
+.mv-door-micro {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(58% + 7px);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.4rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.42);
+}
+.mv-door.is-locked .mv-door-micro {
+  color: rgba(238, 242, 248, 0.3);
 }
 .mv-door-num {
   font-family: var(--font-display);
@@ -3511,10 +3385,12 @@ html.is-seasonal .mv-footer h2::before {
 @keyframes mv-door-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 1px rgba(232, 163, 61, 0.4), 0 0 14px rgba(232, 163, 61, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(232, 163, 61, 0.35),
+      inset 0 0 16px rgba(232, 163, 61, 0.12);
   }
   50% {
-    box-shadow: 0 0 0 2px rgba(232, 163, 61, 0.75), 0 0 26px rgba(232, 163, 61, 0.38);
+    box-shadow: inset 0 0 0 1px rgba(232, 163, 61, 0.8),
+      inset 0 0 26px rgba(232, 163, 61, 0.3);
   }
 }
 .mv-door.is-seen:not(.is-selected) .mv-door-face {
@@ -3619,74 +3495,6 @@ html.is-seasonal .mv-footer h2::before {
 }
 
 /* --- Interactions décoratives : pincement d'ornement, vague de guirlande --- */
-.mv-orn-hit {
-  display: block;
-  pointer-events: auto;
-  cursor: pointer;
-  line-height: 0;
-}
-.mv-orn.is-plucked .mv-orn-hit svg {
-  animation: mv-pluck 1.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-  transform-origin: top center;
-}
-@keyframes mv-pluck {
-  0% {
-    transform: rotate(0deg);
-  }
-  14% {
-    transform: rotate(7.5deg);
-  }
-  34% {
-    transform: rotate(-5.4deg);
-  }
-  54% {
-    transform: rotate(3.4deg);
-  }
-  74% {
-    transform: rotate(-1.8deg);
-  }
-  100% {
-    transform: rotate(0deg);
-  }
-}
-.mv-garland-svg {
-  cursor: pointer;
-}
-.mv-garland-svg.is-waving .mv-gb-halo,
-.mv-garland-svg.is-waving .mv-gb-glass {
-  animation: mv-gar-wave 1.5s ease-out;
-}
-.mv-garland-svg.is-waving .mv-gb.g1 .mv-gb-halo,
-.mv-garland-svg.is-waving .mv-gb.g1 .mv-gb-glass {
-  animation-delay: 0s;
-}
-.mv-garland-svg.is-waving .mv-gb.g2 .mv-gb-halo,
-.mv-garland-svg.is-waving .mv-gb.g2 .mv-gb-glass {
-  animation-delay: 0.15s;
-}
-.mv-garland-svg.is-waving .mv-gb.g3 .mv-gb-halo,
-.mv-garland-svg.is-waving .mv-gb.g3 .mv-gb-glass {
-  animation-delay: 0.3s;
-}
-.mv-garland-svg.is-waving .mv-gb.g4 .mv-gb-halo,
-.mv-garland-svg.is-waving .mv-gb.g4 .mv-gb-glass {
-  animation-delay: 0.45s;
-}
-.mv-garland-svg.is-waving .mv-gb.g5 .mv-gb-halo,
-.mv-garland-svg.is-waving .mv-gb.g5 .mv-gb-glass {
-  animation-delay: 0.6s;
-}
-@keyframes mv-gar-wave {
-  0% {
-    filter: brightness(1);
-  }
-  25% {
-    filter: brightness(1.75);
-  }
-  100% {
-    filter: brightness(1);
-  }
-}
 
 /* --- Moveo Winter Radio : pastille discrète, jamais bloquante --- */
 .mv-radio {
@@ -3873,17 +3681,7 @@ html.is-seasonal .mv-footer h2::before {
 
 /* --- Mouvement réduit : décorations figées, jamais de piège d'animation --- */
 @media (prefers-reduced-motion: reduce) {
-  .mv-orn,
-  .mv-orn-pool,
-  .mv-reel-orn,
-  .mv-gb-halo,
-  .mv-gb-glass,
-  .mv-filmstrip-bulbs i,
-  .mv-giftbow,
-  .mv-radio-live.is-on,
-  .mv-radio-eq i {
-    animation: none !important;
-  }
+  
   .mv-radio-eq i {
     height: 8px;
     opacity: 0.7;
@@ -3892,7 +3690,7 @@ html.is-seasonal .mv-footer h2::before {
   .mv-door-face,
   .mv-door.is-today,
   .mv-mg-lid,
-  .mv-mg-bow,
+  .mv-mg-seal,
   .mv-mg-ticket,
   .mv-club-card {
     animation: none !important;

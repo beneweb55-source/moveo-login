@@ -120,6 +120,9 @@ export default function DecemberClub() {
                         <Snowflake />
                       </span>
                     )}
+                    <span className="mv-door-micro" aria-hidden="true">
+                      {isFr ? "Entrée" : "Admit one"}
+                    </span>
                   </span>
                 </button>
               </li>
