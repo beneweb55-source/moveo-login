@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { Loader2, CheckCircle, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
+import SantaHat from "@/components/seasonal/SantaHat";
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
@@ -54,7 +55,7 @@ function VerifyEmailContent() {
         <div className="mb-6">
           <Link href="/" className="inline-block">
             <h1 className="text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 mb-2">
-              MOVEO
+              <span className="mv-wm">M<SantaHat className="mv-wm-hat" /></span>OVEO
             </h1>
           </Link>
         </div>
