@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { useLanguage } from "@/context/LanguageContext";
 import { SnowEdge, FirSprig, GarlandLights } from "@/components/seasonal/Deco";
+import MidnightGift from "@/components/seasonal/MidnightGift";
 
 /**
  * Pied de page — colonnes sobre sur encre, filets, mono pour les
@@ -66,11 +67,14 @@ const Footer = () => {
           </nav>
         </div>
         <div className="mv-footer-rule" aria-hidden="true" />
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 flex-wrap">
           <p className="mv-eyebrow" style={{ letterSpacing: "0.14em" }}>
             {french ? "Le programme continue." : "The programme continues."}
           </p>
           <FirSprig className="mv-fir-footer" />
+          <div className="ml-auto">
+            <MidnightGift />
+          </div>
         </div>
       </div>
     </footer>

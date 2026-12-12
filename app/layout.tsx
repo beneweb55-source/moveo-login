@@ -14,6 +14,7 @@ import { LanguageProvider } from '@/context/LanguageContext';
 import PingTracker from '@/components/PingTracker';
 import GuestHistorySync from '@/components/GuestHistorySync';
 import Snowfall from '@/components/seasonal/Snowfall';
+import WinterRadio from '@/components/audio/WinterRadio';
 
 // Measured before this: every route — /, /films, /movie/550, /search/dune —
 // served this same title and description, and no route carried any
@@ -84,6 +85,8 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
             <Header />
             <main className="min-h-screen pt-0 lg:pt-16 pb-24 lg:pb-0">{children}</main>
             <Footer />
+            {/* Radio de saison : tentative d'autoplay + repli au premier geste. */}
+            <WinterRadio />
           </StoreProvider>
         </LanguageProvider>
       </body>

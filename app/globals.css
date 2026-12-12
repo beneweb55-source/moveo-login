@@ -3213,6 +3213,664 @@ html.is-seasonal .mv-footer h2::before {
   font-size: 0.68rem !important;
 }
 
+/* --- Cadeau de minuit (pied de page) --- */
+.mv-mg {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.mv-mg-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border: 1px dashed rgba(232, 163, 61, 0.42);
+  border-radius: 12px;
+  background: rgba(232, 163, 61, 0.04);
+  cursor: pointer;
+  transition: border-color 0.25s var(--ease, ease), background 0.25s var(--ease, ease);
+}
+.mv-mg-btn:hover {
+  border-color: rgba(232, 163, 61, 0.8);
+  background: rgba(232, 163, 61, 0.09);
+}
+.mv-mg-btn:focus-visible {
+  outline: 2px solid #e8a33d;
+  outline-offset: 2px;
+}
+.mv-mg-box {
+  position: relative;
+  width: 56px;
+  height: 36px;
+  border-radius: 4px;
+  background: linear-gradient(165deg, #7d1219, #48090e 72%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 10px rgba(0, 0, 0, 0.42);
+}
+.mv-mg-box::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #9c060e, #e50914 46%, #c40710);
+  box-shadow: inset 0 0 0 1px rgba(232, 163, 61, 0.4);
+}
+.mv-mg-lid {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: -7px;
+  height: 10px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #93141d, #5c0d12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 2px 5px rgba(0, 0, 0, 0.45);
+  transition: transform 0.55s var(--ease, ease);
+}
+.mv-mg-lid::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 9px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #a80710, #f01925 46%, #c40710);
+}
+.mv-mg-bow {
+  position: absolute;
+  left: 50%;
+  top: -32px;
+  width: 46px;
+  height: auto;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
+  transition: transform 0.55s var(--ease, ease);
+  pointer-events: none;
+}
+.mv-mg.is-opening .mv-mg-lid,
+.mv-mg.is-open .mv-mg-lid {
+  transform: translateY(-9px) rotate(-7deg);
+}
+.mv-mg.is-opening .mv-mg-bow,
+.mv-mg.is-open .mv-mg-bow {
+  transform: translateX(-50%) translateY(-11px) rotate(-9deg);
+}
+.mv-mg-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.3;
+}
+.mv-mg-label strong {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f2ce8c;
+}
+.mv-mg-label em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: rgba(242, 239, 233, 0.5);
+}
+.mv-mg-ticket {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 320px;
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='70'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='70' height='70' filter='url(%23n)' opacity='0.28'/></svg>"),
+    linear-gradient(160deg, rgba(246, 241, 232, 0.12), rgba(246, 241, 232, 0.04));
+  background-blend-mode: overlay, normal;
+  border: 1px dashed rgba(242, 239, 233, 0.42);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 26px rgba(0, 0, 0, 0.45);
+  animation: mv-ticket-in 0.55s var(--ease, ease) both;
+}
+@keyframes mv-ticket-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(-1.6deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mv-mg-stub {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  flex: 0 0 auto;
+  background: linear-gradient(180deg, rgba(229, 9, 20, 0.3), rgba(156, 6, 14, 0.2));
+  border-right: 1px dashed rgba(242, 239, 233, 0.35);
+  color: #f2ce8c;
+  font-size: 0.8rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.mv-mg-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 15px;
+  min-width: 0;
+}
+.mv-mg-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.55);
+}
+.mv-mg-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.15;
+  color: var(--text, #f2efe9);
+  text-decoration: none;
+  transition: color 0.2s var(--ease, ease);
+}
+.mv-mg-title:hover {
+  color: #f2ce8c;
+}
+.mv-mg-meta {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  color: rgba(242, 239, 233, 0.6);
+}
+
+/* --- The December Movie Club : calendrier de l'Avent cinéphile --- */
+.mv-club {
+  width: min(100%, var(--content));
+  margin: 68px auto 0;
+  padding-inline: var(--gutter);
+}
+.mv-club-head {
+  max-width: 660px;
+  margin-bottom: 26px;
+}
+.mv-club-head h2 {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+}
+.mv-club-lead {
+  margin-top: 12px;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--muted, #9b968f);
+}
+.mv-club-body {
+  display: grid;
+  gap: 26px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 940px) {
+  .mv-club-body {
+    grid-template-columns: 1.45fr 0.9fr;
+    align-items: start;
+  }
+  .mv-club-panel {
+    position: sticky;
+    top: 96px;
+  }
+}
+.mv-club-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 900px) {
+  .mv-club-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 420px) {
+  .mv-club-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+}
+.mv-door {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 1px solid rgba(232, 163, 61, 0.3);
+  border-radius: 9px;
+  background: #14100f;
+  cursor: pointer;
+  overflow: hidden;
+  perspective: 520px;
+  transition: border-color 0.25s var(--ease, ease), box-shadow 0.25s var(--ease, ease);
+}
+.mv-door:focus-visible {
+  outline: 2px solid #e8a33d;
+  outline-offset: 2px;
+}
+.mv-door-back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #0d0d10;
+}
+.mv-door-back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 11, 0.15), rgba(10, 10, 11, 0.55));
+}
+.mv-door-face {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 8px;
+  background: linear-gradient(165deg, #2c1318, #170c0f 72%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  transform-origin: left center;
+  transition: transform 0.62s cubic-bezier(0.4, 0.05, 0.2, 1),
+    background 0.3s var(--ease, ease);
+}
+.mv-door-num {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.4vw, 1.7rem);
+  line-height: 1;
+  color: #f2ce8c;
+}
+.mv-door-today {
+  font-family: var(--font-mono);
+  font-size: 0.46rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.75);
+}
+.mv-door.is-today {
+  border-color: #e8a33d;
+  animation: mv-door-pulse 2.6s ease-in-out infinite;
+}
+@keyframes mv-door-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(232, 163, 61, 0.4), 0 0 14px rgba(232, 163, 61, 0.16);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(232, 163, 61, 0.75), 0 0 26px rgba(232, 163, 61, 0.38);
+  }
+}
+.mv-door.is-seen:not(.is-selected) .mv-door-face {
+  background: linear-gradient(165deg, rgba(44, 19, 24, 0.6), rgba(23, 12, 15, 0.78));
+}
+.mv-door.is-seen:not(.is-selected) .mv-door-num {
+  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+  color: rgba(242, 206, 140, 0.85);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+.mv-door.is-selected .mv-door-face {
+  transform: rotateY(-112deg);
+  background: linear-gradient(165deg, #35161c, #1b0d11 72%);
+}
+.mv-door.is-locked {
+  cursor: default;
+  border-color: rgba(238, 242, 248, 0.16);
+  animation: none;
+}
+.mv-door.is-locked .mv-door-face {
+  background: linear-gradient(165deg, rgba(31, 37, 47, 0.94), rgba(15, 19, 27, 0.97));
+  box-shadow: inset 0 1px 0 rgba(238, 242, 248, 0.1);
+}
+.mv-door.is-locked .mv-door-num {
+  color: rgba(238, 242, 248, 0.55);
+}
+.mv-door-lock {
+  display: grid;
+  place-items: center;
+  opacity: 0.85;
+}
+.mv-door:hover:not(.is-locked):not(.is-selected) {
+  border-color: rgba(232, 163, 61, 0.75);
+}
+.mv-club-panel {
+  background: linear-gradient(165deg, rgba(29, 29, 36, 0.72), rgba(18, 18, 22, 0.88));
+  border: 1px solid rgba(242, 239, 233, 0.12);
+  border-radius: 14px;
+  padding: 18px;
+  min-height: 230px;
+  display: flex;
+  align-items: center;
+}
+.mv-club-hint {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  color: rgba(242, 239, 233, 0.5);
+}
+.mv-club-card {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  animation: mv-club-card-in 0.5s var(--ease, ease) both;
+}
+@keyframes mv-club-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.mv-club-poster {
+  position: relative;
+  width: 130px;
+  flex: 0 0 auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+}
+@media (min-width: 940px) {
+  .mv-club-poster {
+    width: 160px;
+  }
+}
+.mv-club-cardinfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.mv-club-cardinfo h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.mv-club-meta {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--muted, #9b968f);
+}
+.mv-club-cardinfo .mv-btn {
+  margin-top: 6px;
+}
+
+/* --- Interactions décoratives : pincement d'ornement, vague de guirlande --- */
+.mv-orn-hit {
+  display: block;
+  pointer-events: auto;
+  cursor: pointer;
+  line-height: 0;
+}
+.mv-orn.is-plucked .mv-orn-hit svg {
+  animation: mv-pluck 1.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  transform-origin: top center;
+}
+@keyframes mv-pluck {
+  0% {
+    transform: rotate(0deg);
+  }
+  14% {
+    transform: rotate(7.5deg);
+  }
+  34% {
+    transform: rotate(-5.4deg);
+  }
+  54% {
+    transform: rotate(3.4deg);
+  }
+  74% {
+    transform: rotate(-1.8deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+.mv-garland-svg {
+  cursor: pointer;
+}
+.mv-garland-svg.is-waving .mv-gb-halo,
+.mv-garland-svg.is-waving .mv-gb-glass {
+  animation: mv-gar-wave 1.5s ease-out;
+}
+.mv-garland-svg.is-waving .mv-gb.g1 .mv-gb-halo,
+.mv-garland-svg.is-waving .mv-gb.g1 .mv-gb-glass {
+  animation-delay: 0s;
+}
+.mv-garland-svg.is-waving .mv-gb.g2 .mv-gb-halo,
+.mv-garland-svg.is-waving .mv-gb.g2 .mv-gb-glass {
+  animation-delay: 0.15s;
+}
+.mv-garland-svg.is-waving .mv-gb.g3 .mv-gb-halo,
+.mv-garland-svg.is-waving .mv-gb.g3 .mv-gb-glass {
+  animation-delay: 0.3s;
+}
+.mv-garland-svg.is-waving .mv-gb.g4 .mv-gb-halo,
+.mv-garland-svg.is-waving .mv-gb.g4 .mv-gb-glass {
+  animation-delay: 0.45s;
+}
+.mv-garland-svg.is-waving .mv-gb.g5 .mv-gb-halo,
+.mv-garland-svg.is-waving .mv-gb.g5 .mv-gb-glass {
+  animation-delay: 0.6s;
+}
+@keyframes mv-gar-wave {
+  0% {
+    filter: brightness(1);
+  }
+  25% {
+    filter: brightness(1.75);
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+/* --- Moveo Winter Radio : pastille discrète, jamais bloquante --- */
+.mv-radio {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.mv-radio-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 8px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(29, 29, 36, 0.93), rgba(10, 10, 11, 0.95));
+  border: 1px solid rgba(232, 163, 61, 0.38);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+}
+.mv-radio-play {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: #17120a;
+  background: radial-gradient(circle at 32% 28%, #f9e2ad, #e8a33d 58%, #a9742a);
+  box-shadow: 0 2px 10px rgba(232, 163, 61, 0.5);
+  transition: transform 0.22s var(--ease, ease), box-shadow 0.22s var(--ease, ease);
+}
+.mv-radio-play:hover {
+  transform: scale(1.07);
+  box-shadow: 0 3px 14px rgba(232, 163, 61, 0.65);
+}
+.mv-radio-play:focus-visible,
+.mv-radio-mute:focus-visible,
+.mv-radio-range:focus-visible {
+  outline: 2px solid #e8a33d;
+  outline-offset: 2px;
+}
+.mv-radio-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+  min-width: 0;
+}
+.mv-radio-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.2em;
+  color: #f2ce8c;
+  white-space: nowrap;
+}
+.mv-radio-track {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  color: rgba(242, 239, 233, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 170px;
+}
+.mv-radio-live {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(242, 239, 233, 0.28);
+}
+.mv-radio-live.is-on {
+  background: #7ddb8a;
+  box-shadow: 0 0 7px rgba(125, 219, 138, 0.85);
+  animation: mv-live 2.2s ease-in-out infinite;
+}
+@keyframes mv-live {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.mv-radio-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.mv-radio-eq i {
+  width: 2.5px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #f6d799, #e8a33d);
+  opacity: 0.4;
+  transform-origin: bottom;
+}
+.mv-radio-pill:has(.mv-radio-play[aria-pressed="true"]) .mv-radio-eq i {
+  opacity: 1;
+  animation: mv-eq 0.9s ease-in-out infinite alternate;
+}
+.mv-radio-eq i:nth-child(1) {
+  animation-delay: 0s;
+}
+.mv-radio-eq i:nth-child(2) {
+  animation-delay: 0.22s;
+}
+.mv-radio-eq i:nth-child(3) {
+  animation-delay: 0.44s;
+}
+.mv-radio-eq i:nth-child(4) {
+  animation-delay: 0.12s;
+}
+@keyframes mv-eq {
+  from {
+    height: 4px;
+  }
+  to {
+    height: 14px;
+  }
+}
+.mv-radio-vol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mv-radio-mute {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+  color: rgba(242, 239, 233, 0.75);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: color 0.2s var(--ease, ease), background 0.2s var(--ease, ease);
+}
+.mv-radio-mute:hover {
+  color: #f2ce8c;
+  background: rgba(242, 239, 233, 0.08);
+}
+.mv-radio-range {
+  width: 68px;
+  height: 3px;
+  accent-color: #e8a33d;
+  cursor: pointer;
+}
+.mv-radio-off {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.5);
+  background: rgba(10, 10, 11, 0.85);
+  border: 1px solid rgba(242, 239, 233, 0.14);
+  border-radius: 999px;
+  padding: 3px 9px;
+}
+@media (max-width: 560px) {
+  .mv-radio {
+    right: 10px;
+    bottom: 10px;
+  }
+  .mv-radio-track,
+  .mv-radio-range {
+    display: none;
+  }
+  .mv-radio-pill {
+    gap: 8px;
+    padding: 6px 10px 6px 7px;
+  }
+}
+
 /* --- Mouvement réduit : décorations figées, jamais de piège d'animation --- */
 @media (prefers-reduced-motion: reduce) {
   .mv-orn,
@@ -3221,7 +3879,23 @@ html.is-seasonal .mv-footer h2::before {
   .mv-gb-halo,
   .mv-gb-glass,
   .mv-filmstrip-bulbs i,
-  .mv-giftbow {
+  .mv-giftbow,
+  .mv-radio-live.is-on,
+  .mv-radio-eq i {
     animation: none !important;
+  }
+  .mv-radio-eq i {
+    height: 8px;
+    opacity: 0.7;
+  }
+  .mv-door,
+  .mv-door-face,
+  .mv-door.is-today,
+  .mv-mg-lid,
+  .mv-mg-bow,
+  .mv-mg-ticket,
+  .mv-club-card {
+    animation: none !important;
+    transition: none !important;
   }
 }
