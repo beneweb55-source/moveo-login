@@ -9,7 +9,8 @@ import { Play, Info, Pencil, Check, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useSelector } from "react-redux";
 import { useLanguage } from "@/context/LanguageContext";
-import { HangingOrnaments, FrostCorner } from "@/components/seasonal/Deco";
+import { HangingOrnaments, FrostCorner, useSeasonal } from "@/components/seasonal/Deco";
+import { fetchChristmasCatalog } from "@/components/seasonal/useChristmasCatalog";
 
 /**
  * Hero « À l'affiche » — composition du programme :
@@ -28,10 +29,12 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
   const [customGreetingColor, setCustomGreetingColor] = useState<string | null>(null);
   const [isEditingColor, setIsEditingColor] = useState(false);
   const [tempColor, setTempColor] = useState<string>("#ffffff");
+  const [heroChristmas, setHeroChristmas] = useState(false);
   const router = useRouter();
   const { genres } = useSelector((state: any) => state.home);
   const containerRef = useRef<HTMLElement>(null);
   const { language, t } = useLanguage();
+  const seasonal = useSeasonal();
 
   // Default red if no theme color provided
   const accentColor = themeColor || "#e50914";
@@ -68,6 +71,7 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
     setBackground("");
     setHeroLoading(true);
     setHeroError(false);
+    setHeroChristmas(false);
 
     if (customMovie) {
       setMovie(customMovie);
@@ -79,38 +83,72 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
     const langParam = language === 'fr' ? 'fr-FR' : 'en-US';
     const fetchEndpoint = endpoint || "/trending/all/day";
     const fetchParams = { language: langParam, ...JSON.parse(paramsKey) };
+    const now = Date.now();
 
-    fetchDataFromApi(fetchEndpoint, fetchParams).then((res) => {
-      const now = Date.now();
-      const results = (res?.results || []).filter((item: any) => {
-        const dateStr = item.release_date || item.first_air_date;
-        if (!item.backdrop_path || !dateStr || Number.isNaN(Date.parse(dateStr)) || Date.parse(dateStr) > now) return false;
-        if (excludesAnimation && item.genre_ids?.includes(16)) return false;
-        return Boolean(item.title || item.name);
-      });
-      if (cancelled) return;
-      setHeroLoading(false);
-      if (results.length === 0) {
-        setHeroError(true);
-        return;
+    const load = async () => {
+      // Saison des fêtes : la une devient un film de Noël du catalogue
+      // (mots-clés TMDB réels). Repli sur le flux normal si le catalogue
+      // est vide — jamais de titre fabriqué.
+      if (seasonal) {
+        try {
+          const catalog = await fetchChristmasCatalog(language === "fr" ? "fr" : "en");
+          const pick = catalog.find((item: any) => {
+            const dateStr = item.release_date || item.first_air_date;
+            return Boolean(
+              item.backdrop_path &&
+              (item.title || item.name) &&
+              dateStr &&
+              !Number.isNaN(Date.parse(dateStr)) &&
+              Date.parse(dateStr) <= now
+            );
+          });
+          if (cancelled) return;
+          if (pick) {
+            const featured = { ...pick, media_type: "movie" };
+            setHeroChristmas(true);
+            setBackground(`https://image.tmdb.org/t/p/original${featured.backdrop_path}`);
+            setMovie(featured);
+            setHeroLoading(false);
+            return;
+          }
+        } catch {
+          // catalogue indisponible : on enchaîne sur le flux normal
+        }
       }
 
-      // The first eligible catalogue result is the featured pick. Stable ordering
-      // keeps the hero and screenshots consistent instead of selecting a random title.
-      const featured = { ...results[0] };
-      if (!featured.media_type) featured.media_type = fetchEndpoint.includes('/tv') ? 'tv' : 'movie';
-      setBackground(`https://image.tmdb.org/t/p/original${featured.backdrop_path}`);
-      setMovie(featured);
-    }).catch((error) => {
-      if (!cancelled) {
+      fetchDataFromApi(fetchEndpoint, fetchParams).then((res) => {
+        const results = (res?.results || []).filter((item: any) => {
+          const dateStr = item.release_date || item.first_air_date;
+          if (!item.backdrop_path || !dateStr || Number.isNaN(Date.parse(dateStr)) || Date.parse(dateStr) > now) return false;
+          if (excludesAnimation && item.genre_ids?.includes(16)) return false;
+          return Boolean(item.title || item.name);
+        });
+        if (cancelled) return;
         setHeroLoading(false);
-        setHeroError(true);
-        console.error("Unable to load featured catalogue title:", error);
-      }
-    });
+        if (results.length === 0) {
+          setHeroError(true);
+          return;
+        }
+
+        // The first eligible catalogue result is the featured pick. Stable ordering
+        // keeps the hero and screenshots consistent instead of selecting a random title.
+        const featured = { ...results[0] };
+        if (!featured.media_type) featured.media_type = fetchEndpoint.includes('/tv') ? 'tv' : 'movie';
+        setBackground(`https://image.tmdb.org/t/p/original${featured.backdrop_path}`);
+        setMovie(featured);
+      }).catch((error) => {
+        if (!cancelled) {
+          setHeroLoading(false);
+          setHeroError(true);
+          console.error("Unable to load featured catalogue title:", error);
+        }
+      });
+    };
+
+    load();
 
     return () => { cancelled = true; };
-  }, [language, customMovie, endpoint, paramsKey, excludesAnimation, heroRequestId]);
+  }, [language, customMovie, endpoint, paramsKey, excludesAnimation, heroRequestId, seasonal]);
 
   const getGenreNames = (genreIds: number[]) => {
     if (!genreIds || !genres) return [];
@@ -188,7 +226,15 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
         >
           <div className="moveo-hero-kicker">
-            <span className="mv-live">{language === "fr" ? "À l'affiche" : "Now showing"}</span>
+            <span className="mv-live">
+              {heroChristmas
+                ? language === "fr"
+                  ? "Noël à l'affiche"
+                  : "Christmas now showing"
+                : language === "fr"
+                  ? "À l'affiche"
+                  : "Now showing"}
+            </span>
             <span aria-hidden="true">/</span>
             <span>MOVEO · {new Date().toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { month: "long", day: "numeric" })}</span>
           </div>

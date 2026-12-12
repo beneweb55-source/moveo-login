@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { fetchDataFromApi } from "@/utils/api";
 import MovieCard from "@/components/MovieCard";
 import { useLanguage } from "@/context/LanguageContext";
 import { SnowEdge, ReelOrnament, FirSprig, TicketStub, GiftBow } from "@/components/seasonal/Deco";
+import { useChristmasCatalog } from "@/components/seasonal/useChristmasCatalog";
 
 /**
  * « LA SÉANCE DE MINUIT » — grande rubrique de fêtes, couche 2.
@@ -21,13 +20,6 @@ import { SnowEdge, ReelOrnament, FirSprig, TicketStub, GiftBow } from "@/compone
  * nœud de ruban qui grandit au survol — tout en transform/opacity.
  * Désactivé hors classe `is-seasonal` sur <html>.
  */
-
-const subscribeSeasonal = (onChange: () => void) => {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-  return () => observer.disconnect();
-};
-const readSeasonal = () => document.documentElement.classList.contains("is-seasonal");
 
 /** Notes éditoriales tournantes — jamais inventées sur les titres eux-mêmes. */
 const HOOKS = {
@@ -68,54 +60,9 @@ const noteFor = (pool: string[], i: number) => pool[i % pool.length];
 const SeasonalNoel = () => {
   const { language } = useLanguage();
   const isFr = language === "fr";
-  const active = useSyncExternalStore(subscribeSeasonal, readSeasonal, () => false);
-  const [items, setItems] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (!active) return;
-    let cancelled = false;
-
-    const load = async () => {
-      try {
-        const queries = isFr ? ["noël", "christmas"] : ["christmas", "noël"];
-        const keywordResults = await Promise.all(
-          queries.map((q) =>
-            fetchDataFromApi("/search/keyword", { query: q }).catch(() => null)
-          )
-        );
-        const ids: string[] = [];
-        keywordResults.forEach((res: any) => {
-          const exact = (res?.results || []).find((k: any) =>
-            ["noël", "noel", "christmas"].includes((k.name || "").toLowerCase())
-          );
-          if (exact && !ids.includes(String(exact.id))) ids.push(String(exact.id));
-        });
-        if (ids.length === 0) {
-          if (!cancelled) setLoading(false);
-          return;
-        }
-
-        const discover = await fetchDataFromApi("/discover/movie", {
-          with_keywords: ids.slice(0, 2).join("|"),
-          language: isFr ? "fr-FR" : "en-US",
-          sort_by: "popularity.desc",
-          "vote_count.gte": 40,
-          "primary_release_date.lte": new Date().toISOString().split("T")[0],
-        });
-        const results = (discover?.results || []).filter((m: any) => m.poster_path);
-        if (!cancelled) {
-          setItems(results.slice(0, 12));
-          setLoading(false);
-        }
-      } catch {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    load();
-    return () => { cancelled = true; };
-  }, [active, isFr]);
+  // Catalogue TMDB partagé (hero + séance + rail), mis en cache par langue.
+  const { items: catalog, loading, active } = useChristmasCatalog();
+  const items = catalog.filter((m: any) => m.poster_path);
 
   if (!active) return null;
 
