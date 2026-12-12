@@ -1897,6 +1897,401 @@ html:not(.is-seasonal) .mv-snow {
 }
 
 /* ============================================================
+   DÉCORATIONS « CINÉMA × NOËL » — couche 2
+   Hiérarchie : primaire (ornements du hero, pellicule-lumière,
+   grande séance) · secondaire (neige, sapins, bobines, rubans) ·
+   micro (givre, marques d'en-tête). Tout se désactive avec
+   `is-seasonal` — l'identité MOVEO ne dépend d'aucune règle ici.
+   ============================================================ */
+
+/* --- Ornements suspendus (hero) : balançoire lente, transform only --- */
+.mv-ornaments {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.mv-orn {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  animation: mv-sway var(--mv-sway-dur, 6s) ease-in-out infinite alternate;
+}
+.mv-orn-thread {
+  width: 1px;
+  height: var(--mv-thread, 100px);
+  background: linear-gradient(180deg, rgba(242, 239, 233, 0.04), rgba(242, 239, 233, 0.42));
+}
+.mv-orn svg {
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+}
+.mv-orn .mv-orn-bulb {
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px rgba(242, 209, 141, 0.5));
+}
+@keyframes mv-sway {
+  from {
+    transform: rotate(-2.4deg);
+  }
+  to {
+    transform: rotate(2.4deg);
+  }
+}
+@media (max-width: 900px) {
+  .mv-orn:nth-child(1),
+  .mv-orn:nth-child(4) {
+    display: none;
+  }
+  .mv-orn {
+    transform: scale(0.82);
+    transform-origin: top center;
+  }
+}
+
+/* --- Pellicule-lumière : perforations + ampoules en séquence --- */
+.mv-filmstrip {
+  position: relative;
+  height: 26px;
+  background: linear-gradient(180deg, #17171d 0%, #101015 100%);
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><path fill='white' fill-rule='evenodd' d='M0 0h26v26H0V0Z M6 3.5h14v6H6v-6Z M6 16.5h14v6H6v-6Z'/></svg>");
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><path fill='white' fill-rule='evenodd' d='M0 0h26v26H0V0Z M6 3.5h14v6H6v-6Z M6 16.5h14v6H6v-6Z'/></svg>");
+  -webkit-mask-size: 26px 100%;
+  mask-size: 26px 100%;
+  -webkit-mask-repeat: repeat-x;
+  mask-repeat: repeat-x;
+}
+.mv-filmstrip-bulbs {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  padding-inline: 6px;
+}
+.mv-filmstrip-bulbs i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f2d18d;
+  box-shadow: 0 0 6px rgba(242, 209, 141, 0.95), 0 0 16px rgba(242, 209, 141, 0.4);
+  opacity: 0;
+  animation: mv-ignite 0.5s ease-out forwards, mv-filmbulb 4.2s ease-in-out infinite;
+}
+.mv-filmstrip-bulbs i.is-red {
+  background: #ff5a63;
+  box-shadow: 0 0 6px rgba(229, 9, 20, 0.95), 0 0 16px rgba(229, 9, 20, 0.45);
+}
+.mv-filmstrip-bulbs i.is-frost {
+  background: #eef2f8;
+  box-shadow: 0 0 6px rgba(238, 242, 248, 0.95), 0 0 16px rgba(238, 242, 248, 0.4);
+}
+@keyframes mv-ignite {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes mv-filmbulb {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.55);
+  }
+}
+
+/* --- Corniche de neige --- */
+.mv-snowedge {
+  position: absolute;
+  inset-inline: 0;
+  top: -1px;
+  width: 100%;
+  height: 30px;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.4));
+}
+.mv-snowedge.is-flip {
+  top: auto;
+  bottom: -1px;
+  transform: scaleY(-1);
+}
+
+/* --- Branche givrée / bobine / nœud --- */
+.mv-fir {
+  display: block;
+  flex: 0 0 auto;
+}
+.mv-reel-orn {
+  position: absolute;
+  top: -6px;
+  right: clamp(1rem, 7vw, 8rem);
+  z-index: 2;
+  pointer-events: none;
+  transform-origin: top center;
+  animation: mv-sway 7.6s ease-in-out infinite alternate;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
+}
+.mv-gift {
+  position: relative;
+}
+.mv-gift::before,
+.mv-gift::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.mv-gift::before {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(196, 7, 16, 0) 0,
+    rgba(196, 7, 16, 0.72) 22%,
+    rgba(229, 9, 20, 0.85) 50%,
+    rgba(196, 7, 16, 0.72) 78%,
+    rgba(196, 7, 16, 0) 100%
+  );
+  box-shadow:
+    inset 1px 0 0 rgba(232, 163, 61, 0.5),
+    inset -1px 0 0 rgba(232, 163, 61, 0.5);
+}
+.mv-gift .mv-giftbow {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  z-index: 4;
+  width: 66px;
+  height: auto;
+  transform: translate(-50%, -38%);
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+  transition: transform var(--slow) var(--ease);
+}
+.mv-gift:hover .mv-giftbow {
+  transform: translate(-50%, -38%) scale(1.1) rotate(-3deg);
+}
+.mv-seance .mv-seancebow {
+  top: 6px;
+}
+
+/* --- Ticket-cadeau --- */
+.mv-ticket {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1px dashed rgba(242, 239, 233, 0.35);
+  border-radius: 8px;
+  background: rgba(242, 239, 233, 0.05);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 233, 0.88);
+  overflow: hidden;
+}
+.mv-ticket-stub {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  border-right: 1px dashed rgba(242, 239, 233, 0.35);
+  background: rgba(229, 9, 20, 0.16);
+  color: var(--accent);
+  font-size: 0.72rem;
+}
+.mv-ticket-body {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.9rem;
+}
+
+/* --- Coin de givre (micro-détail) --- */
+.mv-frost {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* --- Marques d'en-tête de section (systémiques, CSS only) --- */
+html.is-seasonal .mv-section-idx {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+html.is-seasonal .mv-section-idx::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0 L4.7 3.3 L8 4 L4.7 4.7 L4 8 L3.3 4.7 L0 4 L3.3 3.3 Z' fill='%23e8a33d'/></svg>")
+    center / contain no-repeat;
+  filter: drop-shadow(0 0 5px rgba(232, 163, 61, 0.8));
+}
+.mv-section-rule {
+  position: relative;
+}
+html.is-seasonal .mv-section-rule::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--amber);
+  box-shadow: 0 0 9px rgba(232, 163, 61, 0.85);
+  border-radius: 1px;
+}
+
+/* --- Bande « Séance » : faisceaux de projecteurs --- */
+.mv-seasonal-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    conic-gradient(from 198deg at 18% -12%, transparent 0 7deg, rgba(255, 232, 190, 0.1) 7deg 13deg, transparent 13deg),
+    conic-gradient(from 164deg at 84% -12%, transparent 0 8deg, rgba(255, 232, 190, 0.07) 8deg 15deg, transparent 15deg);
+  mix-blend-mode: screen;
+}
+@media (max-width: 700px) {
+  .mv-reel-orn {
+    right: 0.4rem;
+    transform: scale(0.62);
+    transform-origin: top right;
+    opacity: 0.85;
+  }
+}
+
+/* --- Pied de page : halde de neige + chaleur de la salle --- */
+.mv-footer {
+  position: relative;
+}
+html.is-seasonal .mv-footer {
+  background:
+    radial-gradient(760px 300px at 50% 130%, rgba(232, 163, 61, 0.12), transparent 70%),
+    radial-gradient(560px 260px at 12% 0%, rgba(229, 9, 20, 0.1), transparent 70%),
+    var(--ink);
+}
+html.is-seasonal .mv-footer h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+html.is-seasonal .mv-footer h2::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0 L4.7 3.3 L8 4 L4.7 4.7 L4 8 L3.3 4.7 L0 4 L3.3 3.3 Z' fill='%23e50914'/></svg>")
+    center / contain no-repeat;
+  filter: drop-shadow(0 0 6px rgba(229, 9, 20, 0.8));
+}
+
+/* --- Guirlande : ampoules variées + allumage en séquence --- */
+.mv-garland span {
+  animation: mv-ignite 0.55s ease-out backwards, mv-bulb 3.4s ease-in-out infinite alternate;
+  animation-delay: var(--mv-ig, 0.25s), var(--mv-tw, 0s);
+}
+.mv-garland span:nth-child(2) {
+  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+  --mv-ig: 0.55s;
+  --mv-tw: 0.7s;
+}
+.mv-garland span:nth-child(3) {
+  clip-path: polygon(50% 4%, 96% 50%, 50% 96%, 4% 50%);
+  --mv-ig: 0.9s;
+  --mv-tw: 1.4s;
+}
+.mv-garland span:nth-child(4) {
+  --mv-ig: 1.25s;
+  --mv-tw: 0.4s;
+}
+.mv-garland span:nth-child(5) {
+  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
+  --mv-ig: 1.6s;
+  --mv-tw: 1.1s;
+}
+
+/* --- Ancrages : givre du hero, sapin du footer --- */
+.moveo-hero .mv-frost-hero {
+  top: 66px;
+  left: 4px;
+  width: 64px;
+  height: auto;
+  opacity: 0.8;
+}
+.mv-fir-footer {
+  width: clamp(84px, 10vw, 120px);
+  height: auto;
+  transform: rotate(-3deg);
+}
+.mv-fir-inline {
+  width: 30px;
+  height: auto;
+  flex: 0 0 auto;
+  transform: rotate(-6deg);
+}
+
+/* --- Ticket bilingue --- */
+.mv-ticket-en {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 0.9rem 0.5rem 0.75rem;
+  border-left: 1px dashed rgba(242, 239, 233, 0.35);
+  color: rgba(242, 239, 233, 0.5);
+}
+
+/* --- Titre de la séance : l'italique porte le mot « minuit » --- */
+.mv-seasonal-title em {
+  font-style: italic;
+  color: transparent;
+  background: linear-gradient(115deg, #ffd9a0, #f2d18d 45%, #e8a33d 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+@media (max-width: 700px) {
+  .mv-seasonal-title em {
+    background: none;
+    color: var(--amber);
+    -webkit-text-fill-color: var(--amber);
+  }
+}
+
+/* --- Carte de la séance : socle pour le ruban de cadeau --- */
+.mv-seance {
+  position: relative;
+  padding-top: 0.25rem;
+}
+
+/* --- Liens des sous-rubriques --- */
+.mv-rubrique-link {
+  color: rgba(242, 239, 233, 0.86);
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.4;
+  transition: color var(--fast) var(--ease);
+}
+.mv-rubrique-link:hover {
+  color: var(--accent);
+}
+
+/* ============================================================
    HARMONISATION DES ANCÊTRES LEGACY (classes Tailwind dures)
    ============================================================ */
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { useLanguage } from "@/context/LanguageContext";
+import { SnowEdge, FirSprig } from "@/components/seasonal/Deco";
 
 /**
  * Pied de page — colonnes sobre sur encre, filets, mono pour les
@@ -30,10 +31,12 @@ const Footer = () => {
 
   return (
     <footer className="mv-footer">
+      {/* Corniche de neige de saison (auto-désactivée hors is-seasonal) */}
+      <SnowEdge />
       <div className="mv-footer-inner">
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
           <div className="max-w-md">
-            <div className="mv-garland" aria-hidden="true"><span /><span /><span /></div>
+            <div className="mv-garland" aria-hidden="true"><span /><span /><span /><span /><span /></div>
             <Link href="/" className="inline-flex items-center gap-2 transition-opacity hover:opacity-80">
               <Logo />
             </Link>
@@ -63,9 +66,12 @@ const Footer = () => {
           </nav>
         </div>
         <div className="mv-footer-rule" aria-hidden="true" />
-        <p className="mv-eyebrow" style={{ letterSpacing: "0.14em" }}>
-          {french ? "Le programme continue." : "The programme continues."}
-        </p>
+        <div className="flex items-center gap-4">
+          <p className="mv-eyebrow" style={{ letterSpacing: "0.14em" }}>
+            {french ? "Le programme continue." : "The programme continues."}
+          </p>
+          <FirSprig className="mv-fir-footer" />
+        </div>
       </div>
     </footer>
   );
