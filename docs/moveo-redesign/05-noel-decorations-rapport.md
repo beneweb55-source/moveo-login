@@ -308,3 +308,122 @@ profondeur et une lumière ; aucune prohibition du brief n'est violée.
 (3 profondeurs), `app/globals.css` (matières, mouvement réduit), `components/Footer.tsx`
 (guirlande SVG), `scripts/qa-inspect.ts` (nouveau, + freeze reel), `scripts/_sheet.ts`
 (planches contact), `docs/moveo-redesign/qa/s4-*` (AVANT/après).
+
+## 10. Phase 4 — expérience immersive : bande-son, entrée automatique, univers narratif
+
+### 10.1 Concept retenu
+
+**« The December Movie Club »** — pendant tout décembre, Moveo devient un cinéma
+magique : chaque soirée, une porte s'ouvre sur un film. Le concept irrigue deux
+nouvelles pièces (calendrier + cadeau de minuit) et donne son nom à la identité
+sonore, **Moveo Winter Radio**. Correction de mission appliquée : **aucun écran
+d'entrée, aucun bouton « Commencer »** — l'expérience démarre dès l'ouverture.
+
+### 10.2 Bande-son originale — `components/audio/winterSoundtrack.ts`
+
+- **Composition générée en direct** par Web Audio : progression de 16 mesures en
+  Fa majeur (phrase A puis phrase B), 66 BPM, boucle sans couture — l'horloge
+  replanifie les mesures en permanence, la variation est déterministe par cycle
+  (mulberry32) : jamais identique deux fois, jamais de reprise perceptible.
+- **Cinq voix** : piano feutré (triangle + octave, filtre doux), celesta
+  (partielle ×4, arpèges ténu), cordes (3 scies désaccordées, entrée 1 s),
+  conterbasse (fondation), glockenspiel (partielles 2,76 / 5,4, accents rares),
+  + souffle de cinéma (bruit filtré en montée) aux frontières de phrase.
+- **Traitement** : réverbération à convolution (impulsion générée, 2,7 s),
+  compression de sécurité, panoramique par voix, envois différenciés.
+- **Licence** : composition et synthèse intégralement originales, générées dans
+  le navigateur — **aucun fichier audio externe, aucun droit tiers à vérifier**.
+  Pas de voix, pas de paroles, pas de mélodie empruntée.
+- **Silence total garanti** : rien ne démarre sans la politique d'autoplay du
+  navigateur ; aucun son imposé (le widget reste en « lecture » même si le
+  contexte reste suspendu, sans blocage ni popup).
+
+### 10.3 Entrée automatique & préférences (correction « zero entry buttons »)
+
+1. Au chargement : tentative immédiate de `AudioContext.resume()` + fondu 2,6 s.
+2. Refus du navigateur → état `blocked`, écoute du **premier geste naturel**
+   (clic / touche) → démarrage discret, sans bouton musical particulier.
+3. Garde-fou `setTimeout`1,4 s pour les navigateurs qui laissent `resume()`
+   indéfiniment en suspens.
+4. **Mémorisation** `moveo.audio.enabled` (défaut «1 ») + `moveo.audio.vol`
+   (défaut0,5) : la pause du widget = désactivation persistée, respectée au
+   rechargement et à la visite suivante ; la réactivation remet tout en route.
+5. `visibilitychange` : suspend le contexte en arrière-plan (CPU/batterie),
+   reprise en fondu au retour. Fermeture propre (`dispose`).
+6. **Garde-film** : un `MutationObserver` surveille `video` / iframes
+   (YouTube, Sibnet, Vimeo) — lecture détectée → sourdine0,6 s ; disparition →
+   retour en1,4 s. La préférence n'est jamais modifiée par cette coupure.
+
+### 10.4 Moveo Winter Radio — `components/audio/WinterRadio.tsx`
+
+Pastille fixe (bas droite, z-90 sous les lecteurs vidéo) : lecture/pause,
+mute + curseur de volume natifs (clavier, `aria-label` FR, `aria-pressed`),
+titre de piste (« Neige sur pellicule » / « Snow on Film »), pastille « live »
+et équaliseur4 barres (figés en `prefers-reduced-motion`). État piloté par
+`useSyncExternalStore` — pas d'effet de rendu, aucun décalage d'hydration.
+Montage unique dans `app/layout.tsx`, rendu seulement en saison.
+
+### 10.5 Sound design (discret, intentionnel)
+
+| Son | Déclencheur | Intention |
+| --- | --- | --- |
+| `chime` (signature) | premier démarrage de la piste, une fois par session | « tu entres dans l'univers Moveo » |
+| `bell` | porte du jour du club | la soirée commence |
+| `paper` (froissement) | ouverture du cadeau de minuit | le papier cadeau se déchire |
+| `tick` | pincement d'ornement, porte déjà ouverte | micro-retour tactile |
+
+Chaque son passe par un bus `sfx` lié au volume global, muet hors lecture.
+Ambiance de cheminée **non retenue** : trop envahissante pour une session longue,
+la discrétion prime (brief : « ne transforme pas le site en jeu vidéo »).
+
+### 10.6 Interactions & surprises
+
+- **Ornements suspendus** : clic/tap = « pincement » — oscillation physique
+  amortie (rotate7,5° → -5,4° → …) + `tick`. Zone de clic réduite au svg
+  (`pointer-events` réactivé localement), le hero reste cliquable ailleurs.
+- **Guirlande du pied de page** : clic = vague d'allumage séquencée
+  (`mv-gar-wave`, délais0,15 s par ampoule), sans son.
+- **Cadeau de minuit** (footer) : paquet satiné + nœud ; ouverture = froissement
+  de papier + billet de séance (ticket à grain, étoile dorée) tirant un film
+  aléatoire du catalogue (jamais deux fois de suite), lien « Regarder ».
+- **The December Movie Club** (`components/home/DecemberClub.tsx`) :24 portes
+  de papier — jours passés entrouverts (affiche en w92), porte du jour cerclée
+  d'or pulsante, portes à venir givrées (flocon, `disabled`, `aria-label`
+  daté). Clic = clochette + porte qui pivote (`rotateY`) + panneau latéral
+  collant avec affiche w342, métadonnées et CTA « Regarder ». Hors saison ou
+  catalogue vide : la rubrique s'efface.
+
+### 10.7 Tests — `scripts/qa-immersive.ts` (22/22)
+
+Politique permissive : pas d'écran d'entrée · catalogue visible à la première
+peinture · décorations + neige · autoplay → lecture · pause → `paused` +
+`enabled=0` mémorisé · rechargement → désactivation respectée · réactivation
+widget · volume0,73 persisté · navigation SPA sans rechargement → musique
+conservée · retour accueil → reprise · `<video>` injecté → sourdine, retrait →
+restauration · cadeau → billet · porte du jour → film révélé · portes à venir
+inertes · zéro erreur JS · mobile (390×844) lecture + pause.
+
+Politique stricte (refus déterministe de `resume()` via script d'init en
+**chaîne littérale** — esbuild injecte `__name` dans les fonctions sérialisées,
+ piège documenté) : pas de lecture forcée → `blocked` ; premier geste →
+démarrage discret.
+
+Captures : `qa/s4p4-{home,club,gift,radio,mobile}.jpg` + planche
+`qa/_sheet-phase4.png`.
+
+### 10.8 Portes (phase 4) — toutes vertes
+
+`eslint` 0 · `tsc --noEmit` 0 · tests **720/720** · `next build` 0 ·
+QA immersive **22/22** · dev redémarré (HTTP 200).
+
+### 10.9 Fichiers touchés (phase 4)
+
+`components/audio/winterSoundtrack.ts` (nouveau — moteur),
+`components/audio/WinterRadio.tsx` (nouveau — widget),
+`components/home/DecemberClub.tsx` (nouveau — calendrier),
+`components/seasonal/MidnightGift.tsx` (nouveau — surprise),
+`app/layout.tsx` (montage radio), `app/page.tsx` (montage club),
+`components/Footer.tsx` (cadeau), `components/seasonal/Deco.tsx`
+(pincement + vague), `app/globals.css` (radio, portes, cadeau,
+interactions, mouvement réduit),
+`scripts/qa-immersive.ts` + `scripts/qa-immersive-shots.ts` (nouveaux).

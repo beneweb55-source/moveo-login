@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useSyncExternalStore, type CSSProperties } from "react";
+import { useState, useId, useSyncExternalStore, type CSSProperties } from "react";
+import { soundtrack } from "@/components/audio/winterSoundtrack";
 
 /**
  * Bibliothèque décorative « CINÉMA × NOËL » — matières travaillées :
@@ -304,13 +305,20 @@ function OrnamentSvg({ kind }: { kind: OrnamentKind }) {
 /** Corde + ornement, oscillation lente (transform-only, perf). */
 export function HangingOrnaments() {
   const seasonal = useSeasonal();
+  const [plucked, setPlucked] = useState<string | null>(null);
   if (!seasonal) return null;
+  const pluck = (kind: string) => {
+    if (plucked === kind) return;
+    setPlucked(kind);
+    soundtrack.playSfx("tick");
+    window.setTimeout(() => setPlucked((cur) => (cur === kind ? null : cur)), 1500);
+  };
   return (
     <div className="mv-ornaments" aria-hidden="true">
       {ORNAMENTS.map((o) => (
         <div
           key={o.kind}
-          className="mv-orn"
+          className={`mv-orn${plucked === o.kind ? " is-plucked" : ""}`}
           style={
             {
               left: o.left,
@@ -322,7 +330,9 @@ export function HangingOrnaments() {
         >
           <span className="mv-orn-thread" />
           {o.kind === "bulb" && <LightPool />}
-          <OrnamentSvg kind={o.kind} />
+          <span className="mv-orn-hit" onClick={() => pluck(o.kind)}>
+            <OrnamentSvg kind={o.kind} />
+          </span>
         </div>
       ))}
     </div>
@@ -773,6 +783,7 @@ export function ReelOrnament({ className = "" }: { className?: string }) {
 export function GarlandLights() {
   const seasonal = useSeasonal();
   const uid = useId().replace(/:/g, "");
+  const [wave, setWave] = useState(false);
   if (!seasonal) return null;
 
   // Chaînette quadratique : P0, contrôle, P1
@@ -800,7 +811,16 @@ export function GarlandLights() {
   };
 
   return (
-    <svg className="mv-garland-svg" viewBox="0 0 480 76" aria-hidden="true">
+    <svg
+      className={`mv-garland-svg${wave ? " is-waving" : ""}`}
+      viewBox="0 0 480 76"
+      aria-hidden="true"
+      onClick={() => {
+        if (wave) return;
+        setWave(true);
+        window.setTimeout(() => setWave(false), 1800);
+      }}
+    >
       <defs>
         <linearGradient id={`ca${uid}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#3a3a40" />

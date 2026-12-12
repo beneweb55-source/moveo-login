@@ -12,6 +12,7 @@ import TopTen from "@/components/home/TopTen";
 import UniversMosaic from "@/components/home/UniversMosaic";
 import SeasonalNoel from "@/components/home/SeasonalNoel";
 import ChristmasRail from "@/components/home/ChristmasRail";
+import DecemberClub from "@/components/home/DecemberClub";
 import { fetchDataFromApi } from "@/utils/api";
 import { getApiConfiguration, getGenres } from "@/store/homeSlice";
 import { useLanguage } from "@/context/LanguageContext";
@@ -245,6 +246,8 @@ export default function Home() {
             « Films de Noël » :2e temps du site, rendus seulement en saison. */}
         <SeasonalNoel />
         <ChristmasRail />
+        {/* Calendrier de l'Avent cinéphile — « The December Movie Club ». */}
+        <DecemberClub />
 
         {/* Reprendre la lecture — la bande de programme de chacun */}
         <div className="w-[min(100%,var(--content))] mx-auto px-[var(--gutter)] relative z-40 mt-10 md:mt-14">
