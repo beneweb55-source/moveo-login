@@ -209,3 +209,102 @@ phase 1 (les deux composants rendent `null`).
 ### 8.6 Portes (suite)
 
 eslint 0 · tsc 0 · **720/720 tests** · `next build` 0.
+
+## 9. Phase 3 — réalisme visuel & direction artistique des décorations
+
+### 9.1 Inspection d'abord (avant toute correction)
+
+Douze captures rapprochées (`scripts/qa-inspect.ts`, préfixe `s4-insp-`) ont été prises avant
+tout travail, puis analysées. Défauts retenus :
+
+| Élément | Défaut constaté (AVANT) |
+| --- | --- |
+| Pellicule-lumière | ampoules = points plats identiques, aucun matériau |
+| Guirlande du pied de page | règle CSS + « points » en gradient : guirlande ligne+pastilles |
+| Branches de sapin | trait blanc « givré », pas de vert, pas d'aiguilles |
+| Corniche de neige | ruban blanc régulier, quasi plat, grain invisible |
+| Ornaments suspendus | dessin au trait (line-art), pas de matière |
+| Ruban cadeau | aplat rouge, pas de satin |
+| Givre du hero | croisillons fragiles, effet dégradé |
+| Neige en chute | points tous identiques, une seule taille |
+
+### 9.2 Choix technique : SVG inline dessiné à la main
+
+Pillow n'est pas disponible et le réseau sortant est limité : aucune texture raster
+importable. Tous les visuels sont donc **dessinés dans le projet** (SVG + dégradés +
+`feTurbulence` pour le grain), ce qui garantit l'originalité (aucun clipart, aucun emoji),
+la netteté à tous les DPR et un poids quasi nul.
+
+### 9.3 Refonte matière par matière (`components/seasonal/Deco.tsx`)
+
+- **Ornaments suspendus** — 5 objets réels : boule laquée (dégradé + spéculaire + bouchon
+  laiton), bobine de film (cerclage laiton, moyeu rouge, flocon posé), étoile dorée,
+  ampoule verre ambré (filament + halo + nappe chaude au sol via `LightPool`), cloche
+  (bande argentée, battant). Fils avec nœud laiton, balancement 5,8–7,6 s.
+- **Pellicule-lumière** — fond papier photo (ciselures + dégradé + `box-shadow` inset),
+  ampoules **goutte de verre** (radial chaud/rouge/givre + douille laiton `::before` +
+  halos), masque de perforations conservé. La poudre de neige (`SnowDust`) est placée
+  **hors** de l'élément masqué (wrapper `.mv-filmstrip-wrap`), sinon le masque la découpait.
+- **Guirlande** (`GarlandLights`) — chaînette quadratique réelle (P0/C/P1) avec câble
+  métallique + reflet + crochets laiton, 5 ampoules verre/laiton (radial + filament +
+  reflet spéculaire + halo), mottes de neige posées sur le câble, éclairage séquencé
+  (`g1..g5`, délais décalés). Nappes de lumière réduites au second cycle (blanc plat).
+- **Corniche de neige** (`SnowEdge`) — masse calculée : courbe haute (attachement) et
+  courbe basse **festonnée avec langues pendantes** indépendantes, dégradé blanc → bleu
+  froid, creux intérieurs ombrés, grain `feTurbulence`, couronne lumineuse, ombre de
+  contact, éclats. Hauteur CSS 52 px.
+- **Sapin** (`FirSprig`) — 20 nœuds × 3 couches d'aiguilles courbes verts (3 verts par
+  couche), tige dégradée, flocons posés ombrés, baies rouges sphériques + reflets,
+  `feDropShadow`. Plus aucun trait blanc.
+- **Ruban & nœud** — satin : reflet large + tissage `repeating-linear-gradient` + bords
+  dorés + ombre portée des deux côtés ; nœud en SVG (boucles dégradées, plis, spéculaires).
+- **Ticket** — grain de papier (tuile turbulence en data-URI), dorure sur l'étoile du talon,
+  embossage.
+- **Givre** — axes effilés dégradés + poussière + étoiles à 4 branches.
+- **Marques de section** — étoiles bicolore or/blanc (data-URI), losange doré dégradé.
+
+### 9.4 Neige (priorité du lot)
+
+- **Chute** (`Snowfall`) réécrite : trois profondeurs — poussière lente lointaine
+  (scintillement à peine perceptible), cristaux à 6 branches moyens (sprite dessiné une
+  fois, rotation lente), gros flocons proches doux et flous (sprite radiaire), vitesses et
+  amplitudes de balancement toutes différentes, aléa reproductible. Budget alpha contenu :
+  les textes et affiches restent lisibles.
+- **Corniche** : voir 9.3 (masse organique, deux courbes, langues, grain, ombrage).
+- **Poudre** sur la pellicule : fine ligne de neige au-dessus de la bande, hors masque.
+- **Neige posée** : mottes sur le câble de guirlande, flocons sur bobine/sapin/boule.
+
+### 9.5 Cycles de correction (avant → après réels)
+
+| Cycle | Captures | Corrections apportées |
+| --- | --- | --- |
+| AVANT | `s4-insp-*` | constat des défauts (9.1) |
+| Après 1 | `s4-after1-*` | toutes les matières posées ; planche : nappes blanches de la guirlande trop visibles, corniche encore ruban, flocons du sapin plats |
+| Après 2 | `s4-after2-*` | nappes de guirlande réduites (opacity .32, rx17), corniche : deux courbes indépendantes + ombrage intérieur, flocons du sapin en dégradé |
+| Après 3 | `s4-after3-*` | corniche : hauteur 52 px, langues pendantes, grain renforcé (0.7), couronne ; capture « bobine » figée via `reducedMotion` (timeout dû au balancement) |
+
+Planches contact finales : `qa/_sheet-A.png` (ornements, pellicule, corniche, bobine,
+guirlande, sapin) et `qa/_sheet-B.png` (nœud, ticket, givre, corniche de pied, sapin
+inline, mobile). Revue visuelle : chaque élément montre une matière identifiable, une
+profondeur et une lumière ; aucune prohibition du brief n'est violée.
+
+### 9.6 Performance & accessibilité
+
+- Sprites de neige pré-rendus (3 canvases), sans `deviceAnimationFrame` coûteux ni DPR ;
+  `pointer-events: none`, `aria-hidden` partout ; régénération du champ uniquement au
+  redimensionnement (debounce 220 ms).
+- `prefers-reduced-motion` : canvas neige figé sur une image statique, `animation: none`
+  sur toutes les décorations (`@media (prefers-reduced-motion: reduce)` en fin de
+  `globals.css`).
+- Aucune nouvelle dépendance, aucun asset externe.
+
+### 9.7 Portes (phase 3) — toutes vertes
+
+`eslint` 0 · `tsc --noEmit` 0 · tests **720/720** · `next build` 0 · dev redémarré (HTTP 200).
+
+### 9.8 Fichiers touchés (phase 3)
+
+`components/seasonal/Deco.tsx` (refonte complète), `components/seasonal/Snowfall.tsx`
+(3 profondeurs), `app/globals.css` (matières, mouvement réduit), `components/Footer.tsx`
+(guirlande SVG), `scripts/qa-inspect.ts` (nouveau, + freeze reel), `scripts/_sheet.ts`
+(planches contact), `docs/moveo-redesign/qa/s4-*` (AVANT/après).
