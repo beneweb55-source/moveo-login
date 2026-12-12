@@ -1792,51 +1792,61 @@ html.is-seasonal .moveo-hero-veil::after {
 }
 /* Guirlande : ampoules rouge / or / givre réparties sur le fil,
    qui respirent doucement. */
+/* Guirlande : câble en chaînette + ampoules verre/laiton (SVG). */
 .mv-garland {
   position: relative;
   z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 12px;
-  margin-bottom: 1.4rem;
+  width: 100%;
+  max-width: 470px;
+  margin-bottom: 1.2rem;
+  line-height: 0;
 }
-.mv-garland::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: 50%;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(242, 239, 233, 0.05), rgba(242, 239, 233, 0.3) 20%, rgba(242, 239, 233, 0.3) 80%, rgba(242, 239, 233, 0.05));
+.mv-garland-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
-.mv-garland span {
-  position: relative;
-  z-index: 1;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, var(--amber));
-  box-shadow: 0 0 9px rgba(232, 163, 61, 0.85), 0 0 20px rgba(232, 163, 61, 0.35);
-  animation: mv-bulb 3.4s ease-in-out infinite alternate;
+.mv-gb-halo {
+  animation: mv-gar-breathe 4.6s ease-in-out infinite alternate;
 }
-.mv-garland span:nth-child(odd) {
-  background: radial-gradient(circle at 35% 30%, #ffd9db, var(--accent));
-  box-shadow: 0 0 9px rgba(229, 9, 20, 0.9), 0 0 22px rgba(229, 9, 20, 0.4);
-  animation-delay: 1.1s;
+.mv-gb-glass {
+  animation: mv-gar-glasspulse 4.6s ease-in-out infinite alternate;
 }
-.mv-garland span:nth-child(3n) {
-  background: radial-gradient(circle at 35% 30%, #ffffff, #cfd6e4);
-  box-shadow: 0 0 9px rgba(220, 228, 244, 0.85), 0 0 20px rgba(220, 228, 244, 0.3);
-  animation-delay: 2.2s;
+.mv-gb.g1 .mv-gb-halo,
+.mv-gb.g1 .mv-gb-glass {
+  animation-delay: 0s;
 }
-@keyframes mv-bulb {
+.mv-gb.g2 .mv-gb-halo,
+.mv-gb.g2 .mv-gb-glass {
+  animation-delay: 0.9s;
+}
+.mv-gb.g3 .mv-gb-halo,
+.mv-gb.g3 .mv-gb-glass {
+  animation-delay: 1.8s;
+}
+.mv-gb.g4 .mv-gb-halo,
+.mv-gb.g4 .mv-gb-glass {
+  animation-delay: 2.7s;
+}
+.mv-gb.g5 .mv-gb-halo,
+.mv-gb.g5 .mv-gb-glass {
+  animation-delay: 3.6s;
+}
+@keyframes mv-gar-breathe {
   from {
-    opacity: 0.45;
-    transform: scale(0.9);
+    opacity: 0.68;
   }
   to {
     opacity: 1;
-    transform: scale(1.05);
+  }
+}
+@keyframes mv-gar-glasspulse {
+  from {
+    filter: brightness(0.92);
+  }
+  to {
+    filter: brightness(1.14);
   }
 }
 html:not(.is-seasonal) .mv-garland {
@@ -1922,16 +1932,52 @@ html:not(.is-seasonal) .mv-snow {
   animation: mv-sway var(--mv-sway-dur, 6s) ease-in-out infinite alternate;
 }
 .mv-orn-thread {
+  position: relative;
   width: 1px;
   height: var(--mv-thread, 100px);
-  background: linear-gradient(180deg, rgba(242, 239, 233, 0.04), rgba(242, 239, 233, 0.42));
+  background: linear-gradient(180deg, rgba(242, 239, 233, 0.03), rgba(242, 239, 233, 0.4));
+}
+.mv-orn-thread::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 6px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #e8c078, #7c5a24);
 }
 .mv-orn svg {
   display: block;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 10px 20px rgba(4, 6, 12, 0.55));
 }
 .mv-orn .mv-orn-bulb {
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px rgba(242, 209, 141, 0.5));
+  filter: drop-shadow(0 10px 20px rgba(4, 6, 12, 0.5)) drop-shadow(0 0 14px rgba(255, 206, 130, 0.4));
+}
+.mv-orn-pool {
+  position: absolute;
+  top: var(--mv-thread, 100px);
+  left: 50%;
+  width: 190px;
+  height: 190px;
+  transform: translate(-50%, -34%);
+  background: radial-gradient(
+    circle,
+    rgba(255, 204, 130, 0.2) 0%,
+    rgba(255, 190, 110, 0.08) 42%,
+    transparent 68%
+  );
+  pointer-events: none;
+  animation: mv-pool 5.2s ease-in-out infinite alternate;
+}
+@keyframes mv-pool {
+  from {
+    opacity: 0.66;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @keyframes mv-sway {
   from {
@@ -1943,7 +1989,7 @@ html:not(.is-seasonal) .mv-snow {
 }
 @media (max-width: 900px) {
   .mv-orn:nth-child(1),
-  .mv-orn:nth-child(4) {
+  .mv-orn:nth-child(5) {
     display: none;
   }
   .mv-orn {
@@ -1952,11 +1998,27 @@ html:not(.is-seasonal) .mv-snow {
   }
 }
 
-/* --- Pellicule-lumière : perforations + ampoules en séquence --- */
+/* --- Pellicule-lumière : papier photo + ampoules verre/laiton --- */
+.mv-filmstrip-wrap {
+  position: relative;
+}
+.mv-snowdust {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 100%;
+  height: 13px;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
 .mv-filmstrip {
   position: relative;
-  height: 26px;
-  background: linear-gradient(180deg, #17171d 0%, #101015 100%);
+  height: 28px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #25252d 0%, #17171d 45%, #0d0d11 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.65);
   -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><path fill='white' fill-rule='evenodd' d='M0 0h26v26H0V0Z M6 3.5h14v6H6v-6Z M6 16.5h14v6H6v-6Z'/></svg>");
   mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'><path fill='white' fill-rule='evenodd' d='M0 0h26v26H0V0Z M6 3.5h14v6H6v-6Z M6 16.5h14v6H6v-6Z'/></svg>");
   -webkit-mask-size: 26px 100%;
@@ -1975,21 +2037,43 @@ html:not(.is-seasonal) .mv-snow {
   padding-inline: 6px;
 }
 .mv-filmstrip-bulbs i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #f2d18d;
-  box-shadow: 0 0 6px rgba(242, 209, 141, 0.95), 0 0 16px rgba(242, 209, 141, 0.4);
+  position: relative;
+  width: 7px;
+  height: 9.5px;
+  border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+  background: radial-gradient(circle at 32% 26%, #fff8e6 0%, #ffe2a4 34%, #f2b656 68%, #c98a35 100%);
+  box-shadow:
+    0 0 7px rgba(255, 206, 130, 0.9),
+    0 0 18px rgba(255, 186, 100, 0.42),
+    inset -1.4px -2.2px 3px rgba(120, 70, 10, 0.5);
   opacity: 0;
   animation: mv-ignite 0.5s ease-out forwards, mv-filmbulb 4.2s ease-in-out infinite;
 }
+.mv-filmstrip-bulbs i::before {
+  content: "";
+  position: absolute;
+  top: -3.4px;
+  left: 50%;
+  width: 4.4px;
+  height: 3.6px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: linear-gradient(180deg, #f2cd8b, #8a6428);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
 .mv-filmstrip-bulbs i.is-red {
-  background: #ff5a63;
-  box-shadow: 0 0 6px rgba(229, 9, 20, 0.95), 0 0 16px rgba(229, 9, 20, 0.45);
+  background: radial-gradient(circle at 32% 26%, #ffe3e4 0%, #ff7d83 34%, #e50914 70%, #8f060d 100%);
+  box-shadow:
+    0 0 7px rgba(255, 90, 99, 0.85),
+    0 0 18px rgba(229, 9, 20, 0.4),
+    inset -1.4px -2.2px 3px rgba(90, 4, 10, 0.5);
 }
 .mv-filmstrip-bulbs i.is-frost {
-  background: #eef2f8;
-  box-shadow: 0 0 6px rgba(238, 242, 248, 0.95), 0 0 16px rgba(238, 242, 248, 0.4);
+  background: radial-gradient(circle at 32% 26%, #ffffff 0%, #eef4fb 40%, #c9d6ea 75%, #9fb2cc 100%);
+  box-shadow:
+    0 0 7px rgba(230, 240, 255, 0.85),
+    0 0 18px rgba(200, 215, 240, 0.35),
+    inset -1.4px -2.2px 3px rgba(90, 110, 140, 0.45);
 }
 @keyframes mv-ignite {
   from {
@@ -2015,12 +2099,12 @@ html:not(.is-seasonal) .mv-snow {
 .mv-snowedge {
   position: absolute;
   inset-inline: 0;
-  top: -1px;
+  top: -2px;
   width: 100%;
-  height: 30px;
+  height: 52px;
   z-index: 3;
   pointer-events: none;
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 10px 16px rgba(5, 9, 18, 0.5));
 }
 .mv-snowedge.is-flip {
   top: auto;
@@ -2041,7 +2125,7 @@ html:not(.is-seasonal) .mv-snow {
   pointer-events: none;
   transform-origin: top center;
   animation: mv-sway 7.6s ease-in-out infinite alternate;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 14px 24px rgba(4, 6, 12, 0.55));
 }
 .mv-gift {
   position: relative;
@@ -2057,26 +2141,31 @@ html:not(.is-seasonal) .mv-snow {
   left: 50%;
   top: 0;
   bottom: 0;
-  width: 12px;
+  width: 13px;
   transform: translateX(-50%);
-  background: linear-gradient(
-    90deg,
-    rgba(196, 7, 16, 0) 0,
-    rgba(196, 7, 16, 0.72) 22%,
-    rgba(229, 9, 20, 0.85) 50%,
-    rgba(196, 7, 16, 0.72) 78%,
-    rgba(196, 7, 16, 0) 100%
-  );
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.34) 0,
+      rgba(0, 0, 0, 0) 20%,
+      rgba(255, 255, 255, 0.3) 40%,
+      rgba(255, 255, 255, 0) 56%,
+      rgba(0, 0, 0, 0.16) 80%,
+      rgba(0, 0, 0, 0.36) 100%
+    ),
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.055) 0 2px, rgba(0, 0, 0, 0.05) 2px 4px),
+    linear-gradient(90deg, #9c060e, #e50914 46%, #c40710 100%);
   box-shadow:
-    inset 1px 0 0 rgba(232, 163, 61, 0.5),
-    inset -1px 0 0 rgba(232, 163, 61, 0.5);
+    inset 0 0 0 1px rgba(232, 163, 61, 0.42),
+    5px 0 14px rgba(0, 0, 0, 0.42),
+    -5px 0 14px rgba(0, 0, 0, 0.42);
 }
 .mv-gift .mv-giftbow {
   position: absolute;
   top: -6px;
   left: 50%;
   z-index: 4;
-  width: 66px;
+  width: 72px;
   height: auto;
   transform: translate(-50%, -38%);
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
@@ -2091,12 +2180,17 @@ html:not(.is-seasonal) .mv-snow {
 
 /* --- Ticket-cadeau --- */
 .mv-ticket {
+  position: relative;
   display: inline-flex;
   align-items: stretch;
   gap: 0;
-  border: 1px dashed rgba(242, 239, 233, 0.35);
+  border: 1px dashed rgba(242, 239, 233, 0.4);
   border-radius: 8px;
-  background: rgba(242, 239, 233, 0.05);
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='70'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='70' height='70' filter='url(%23n)' opacity='0.3'/></svg>"),
+    linear-gradient(160deg, rgba(246, 241, 232, 0.09), rgba(246, 241, 232, 0.035));
+  background-blend-mode: overlay, normal;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -8px 16px rgba(0, 0, 0, 0.22);
   backdrop-filter: blur(6px);
   font-family: var(--font-mono);
   font-size: 0.6rem;
@@ -2110,9 +2204,10 @@ html:not(.is-seasonal) .mv-snow {
   place-items: center;
   width: 30px;
   border-right: 1px dashed rgba(242, 239, 233, 0.35);
-  background: rgba(229, 9, 20, 0.16);
-  color: var(--accent);
+  background: linear-gradient(180deg, rgba(229, 9, 20, 0.24), rgba(156, 6, 14, 0.18));
   font-size: 0.72rem;
+  color: #f2ce8c;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 8px rgba(232, 163, 61, 0.45);
 }
 .mv-ticket-body {
   display: inline-flex;
@@ -2136,11 +2231,11 @@ html.is-seasonal .mv-section-idx {
 }
 html.is-seasonal .mv-section-idx::after {
   content: "";
-  width: 8px;
-  height: 8px;
-  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path d='M4 0 L4.7 3.3 L8 4 L4.7 4.7 L4 8 L3.3 4.7 L0 4 L3.3 3.3 Z' fill='%23e8a33d'/></svg>")
+  width: 11px;
+  height: 11px;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M6 0 L7.1 4.9 L12 6 L7.1 7.1 L6 12 L4.9 7.1 L0 6 L4.9 4.9 Z' fill='%23e8a33d'/><path d='M6 2.6 L6.8 5.2 L9.4 6 L6.8 6.8 L6 9.4 L5.2 6.8 L2.6 6 L5.2 5.2 Z' fill='%23fff3d6'/></svg>")
     center / contain no-repeat;
-  filter: drop-shadow(0 0 5px rgba(232, 163, 61, 0.8));
+  filter: drop-shadow(0 0 6px rgba(232, 163, 61, 0.9));
 }
 .mv-section-rule {
   position: relative;
@@ -2150,11 +2245,11 @@ html.is-seasonal .mv-section-rule::after {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   transform: translate(-50%, -50%) rotate(45deg);
-  background: var(--amber);
-  box-shadow: 0 0 9px rgba(232, 163, 61, 0.85);
+  background: linear-gradient(135deg, #f9dfa8, #e8a33d 55%, #a9742a);
+  box-shadow: 0 0 10px rgba(232, 163, 61, 0.9), inset 0 0 0 0.5px rgba(255, 243, 214, 0.7);
   border-radius: 1px;
 }
 
@@ -2203,49 +2298,24 @@ html.is-seasonal .mv-footer h2::before {
   filter: drop-shadow(0 0 6px rgba(229, 9, 20, 0.8));
 }
 
-/* --- Guirlande : ampoules variées + allumage en séquence --- */
-.mv-garland span {
-  animation: mv-ignite 0.55s ease-out backwards, mv-bulb 3.4s ease-in-out infinite alternate;
-  animation-delay: var(--mv-ig, 0.25s), var(--mv-tw, 0s);
-}
-.mv-garland span:nth-child(2) {
-  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
-  --mv-ig: 0.55s;
-  --mv-tw: 0.7s;
-}
-.mv-garland span:nth-child(3) {
-  clip-path: polygon(50% 4%, 96% 50%, 50% 96%, 4% 50%);
-  --mv-ig: 0.9s;
-  --mv-tw: 1.4s;
-}
-.mv-garland span:nth-child(4) {
-  --mv-ig: 1.25s;
-  --mv-tw: 0.4s;
-}
-.mv-garland span:nth-child(5) {
-  border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%;
-  --mv-ig: 1.6s;
-  --mv-tw: 1.1s;
-}
-
 /* --- Ancrages : givre du hero, sapin du footer --- */
 .moveo-hero .mv-frost-hero {
-  top: 66px;
-  left: 4px;
-  width: 64px;
+  top: 64px;
+  left: 2px;
+  width: 74px;
   height: auto;
-  opacity: 0.8;
+  opacity: 0.9;
 }
 .mv-fir-footer {
-  width: clamp(84px, 10vw, 120px);
+  width: clamp(108px, 13vw, 158px);
   height: auto;
   transform: rotate(-3deg);
 }
 .mv-fir-inline {
-  width: 30px;
+  width: 48px;
   height: auto;
   flex: 0 0 auto;
-  transform: rotate(-6deg);
+  transform: rotate(-4deg);
 }
 
 /* --- Ticket bilingue --- */
@@ -3141,4 +3211,17 @@ html.is-seasonal .mv-footer h2::before {
 .mv-player-section [aria-label="Sources de lecture"] > p {
   color: var(--muted) !important;
   font-size: 0.68rem !important;
+}
+
+/* --- Mouvement réduit : décorations figées, jamais de piège d'animation --- */
+@media (prefers-reduced-motion: reduce) {
+  .mv-orn,
+  .mv-orn-pool,
+  .mv-reel-orn,
+  .mv-gb-halo,
+  .mv-gb-glass,
+  .mv-filmstrip-bulbs i,
+  .mv-giftbow {
+    animation: none !important;
+  }
 }
