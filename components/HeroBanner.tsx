@@ -9,6 +9,7 @@ import { Play, Info, Pencil, Check, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useSelector } from "react-redux";
 import { useLanguage } from "@/context/LanguageContext";
+import { HangingOrnaments, FrostCorner } from "@/components/seasonal/Deco";
 
 /**
  * Hero « À l'affiche » — composition du programme :
@@ -174,6 +175,10 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
         )}
       </div>
       <div className="moveo-hero-veil" aria-hidden="true" />
+
+      {/* Décorations de saison (auto-désactivées hors `is-seasonal`) */}
+      <HangingOrnaments />
+      <FrostCorner className="mv-frost-hero" />
 
       {/* Colonne programme */}
       <div className="moveo-hero-inner">
