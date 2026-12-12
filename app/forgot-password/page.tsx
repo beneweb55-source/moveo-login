@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { Mail, ArrowRight, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import SantaHat from "@/components/seasonal/SantaHat";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -57,7 +58,7 @@ export default function ForgotPasswordPage() {
           <div className="mb-8 text-center">
             <Link href="/" className="inline-block">
               <h1 className="text-4xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 mb-2">
-                MOVEO
+                <span className="mv-wm">M<SantaHat className="mv-wm-hat" /></span>OVEO
               </h1>
             </Link>
             <h2 className="text-2xl font-bold text-white mt-4">Reset Password</h2>

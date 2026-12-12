@@ -8,6 +8,7 @@ import { Mail, Lock, User, ArrowRight, Loader2 } from 'lucide-react';
 import { fetchDataFromApi } from '../../utils/api';
 import Img from '../../components/Img';
 import { useLanguage } from '@/context/LanguageContext';
+import SantaHat from "@/components/seasonal/SantaHat";
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
@@ -144,7 +145,7 @@ export default function RegisterPage() {
           <div className="mb-8 text-center">
             <Link href="/" className="inline-block">
               <h1 className="text-4xl font-black tracking-tighter text-white mb-2">
-                MOVEO
+                <span className="mv-wm">M<SantaHat className="mv-wm-hat" /></span>OVEO
               </h1>
             </Link>
             <h2 className="text-2xl font-bold text-white mt-4">{t.auth.createAccount}</h2>

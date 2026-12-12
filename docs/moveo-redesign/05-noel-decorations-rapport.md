@@ -532,3 +532,60 @@ nouveaux styles), `scripts/qa-immersive.ts` (sélecteur décor),
 `scripts/_phase5-shots.ts` (nouveau), `public/xmas/{kraft,frost}.jpg`.
 
 **Statut §12 : travail NON commité — en attente d'autorisation.**
+
+---
+
+## 12. Détail de saison — bonnet de Père Noël sur le M du logo
+
+### 12.1 Mesure réelle du M (pas de supposition)
+
+`scripts/_logo-geometry.ts` (scan de pixels chromium sur `public/logo.png`,
+2000×375) : **M = x[515..761] y[80..277]** → en fraction de l'image
+**x 25,75 % → 38,05 %, y 21,33 % → 73,87 %**. Le M est rouge, le O suivant
+est un bouton play — le bonnet ne doit donc pas déborder à droite (le cercle
+commence à 38,15 % ; à la hauteur de la fourrure, l'arc n'apparaît qu'à
+x≈811/2000, ce qui laisse la place).
+
+### 12.2 Intégration
+
+- **`components/seasonal/SantaHat.tsx`** (nouveau) : SVG original — velours
+  dégradé (lumière haut-gauche), trois plis + reflet d'arête, fourrure à
+  bords mouchetés et mèches sculptées (jamais un rectangle), pompon à
+  contour irrégulier avec highlight et courbure d'ombre, ellipse d'ombre de
+  contact floutée sous la fourrure. Ids de dégradés uniques via `useId`.
+- **`components/Logo.tsx`** : une `.mv-logo-zone` calquée sur l'image
+  contenue (`aspect-ratio:16/3`) — le bonnet est positionné en % du M
+  mesuré (left 23,6 %, top −18,5 %, width 15,6 %), donc fidèle en desktop
+  comme en mobile, net à toutes les résolutions (vectoriel), sans déformer
+  le logo. Instances : en-tête (desktop + tiroir mobile) et pied de page.
+- **Wordmarks texte** (login, register, forgot/reset-password,
+  verify-email) : le M est enveloppé dans `.mv-wm` (inline-block) et le
+  bonnet se pose dessus en % de cette boîte (left −13 %, top −27 %,
+  width 126 %) — même accessoire, positionnement recalé sur la géométrie
+  du texte.
+- **Désactivation** : pur CSS sur `html.is-seasonal` (`.mv-logo-hat`,
+  `.mv-wm-hat` en `display:none` hors saison) — aucun script, aucun état,
+  aucune animation ; `pointer-events:none` pour ne jamais gêner la
+  navigation ; `aria-hidden`.
+
+### 12.3 QA (captures taille réelle)
+
+`qa/hat-{header,header-full,header-mobile,footer,login,login-gradient}.jpg`
++ planches `qa/_sheet-hat*.jpg` : bonnet posé sur le M (fourrure en contact
+du sommet, pompon à gauche dans le vide, M intégralement lisible), nav
+intacte, mobile identique, pages d'auth coiffées, extinction hors saison
+vérifiée (`display:none`), zéro erreur JS.
+
+### 12.4 Portes — toutes vertes
+
+`eslint` 0 · `tsc --noEmit` 0 · tests **720/720** · `next build` 0 ·
+QA immersive **22/22** · dev relancé (HTTP 200).
+
+### 12.5 Fichiers touchés
+
+`components/seasonal/SantaHat.tsx` (nouveau), `components/Logo.tsx`,
+`app/globals.css`, `app/{login,register,forgot-password,reset-password,verify-email}/page.tsx`,
+`scripts/_logo-geometry.ts` + `scripts/_hat-shots.ts` (nouveaux),
+captures `qa/hat-*`, `qa/_sheet-hat*`.
+
+**Statut : travail NON commité — en attente d'autorisation.**

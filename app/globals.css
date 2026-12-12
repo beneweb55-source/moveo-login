@@ -2068,6 +2068,46 @@ html:not(.is-seasonal) .mv-snow {
 
 /* --- Coin de givre (micro-détail) --- */
 
+/* --- Bonnet de saison sur le M du logo (mesure pixel du M, % de l'image) --- */
+.mv-logo-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  aspect-ratio: 16 / 3;
+  pointer-events: none;
+}
+.mv-logo-hat {
+  position: absolute;
+  left: 23.6%;
+  top: -18.5%;
+  width: 15.6%;
+  height: auto;
+  display: none;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.4));
+}
+html.is-seasonal .mv-logo-hat {
+  display: block;
+}
+/* Wordmarks texte (pages d'authentification) */
+.mv-wm {
+  position: relative;
+  display: inline-block;
+}
+.mv-wm-hat {
+  position: absolute;
+  left: -13%;
+  top: -27%;
+  width: 126%;
+  height: auto;
+  display: none;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.4));
+  pointer-events: none;
+}
+html.is-seasonal .mv-wm-hat {
+  display: block;
+}
 /* --- Marques d'en-tête de section (systémiques, CSS only) --- */
 html.is-seasonal .mv-section-idx {
   display: inline-flex;
