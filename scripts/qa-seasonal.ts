@@ -64,6 +64,7 @@ const SHOTS: Shot[] = [
   { name: "footer", path: "/", ...D, scrollTo: ".mv-footer", waitFor: ".mv-seasonal-title" },
   { name: "hero-mobile", path: "/", ...M, waitFor: ".mv-poster" },
   { name: "rubriques", path: "/", ...D, scrollTo: "#seance-rubriques", waitFor: ".mv-seasonal-title" },
+  { name: "rail-noel", path: "/", ...D, scrollTo: 'section[aria-label="Films de Noël"]', waitFor: ".mv-seasonal-title" },
   { name: "seance-mobile", path: "/", ...M, scrollTo: ".mv-seasonal-band", waitFor: ".mv-seasonal-title" },
   { name: "footer-mobile", path: "/", ...M, scrollTo: ".mv-footer", waitFor: ".mv-seasonal-title" },
   { name: "films-programme", path: "/films", ...D, scrollTo: ".moveo-programme" },

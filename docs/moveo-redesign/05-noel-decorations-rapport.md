@@ -150,3 +150,62 @@ fixtures).
   `components/seasonal/Snowfall.tsx`.
 - **Inchangés** : Header, lecteurs, auth, profils, catalogues, admin,
   API, modèles, tests (720 inchangés).
+
+---
+
+## 8. Suite — mise en avant des films de Noël (décision « tout combiner »)
+
+Après livraison, demande d'aller plus loin : **hero de Noël + rail en haut +
+séance remontée** — impact maximal, en veillant à ne pas noyer la page.
+
+### 8.1 Nouveau : catalog partagé `components/seasonal/useChristmasCatalog.ts`
+
+- Source **unique** pour le hero, la séance et le rail : recherche de
+  mots-clés TMDB réels → discover (popularité, votes ≥ 40, dates passées),
+  **cache par langue pour la session** (une seule paire de requêtes pour
+  toute la page ; le hero consomme le même cache que la rubrique).
+- Repli gracieux : catalogue vide ⇒ hero sur le flux normal, rail et séance
+  s'effacent — jamais de titre fabriqué.
+- `useSeasonal()`/`is-seasonal` : hors saison, aucune requête, aucun rendu.
+
+### 8.2 Hero de Noël (`components/HeroBanner.tsx`)
+
+- En saison, la une est **un film de Noël du catalogue** (repli sur le flux
+  normal si le catalogue est vide ; un éventuel `hero_movie` d'admin reste
+  prioritaire).
+- Kicker : « **NOËL À L'AFFICHE** » (EN : *Christmas now showing*).
+- Captures : « Maman, j'ai encore raté l'avion ! » (1992, ★6.8) en vedette,
+  ornements + pellicule déjà en place.
+
+### 8.3 Rail « Films de Noël » (`components/home/ChristmasRail.tsx`)
+
+- Juste après la séance : le composant `Carousel` de la maison **sans index**
+  (aucune numérotation éditoriale déplacée — l'édito reste « 00 »), titre +
+  sous-titre italique + filet à losange d'or + « Tout voir ».
+- Données : même catalog partagé (6 titres réels en fixtures : Home Alone 1
+  et 2, Super Noël, Ce Noël-là, Red One, Klaus ;20 en production).
+
+### 8.4 Ordre de la page (avant → après)
+
+| Avant | Après (saison) |
+|---|---|
+| hero → programme → reprise → édito(00) → rails(01–07) → **séance** → CTA | hero (**film de Noël**) → programme (pellicule) → **séance** (2e temps) → **rail Films de Noël** → reprise → édito(00) → rails → CTA |
+
+Hors saison : ni séance ni rail ni hero de Noël — ordre identique à la
+phase 1 (les deux composants rendent `null`).
+
+### 8.5 QA de la suite
+
+- Captures `qa/s3-*.jpg` (11) : hero (« NOËL À L'AFFICHE » + titre de Noël),
+  bande (neige collée à la pellicule), séance, rail, rubriques, pied, mobile.
+- Sondes DOM : hero = film de Noël, kicker FR, **ordre programme → séance →
+  rail → édito** (838 → 917 → 2009 → 2730 px), rail = 6 cartes, sans index,
+  `overflow-x = 0`.
+- Élément capture du rail :1440×502, en-tête + 6 colonnes d'affiches +
+  lignes de métadonnées (vérifié par grille de luminance).
+- Console : uniquement le bruit attendu en dev (401/500, images TMDB sans
+  interception dans les sondes brutes).
+
+### 8.6 Portes (suite)
+
+eslint 0 · tsc 0 · **720/720 tests** · `next build` 0.
