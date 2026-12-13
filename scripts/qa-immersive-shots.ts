@@ -21,9 +21,8 @@ async function main() {
     { name: "s4p4-home", fn: async (p) => { await p.waitForTimeout(2500); } },
     { name: "s4p4-club", fn: async (p) => {
         await p.locator(".mv-club").scrollIntoViewIfNeeded();
-        await p.waitForTimeout(600);
-        await p.locator(".mv-door.is-today").click();
-        await p.waitForTimeout(800);
+        await p.waitForFunction(() => document.querySelector(".mv-stage.is-open") !== null, null, { timeout: 9000 }).catch(() => {});
+        await p.waitForTimeout(2300);
       } },
     { name: "s4p4-gift", fn: async (p) => {
         await p.locator(".mv-mg-btn").scrollIntoViewIfNeeded();
