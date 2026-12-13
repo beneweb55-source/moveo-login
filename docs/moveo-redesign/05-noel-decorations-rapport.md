@@ -669,3 +669,31 @@ révélé » + « refresh sans nouvelle porte ») · dev relancé (HTTP 200).
 (nouveau), `app/globals.css` (bloc club remplacé), `scripts/qa-immersive.ts`
 + `scripts/qa-immersive-shots.ts` (contrôles adaptés),
 `scripts/_club-shots.ts` (nouveau), captures `qa/club-*`, `qa/_sheet-club*`.
+
+---
+
+## 14. Hero — « LESS TEXT · MORE CINEMA » (hierarchie & sobriete)
+
+### Texte — chaque ligne passe la question « l'utilisateur en a-t-il besoin pour decider ? »
+| Avant | Apres | Pourquoi |
+|---|---|---|
+| Label + date + `/` + type (`Film a la une / 2025-12-20 / Film`) | `● NOEL A L'AFFICHE` (point + label, sans date ni type) | la date et le type n'aident pas a choisir un film |
+| Meta `Film · 1992 · ★ 6.8 · Comedy, Family` (4 infos + 2 separateurs de role) | `1992 — ★ 6.8 — Comedie · Famille` | le role « Film » est redondant avec l'image ; memes donnees, une seule ligne compacte |
+| Synopsis long (3 lignes desktop, tronque en mobile) | **2 lignes desktop max / 1 phrase complete en mobile** | `shortSynopsis()` coupe **frontiere de phrase** (sinon de mot + `…`) — jamais au hasard : mobile = « …part a Miami pour Noël. » (phrase entiere, sens intact) ; desktop = les 2 phrases complettes (124c ≤ 130) |
+| Loading = 3 lignes (label + titre + synopsis placeholders) | 1 ligne mono `Preparation du programme…` | pas de faux contenu qui se remplit |
+| Fallback erreur = 3 lignes | Titre court + action | sobriete |
+- **Conserves** (fonctionnalites, pas du remplissage) : le `greeting` profil (`AFTER MIDNIGHT`, couleur editable), les2 boutons `Regarder` / `Plus d'infos`, le kicker live.
+
+### Image — le visuel reste le protagoniste
+- Titre ramene a `clamp(2.7rem, 5.6vw, 5.4rem)` : expressif sans gigantisme, la colonne de texte n'ecrase plus le backdrop (le cote droit reste un champ clair pour l'affiche).
+- Le texte se lit sur la zone sombre du gradient ; le synopsis tapote le titre fantome du backdrop mais reste parfaitement lisible (blanc sur noir profond).
+- Mobile : genres masques (`sm:inline`), synopsis reduit a une phrase — **pas un mini-desktop**.
+
+### Preuves (navigateur reel, `scripts/_hero-shots.ts`)
+- Desktop1440x900 + mobile 390x844, audit DOM : hiarchie conforme, `synopsisLines:2` (desktop & mobile), `pageerrors: none`.
+- Captures : `qa/hero-desktop.jpg`, `qa/hero-mobile.jpg`.
+
+### Portes
+eslint 0 · tsc 0 · tests 720/720 · build 0 · qa-immersive 22/22 (TOUS LES TESTS PASSENT).
+
+**Changement :** `components/HeroBanner.tsx` (label, meta, synopsis court, fallbacks), `app/globals.css` (titre, clamp synopsis, meta, ligne de chargement), `scripts/_hero-shots.ts` (audit + captures). Non push — en attente de validation.

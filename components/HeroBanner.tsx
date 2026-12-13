@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -12,6 +12,28 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useSeasonal } from "@/components/seasonal/Deco";
 import FrostPane from "@/components/seasonal/FrostPane";
 import { fetchChristmasCatalog } from "@/components/seasonal/useChristmasCatalog";
+
+/**
+ * Synopsis réduit pour le hero : on s'arrête à la fin de phrase la plus
+ * proche dans la limite (jamais une coupe au hasard), sinon au dernier
+ * espace. Le sens de la phrase d'origine est préservé, rien n'est réécrit.
+ */
+function shortSynopsis(text: string | undefined, limit: number): string {
+  if (!text) return "";
+  const clean = text.trim();
+  if (clean.length <= limit) return clean;
+  const minCut = Math.floor(limit * 0.45);
+  const window = clean.slice(0, limit);
+  const re = /[.!?…](?:["»”')\]]+)?\s+/g;
+  let lastEnd = -1;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(window)) !== null) {
+    if (m.index >= minCut) lastEnd = m.index + m[0].length;
+  }
+  if (lastEnd >= minCut) return clean.slice(0, lastEnd).trim();
+  const cut = window.lastIndexOf(" ");
+  return (cut >= minCut ? window.slice(0, cut) : window).trimEnd() + "…";
+}
 
 /**
  * Hero « À l'affiche » — composition du programme :
@@ -194,6 +216,18 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
   const heroDate = movie?.release_date || movie?.first_air_date;
   const heroYear = heroDate ? new Date(heroDate).getFullYear() : null;
 
+  // Largeur de lecture : mobile = synopsis encore plus court.
+  const isNarrow = useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia("(max-width: 640px)");
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(max-width: 640px)").matches,
+    () => false
+  );
+  const synopsis = shortSynopsis(movie?.overview, isNarrow ? 88 : 130);
+
   return (
     <section
       ref={containerRef}
@@ -236,8 +270,6 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
                   ? "À l'affiche"
                   : "Now showing"}
             </span>
-            <span aria-hidden="true">/</span>
-            <span>MOVEO · {new Date().toLocaleDateString(language === "fr" ? "fr-FR" : "en-GB", { month: "long", day: "numeric" })}</span>
           </div>
 
           {/* Message personnalisé (fonctionnalité existante : couleur éditable) */}
@@ -286,12 +318,8 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
               <h1>{movie?.title || movie?.name}</h1>
 
               <div className="moveo-hero-meta">
-                <span>{movie?.media_type === "tv" ? t.nav.tvShows : t.nav.movies}</span>
                 {heroYear && (
-                  <>
-                    <span className="mv-rule" aria-hidden="true" />
-                    <span>{heroYear}</span>
-                  </>
+                  <span>{heroYear}</span>
                 )}
                 {typeof movie?.vote_average === "number" && movie.vote_average > 0 && (
                   <>
@@ -309,7 +337,7 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
                 )}
               </div>
 
-              <p className="moveo-hero-synopsis">{movie?.overview}</p>
+              {synopsis && <p className="moveo-hero-synopsis">{synopsis}</p>}
 
               <div className="moveo-hero-actions">
                 <button
@@ -330,26 +358,25 @@ const HeroBanner = ({ endpoint, params, headline, themeColor, customMovie }: { e
             </>
           ) : (
             <div className={`moveo-hero-fallback ${heroLoading ? "moveo-hero-loading" : ""}`} role="status" aria-live="polite">
-              <span className="mv-eyebrow mv-eyebrow-accent">MOVEO · {language === "fr" ? "PROGRAMME" : "PROGRAMME"}</span>
-              <h1 className="mt-3">
-                {heroLoading
-                  ? (language === "fr" ? "Votre prochain film commence ici." : "Your next movie starts here.")
-                  : (language === "fr" ? "À vous de choisir." : "Make it a movie night.")}
-              </h1>
-              <p className="mt-3">
-                {heroLoading
-                  ? (language === "fr" ? "Nous préparons le programme…" : "We're preparing the programme…")
-                  : (language === "fr" ? "Le titre à la une n'est pas disponible pour le moment. Vous pouvez réessayer ou parcourir le catalogue." : "The featured title is unavailable right now. Try again or browse the catalogue.")}
-              </p>
-              <div className="moveo-hero-fallback-actions">
-                {heroError && (
-                  <button type="button" onClick={() => setHeroRequestId((id) => id + 1)}>
-                    {language === "fr" ? "Réessayer" : "Try again"}
-                  </button>
-                )}
-                <Link href="/films">{language === "fr" ? "Explorer les films" : "Browse movies"}</Link>
-                <Link href="/series">{language === "fr" ? "Voir les séries" : "Browse series"}</Link>
-              </div>
+              {heroLoading ? (
+                <p className="mv-hero-loading-line">
+                  {language === "fr" ? "Préparation du programme…" : "Preparing the programme…"}
+                </p>
+              ) : (
+                <>
+                  <h1>
+                    {language === "fr" ? "Titre à la une indisponible." : "Featured title unavailable."}
+                  </h1>
+                  <div className="moveo-hero-fallback-actions">
+                    {heroError && (
+                      <button type="button" onClick={() => setHeroRequestId((id) => id + 1)}>
+                        {language === "fr" ? "Réessayer" : "Try again"}
+                      </button>
+                    )}
+                    <Link href="/films">{language === "fr" ? "Explorer les films" : "Browse movies"}</Link>
+                  </div>
+                </>
+              )}
             </div>
           )}
         </motion.div>
