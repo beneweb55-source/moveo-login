@@ -589,3 +589,83 @@ QA immersive **22/22** · dev relancé (HTTP 200).
 captures `qa/hat-*`, `qa/_sheet-hat*`.
 
 **Statut : travail NON commité — en attente d'autorisation.**
+
+---
+
+## 13. December Movie Club — « une visite, une porte, un film »
+
+### 13.1 Concept retenu
+
+La grille de24 portes, le panneau latéral et les répétitions d'affiches ont
+été **supprimés**. Remplacés par une seule porte de bois et de laiton, une
+seule alcôve éclairée, un seul film révélé par session de visite — puis un
+état final éditorial après la porte24. Zéro bouton d'entrée : la surprise
+se joue toute seule au chargement, sans jamais bloquer le reste du site.
+
+### 13.2 Persistance (fiable, sans compte)
+
+`components/seasonal/clubReveal.ts` :
+- **localStorage `moveo.club.state`** `{next, history:[{d,id}]}` — progression
+  durable, survit à la fermeture du navigateur ;
+- **sessionStorage `moveo.club.session`** `{v, door}` — marque la session :
+  un refresh (même onglet) ou une navigation interne ne débloque **jamais**
+  une porte supplémentaire ; une session sans marqueur = une visite = **une**
+  seule porte ;
+- plan calculé **une fois par contexte JS** (garde module + microtask) :
+  double effet React StrictMode et remontages sans effet ;
+- plafond24 ; au-delà (ou catalogue épuisé avant24) → état final, **jamais**
+  de redémarrage automatique ;
+- film tiré du pool éligible **hors historique** (jamais de doublon), rebind
+  propre si le catalogue change, `null` si plus rien n'est dispo (aucun film
+  fabriqué) ; stockage indisponible → repli mémoire.
+
+### 13.3 Composition & matière
+
+- **La porte** : bois sombre (dégradés + grain vertical), galandage à la
+  moulure dorée, plaque de laiton gravée (« DÉCEMBRE » + numéro en serif),
+  poignée, dos plus sombre. Ouverture `rotateY(-84°)` sur charnière gauche
+  (battant visible en perspective, jamais de débordement de colonne/mobile),
+  arête libre qui accroche la lumière de l'alcôve.
+- **L'alcôve** : lueur chaude interne (radial screen) + affiche TMDB réelle
+  qui apparaît en fondu-échelle après l'ouverture.
+- **Le billet** : information du film en billet de séance (talon ★, masque
+  d'encoches, bruit papier, bord pointillé) — eyebrow mono ambre, titre en
+  Instrument Serif, méta mono, CTA « Regarder » → `/movie/{id}`.
+- **Progression discrète** : « PORTE 03 · SUR 24 » + filet or pleine largeur.
+- **Porte24** : plaque en halo doré + eyebrow « Dernière porte · ce soir ».
+- **Finale** : porte fermée plaque ★, texte éditorial (« Le club referme ses
+  portes. ») + lien « Tout le programme de fêtes » — pas d'affiches, pas de
+  redémarrage.
+- **Détail végétal** : `FirSprig` (berries off) sous le billet.
+
+### 13.4 Animation & accessibilité
+
+Porte visible fermée ~420 ms → ouverture1,15 s (courbe amortie) → lueur à
+0,3 s → affiche à0,5 s → billet à0,95 s. SFX « paper » unique, garanti par
+le moteur audio (jamais avant un geste, jamais en lecture de film).
+`prefers-reduced-motion` : état final immédiat, transitions neutralisées.
+
+### 13.5 Validation réelle (navigateur, `scripts/_club-shots.ts`)
+
+Scénarios joués et journalisés : visite1 (porte01, film A) · refresh (état +
+film identiques, `next` inchangé) · navigation interne `/films` (état
+inchangé) · visite2 (porte02, film B ≠ A) · visite3 (porte03, film C
+distinct) · porte24 (seed `next:24` → révélation « Klaus », plaque dorée) ·
+finale (seed `next:25` → texte final, aucun billet) · mouvement réduit
+(ouverture instantanée) · mobile390×844. **Zéro erreur JS.**
+
+Captures : `qa/club-{v1,v2,v3,refresh,door24,finale,rm,mobile}.jpg` +
+planches `qa/_sheet-club*.jpg`.
+
+### 13.6 Portes — toutes vertes
+
+`eslint` 0 · `tsc --noEmit` 0 · tests **720/720** · `next build` 0 ·
+QA immersive **22/22** (les2 contrôles club : « une porte s'ouvre, un film
+révélé » + « refresh sans nouvelle porte ») · dev relancé (HTTP 200).
+
+### 13.7 Fichiers touchés
+
+`components/home/DecemberClub.tsx` (réécrit), `components/seasonal/clubReveal.ts`
+(nouveau), `app/globals.css` (bloc club remplacé), `scripts/qa-immersive.ts`
++ `scripts/qa-immersive-shots.ts` (contrôles adaptés),
+`scripts/_club-shots.ts` (nouveau), captures `qa/club-*`, `qa/_sheet-club*`.

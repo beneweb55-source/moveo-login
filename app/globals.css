@@ -3287,251 +3287,352 @@ html.is-seasonal .mv-footer h2::before {
   line-height: 1.65;
   color: var(--muted, #9b968f);
 }
-.mv-club-body {
+/* --- December Movie Club : une porte, un film, une surprise --- */
+.mv-stage {
   display: grid;
-  gap: 26px;
+  gap: clamp(1.6rem, 4vw, 3.2rem);
   grid-template-columns: 1fr;
+  align-items: center;
+  margin-top: clamp(1.8rem, 3.5vw, 2.6rem);
 }
 @media (min-width: 940px) {
-  .mv-club-body {
-    grid-template-columns: 1.45fr 0.9fr;
-    align-items: start;
-  }
-  .mv-club-panel {
-    position: sticky;
-    top: 96px;
+  .mv-stage {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 }
-.mv-club-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (max-width: 900px) {
-  .mv-club-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-@media (max-width: 420px) {
-  .mv-club-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 7px;
-  }
-}
-.mv-door {
+.mv-reveal {
   position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 3 / 4;
-  padding: 0;
-  border: 1px solid rgba(232, 163, 61, 0.3);
-  border-radius: 9px;
-  background: #14100f;
-  cursor: pointer;
+  width: min(64vw, 264px);
+  aspect-ratio: 264 / 372;
+  margin-inline: auto;
+  perspective: 1500px;
+}
+@media (min-width: 940px) {
+  .mv-reveal {
+    margin-inline: 0;
+  }
+}
+
+/* Alcôve : l'intérieur chaud derrière la porte */
+.mv-alcove {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  perspective: 520px;
-  transition: border-color 0.25s var(--ease, ease), box-shadow 0.25s var(--ease, ease);
-  /* Ticket de cinéma : deux encoches perforées sur la ligne de déchirure. */
-  -webkit-mask-image:
-    radial-gradient(circle 8px at 0% 58%, transparent 96%, #000 100%),
-    radial-gradient(circle 8px at 100% 58%, transparent 96%, #000 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    radial-gradient(circle 8px at 0% 58%, transparent 96%, #000 100%),
-    radial-gradient(circle 8px at 100% 58%, transparent 96%, #000 100%);
-  mask-composite: intersect;
+  border-radius: 7px;
+  background: #0c0a09;
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 163, 61, 0.22),
+    inset 0 0 44px rgba(0, 0, 0, 0.65);
 }
-.mv-door:focus-visible {
-  outline: 2px solid #e8a33d;
-  outline-offset: 2px;
-}
-.mv-door-back {
-  position: absolute;
-  inset: 0;
+.mv-alcove-poster {
   z-index: 0;
-  background: #0d0d10;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.045);
+  transition: opacity 0.7s ease 0.5s, transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.5s;
 }
-.mv-door-back::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(10, 10, 11, 0.15), rgba(10, 10, 11, 0.55));
+.mv-stage.is-open .mv-alcove-poster {
+  opacity: 1;
+  transform: none;
 }
-.mv-door-face {
+.mv-alcove-glow {
   position: absolute;
   inset: 0;
   z-index: 1;
+  background: radial-gradient(
+    115% 85% at 50% 26%,
+    rgba(255, 214, 140, 0.3),
+    rgba(232, 163, 61, 0.1) 52%,
+    transparent 74%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 0.85s ease 0.3s;
+  pointer-events: none;
+}
+.mv-stage.is-open .mv-alcove-glow {
+  opacity: 1;
+}
+
+/* La porte : bois sombre, moulure, plaque de laiton */
+.mv-door {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transition: transform 1.15s cubic-bezier(0.62, 0.02, 0.2, 1);
+}
+.mv-stage.is-open .mv-door {
+  /* -84° : le battant reste visible en perspective (panneau ouvert devant
+     le bord gauche de l'alcôve), sans jamais déborder de la colonne. */
+  transform: rotateY(-84deg);
+}
+.mv-stage.is-finale .mv-door {
+  transform: none;
+}
+.mv-stage.is-finale.is-open .mv-door {
+  transform: none;
+}
+.mv-door-front,
+.mv-door-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.mv-door-front {
+  background-image:
+    repeating-linear-gradient(
+      92deg,
+      rgba(0, 0, 0, 0.18) 0 2px,
+      rgba(255, 255, 255, 0.025) 2px 4px,
+      transparent 4px 9px
+    ),
+    linear-gradient(96deg, #3d2a18 0%, #2e1f11 46%, #251708 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 163, 61, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset -10px 0 18px rgba(0, 0, 0, 0.35),
+    0 16px 34px rgba(0, 0, 0, 0.5);
+}
+/* Arête libre du battant ouvert : la lumière de l'alcôve accroche le bois. */
+.mv-door-front::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background: linear-gradient(90deg, rgba(232, 163, 61, 0), rgba(232, 163, 61, 0.6));
+  opacity: 0;
+  transition: opacity 0.8s ease 0.55s;
+  pointer-events: none;
+}
+.mv-stage.is-open .mv-door-front::after {
+  opacity: 1;
+}
+.mv-door-front::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border: 1px solid rgba(232, 163, 61, 0.32);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 3px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+.mv-door-plate {
+  position: absolute;
+  left: 50%;
+  top: 33%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 3px;
-  padding-bottom: 34%;
-  border-radius: 8px;
-  background: linear-gradient(165deg, #2c1318, #170c0f 72%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  transform-origin: left center;
-  transition: transform 0.62s cubic-bezier(0.4, 0.05, 0.2, 1),
-    background 0.3s var(--ease, ease);
+  min-width: 78px;
+  padding: 8px 12px 9px;
+  border-radius: 5px;
+  background: linear-gradient(165deg, #eccf87 0%, #c19a4e 48%, #8d6a2c 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.32),
+    0 4px 10px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.6s ease;
 }
-.mv-door-face::after {
-  content: "";
-  position: absolute;
-  left: 7px;
-  right: 7px;
-  top: 58%;
-  height: 1px;
-  background: repeating-linear-gradient(
-    90deg,
-    rgba(242, 239, 233, 0.32) 0 4px,
-    transparent 4px 9px
-  );
+.mv-stage.is-last .mv-door-plate {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.32),
+    0 0 20px rgba(232, 163, 61, 0.55),
+    0 4px 10px rgba(0, 0, 0, 0.5);
 }
-.mv-door-micro {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(58% + 7px);
-  text-align: center;
+.mv-door-plate em {
   font-family: var(--font-mono);
-  font-size: 0.4rem;
-  letter-spacing: 0.24em;
+  font-style: normal;
+  font-size: 0.5rem;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: rgba(242, 239, 233, 0.42);
+  color: rgba(43, 30, 12, 0.85);
 }
-.mv-door.is-locked .mv-door-micro {
-  color: rgba(238, 242, 248, 0.3);
-}
-.mv-door-num {
+.mv-door-plate strong {
   font-family: var(--font-display);
-  font-size: clamp(1.2rem, 2.4vw, 1.7rem);
-  line-height: 1;
-  color: #f2ce8c;
+  font-size: 1.75rem;
+  line-height: 0.9;
+  color: #2b1e0c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
 }
-.mv-door-today {
-  font-family: var(--font-mono);
-  font-size: 0.46rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: rgba(242, 239, 233, 0.75);
+.mv-stage.is-finale .mv-door-plate strong {
+  font-size: 1.35rem;
 }
-.mv-door.is-today {
-  border-color: #e8a33d;
-  animation: mv-door-pulse 2.6s ease-in-out infinite;
+.mv-door-knob {
+  position: absolute;
+  right: 9%;
+  top: 52%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #f2daa0, #a8802f 72%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55), inset 0 -1px 2px rgba(0, 0, 0, 0.35);
 }
-@keyframes mv-door-pulse {
-  0%,
-  100% {
-    box-shadow: inset 0 0 0 1px rgba(232, 163, 61, 0.35),
-      inset 0 0 16px rgba(232, 163, 61, 0.12);
-  }
-  50% {
-    box-shadow: inset 0 0 0 1px rgba(232, 163, 61, 0.8),
-      inset 0 0 26px rgba(232, 163, 61, 0.3);
-  }
+.mv-door-back {
+  transform: rotateY(180deg);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.5), transparent 34%),
+    linear-gradient(100deg, #241810, #1a110a);
+  box-shadow: inset 0 0 34px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(232, 163, 61, 0.12);
 }
-.mv-door.is-seen:not(.is-selected) .mv-door-face {
-  background: linear-gradient(165deg, rgba(44, 19, 24, 0.6), rgba(23, 12, 15, 0.78));
-}
-.mv-door.is-seen:not(.is-selected) .mv-door-num {
-  font-size: clamp(0.95rem, 1.8vw, 1.25rem);
-  color: rgba(242, 206, 140, 0.85);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
-}
-.mv-door.is-selected .mv-door-face {
-  transform: rotateY(-112deg);
-  background: linear-gradient(165deg, #35161c, #1b0d11 72%);
-}
-.mv-door.is-locked {
-  cursor: default;
-  border-color: rgba(238, 242, 248, 0.16);
-  animation: none;
-}
-.mv-door.is-locked .mv-door-face {
-  background: linear-gradient(165deg, rgba(31, 37, 47, 0.94), rgba(15, 19, 27, 0.97));
-  box-shadow: inset 0 1px 0 rgba(238, 242, 248, 0.1);
-}
-.mv-door.is-locked .mv-door-num {
-  color: rgba(238, 242, 248, 0.55);
-}
-.mv-door-lock {
-  display: grid;
-  place-items: center;
-  opacity: 0.85;
-}
-.mv-door:hover:not(.is-locked):not(.is-selected) {
-  border-color: rgba(232, 163, 61, 0.75);
-}
-.mv-club-panel {
-  background: linear-gradient(165deg, rgba(29, 29, 36, 0.72), rgba(18, 18, 22, 0.88));
-  border: 1px solid rgba(242, 239, 233, 0.12);
-  border-radius: 14px;
-  padding: 18px;
-  min-height: 230px;
-  display: flex;
-  align-items: center;
-}
-.mv-club-hint {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  line-height: 1.7;
-  letter-spacing: 0.06em;
-  color: rgba(242, 239, 233, 0.5);
-}
-.mv-club-card {
-  display: flex;
-  gap: 16px;
-  width: 100%;
-  animation: mv-club-card-in 0.5s var(--ease, ease) both;
-}
-@keyframes mv-club-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.mv-club-poster {
+
+/* Colonne info : progression discrète + billet de séance */
+.mv-club-info {
   position: relative;
-  width: 130px;
-  flex: 0 0 auto;
-  aspect-ratio: 2 / 3;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
-}
-@media (min-width: 940px) {
-  .mv-club-poster {
-    width: 160px;
-  }
-}
-.mv-club-cardinfo {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 14px;
   min-width: 0;
 }
-.mv-club-cardinfo h3 {
+@media (max-width: 939px) {
+  .mv-club-info {
+    align-items: center;
+  }
+}
+.mv-club-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: min(100%, 430px);
+}
+.mv-club-progress span {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(232, 163, 61, 0.9);
+}
+.mv-club-progress i {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: rgba(242, 239, 233, 0.14);
+}
+.mv-club-progress i b {
+  position: absolute;
+  left: 0;
+  top: -0.5px;
+  bottom: -0.5px;
+  background: linear-gradient(90deg, #b98d3f, #e8a33d);
+}
+.mv-club-ticket {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: min(100%, 430px);
+  overflow: hidden;
+  border: 1px dashed rgba(242, 239, 233, 0.38);
+  border-radius: 10px;
+  background:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='70' height='70'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='70' height='70' filter='url(%23n)' opacity='0.3'/></svg>"),
+    linear-gradient(160deg, rgba(246, 241, 232, 0.09), rgba(246, 241, 232, 0.035));
+  background-blend-mode: overlay, normal;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.22),
+    0 14px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image:
+    radial-gradient(circle 7px at 38px 0, transparent 96%, #000 100%),
+    radial-gradient(circle 7px at 38px 100%, transparent 96%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle 7px at 38px 0, transparent 96%, #000 100%),
+    radial-gradient(circle 7px at 38px 100%, transparent 96%, #000 100%);
+  mask-composite: intersect;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.65s ease 0.95s, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.95s;
+}
+.mv-stage.is-open .mv-club-ticket {
+  opacity: 1;
+  transform: none;
+}
+.mv-club-ticket-stub {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  flex: none;
+  border-right: 1px dashed rgba(242, 239, 233, 0.35);
+  background: linear-gradient(180deg, rgba(229, 9, 20, 0.24), rgba(156, 6, 14, 0.18));
+  font-size: 0.8rem;
+  color: #f2ce8c;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 0 8px rgba(232, 163, 61, 0.45);
+}
+.mv-club-ticket-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 15px 20px 16px;
+}
+.mv-club-ticket-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(232, 163, 61, 0.9);
+}
+.mv-club-ticket-body h3 {
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.4vw, 1.8rem);
-  font-weight: 400;
-  line-height: 1.1;
+  font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+  line-height: 1.08;
+  color: var(--text);
 }
 .mv-club-meta {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  color: var(--muted, #9b968f);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
 }
-.mv-club-cardinfo .mv-btn {
-  margin-top: 6px;
+.mv-club-ticket-body .mv-btn {
+  margin-top: 7px;
+}
+
+/* État final : le calendrier achevé, sans redémarrage */
+.mv-club-finale {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(100%, 470px);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.7s ease 0.4s, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.4s;
+}
+.mv-stage.is-open .mv-club-finale {
+  opacity: 1;
+  transform: none;
+}
+.mv-club-finale h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  line-height: 1.05;
+  color: var(--text);
+}
+.mv-club-finale p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+.mv-club-fir {
+  width: clamp(120px, 16vw, 168px);
+  height: auto;
+  margin-top: 4px;
+  opacity: 0.9;
 }
 
 /* --- Interactions décoratives : pincement d'ornement, vague de guirlande --- */
@@ -3727,12 +3828,13 @@ html.is-seasonal .mv-footer h2::before {
     opacity: 0.7;
   }
   .mv-door,
-  .mv-door-face,
-  .mv-door.is-today,
+  .mv-alcove-poster,
+  .mv-alcove-glow,
+  .mv-club-ticket,
+  .mv-club-finale,
   .mv-mg-lid,
   .mv-mg-seal,
-  .mv-mg-ticket,
-  .mv-club-card {
+  .mv-mg-ticket {
     animation: none !important;
     transition: none !important;
   }

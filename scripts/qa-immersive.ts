@@ -142,19 +142,28 @@ async function runAllowed(browser: any) {
   await page.waitForTimeout(700);
   ok("cadeau de minuit → billet affiché", (await page.locator(".mv-mg-ticket").count()) === 1);
 
-  // 11. Calendrier du club : porte du jour.
-  await page.locator(".mv-door.is-today").scrollIntoViewIfNeeded();
-  await page.locator(".mv-door.is-today").click();
-  await page.waitForTimeout(700);
-  const cardShown = (await page.locator(".mv-club-card h3").count()) === 1;
-  const doorSelected = (await page.locator(".mv-door.is-today.is-selected").count()) === 1;
-  ok("porte du jour → film révélé", cardShown && doorSelected);
-  // porte verrouillée inerte
-  const lockedCount = await page.locator(".mv-door.is-locked").count();
-  if (lockedCount > 0) {
-    const disabled = await page.locator(".mv-door.is-locked").first().isDisabled();
-    ok("portes à venir verrouillées", disabled);
-  }
+  // 11. December Movie Club : une visite → une porte, un film.
+  await page.locator(".mv-stage").scrollIntoViewIfNeeded();
+  await page
+    .waitForFunction(() => document.querySelector(".mv-stage.is-open") !== null, null, { timeout: 9000 })
+    .catch(() => {});
+  await page.waitForTimeout(2300); // fin de l'ouverture + billet
+  const filmShown = (await page.locator(".mv-club-ticket h3").count()) === 1;
+  const doorOpened = (await page.locator(".mv-stage.is-open .mv-door").count()) === 1;
+  ok("club : une porte s'ouvre, un film révélé", filmShown && doorOpened);
+  // refresh → aucune porte supplémentaire, même film
+  const beforeState = await page.evaluate("localStorage.getItem('moveo.club.state')");
+  const beforeTitle = (await page.locator(".mv-club-ticket h3").first().textContent().catch(() => null)) ?? "";
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForSelector(".mv-club-ticket h3", { timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(900);
+  const afterState = await page.evaluate("localStorage.getItem('moveo.club.state')");
+  const afterTitle = (await page.locator(".mv-club-ticket h3").first().textContent().catch(() => null)) ?? "";
+  ok(
+    "club : refresh sans nouvelle porte",
+    beforeState === afterState && beforeTitle === afterTitle && !!afterTitle,
+    `${beforeState} → ${afterState}`,
+  );
 
   const realErrors = errors.filter(
     (e) => !/Failed to fetch|NetworkError|401|500|sibnet|youtube|TMDB/i.test(e),
