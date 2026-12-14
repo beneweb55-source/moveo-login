@@ -12,8 +12,8 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
  *  - `drift` : flocons moyens doux, chute lente, balancement large ;
  *  - `speck` : fines poussières crispées, chute vivante, une partie d'entre
  *              elles réchauffée par la lumière de l'enseigne (teinte ambre).
- * Alpha global très bas : la neige vit en périphérie, le catalogue reste
- * protagoniste. `prefers-reduced-motion` → une seule image figée.
+ * Neige visible mais jamais envahissante : la neige vit en périphérie, le
+ * catalogue reste protagoniste. `prefers-reduced-motion` → une seule image figée.
  */
 
 const subscribeSeasonal = (onChange: () => void) => {
@@ -102,7 +102,7 @@ export default function Snowfall() {
           swayAmp: 2 + Math.random() * 3,
           swayFreq: 0.00018 + Math.random() * 0.0002,
           phase: Math.random() * Math.PI * 2,
-          o: 0.05 + Math.random() * 0.045,
+          o: 0.06 + Math.random() * 0.06,
           warm: false,
         };
       }
@@ -117,7 +117,7 @@ export default function Snowfall() {
           swayAmp: 3 + Math.random() * 5,
           swayFreq: 0.0004 + Math.random() * 0.0004,
           phase: Math.random() * Math.PI * 2,
-          o: 0.07 + Math.random() * 0.07,
+          o: 0.12 + Math.random() * 0.1,
           warm: false,
         };
       }
@@ -131,7 +131,7 @@ export default function Snowfall() {
         swayAmp: 2 + Math.random() * 4,
         swayFreq: 0.0006 + Math.random() * 0.0007,
         phase: Math.random() * Math.PI * 2,
-        o: 0.16 + Math.random() * 0.2,
+        o: 0.28 + Math.random() * 0.24,
         warm,
       };
     };
@@ -140,9 +140,9 @@ export default function Snowfall() {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
       const mobile = w < 700;
-      const pane = mobile ? 2 : 4;
-      const drift = mobile ? 4 : 6;
-      const speck = mobile ? 8 : 13;
+      const pane = mobile ? 3 : 7;
+      const drift = mobile ? 9 : 16;
+      const speck = mobile ? 20 : 40;
       flakes = [
         ...Array.from({ length: pane }, () => makeFlake("pane")),
         ...Array.from({ length: drift }, () => makeFlake("drift")),

@@ -38,6 +38,7 @@ export default function CatalogPageIntro({ kind }: { kind: CatalogKind }) {
   const Icon = icons[kind];
   return (
     <section className="mv-catalog-intro" aria-labelledby="catalog-title">
+      <div className="mv-stars" aria-hidden="true" />
       <div className="mv-catalog-intro-inner">
         <div className="mv-catalog-breadcrumb">
           <Link href="/">MOVEO</Link>

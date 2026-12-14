@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { useLanguage } from "@/context/LanguageContext";
-import { FirSprig } from "@/components/seasonal/Deco";
+import { SnowEdge, FirSprig, GarlandLights } from "@/components/seasonal/Deco";
 import MidnightGift from "@/components/seasonal/MidnightGift";
 
 /**
@@ -32,9 +32,12 @@ const Footer = () => {
 
   return (
     <footer className="mv-footer">
+      {/* Corniche de neige de saison (auto-désactivée hors is-seasonal) */}
+      <SnowEdge />
       <div className="mv-footer-inner">
         <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
           <div className="max-w-md">
+            <div className="mv-garland" aria-hidden="true"><GarlandLights /></div>
             <Link href="/" className="inline-flex items-center gap-2 transition-opacity hover:opacity-80">
               <Logo />
             </Link>

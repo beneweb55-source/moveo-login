@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import MovieCard from "@/components/MovieCard";
 import { useLanguage } from "@/context/LanguageContext";
-import { FirSprig, TicketStub } from "@/components/seasonal/Deco";
+import { SnowEdge, ReelOrnament, FirSprig, TicketStub, GiftBow } from "@/components/seasonal/Deco";
 import { useChristmasCatalog } from "@/components/seasonal/useChristmasCatalog";
 
 /**
@@ -110,6 +110,8 @@ const SeasonalNoel = () => {
 
   return (
     <section className="mv-seasonal-band" aria-label={isFr ? "La séance de minuit" : "The midnight screening"}>
+      <SnowEdge />
+      <ReelOrnament />
 
       <div className="mv-band-motes" aria-hidden="true">
         {[
@@ -182,6 +184,7 @@ const SeasonalNoel = () => {
           <div className="grid gap-6 md:gap-8 md:grid-cols-3">
             {midnight.map((m, i) => (
               <article key={m.id} className="mv-seance mv-gift">
+                <GiftBow className="mv-seancebow" />
                 <div className="mv-gift-tag" aria-hidden="true">
                   <span className="mv-gift-string" />
                   <span className="mv-gift-tagbody">

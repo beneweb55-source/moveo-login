@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Compass, Film, Clapperboard, Sparkles, Heart, Globe2, CalendarDays } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { FilmStripLights } from "@/components/seasonal/Deco";
 
 const destinations = [
   { href: "/explore/movie", icon: Compass, label: { fr: "Explorer", en: "Explore" } },
@@ -26,6 +27,7 @@ export default function DiscoveryRail() {
 
   return (
     <nav className="moveo-programme" aria-label={isFrench ? "Programme du jour" : "Today's programme"}>
+      <FilmStripLights />
       <div className="moveo-programme-inner">
         <span className="moveo-programme-label">{isFrench ? "Le programme" : "The programme"}</span>
         {destinations.map(({ href, icon: Icon, label }) => (

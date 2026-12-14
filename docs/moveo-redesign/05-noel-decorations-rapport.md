@@ -697,3 +697,43 @@ révélé » + « refresh sans nouvelle porte ») · dev relancé (HTTP 200).
 eslint 0 · tsc 0 · tests 720/720 · build 0 · qa-immersive 22/22 (TOUS LES TESTS PASSENT).
 
 **Changement :** `components/HeroBanner.tsx` (label, meta, synopsis court, fallbacks), `app/globals.css` (titre, clamp synopsis, meta, ligne de chargement), `scripts/_hero-shots.ts` (audit + captures). Non push — en attente de validation.
+
+---
+
+## 15. Retour complet des décorations (neige, flocons, ornements, guirlande)
+
+La phase 5 avait allégé le décor (« la lumière comme matière ») en retirant
+plusieurs pièces. Demande explicite : **remettre toutes les décorations**,
+sans pour autant défaire la DA actuelle.
+
+### Restauré (composants + CSS + montages)
+| Pièce | Où |
+|---|---|
+| `<HangingOrnaments>` — 5 ornements suspendus (verre, laiton, étoile, cloche, bauble), interaction « pincement » + sfx discret | hero |
+| `<FrostCorner className="mv-frost-hero">` | coin haut-gauche du hero |
+| `<SnowEdge>` — corniche de neige festonnée | CTA, pied de page, bande « Séance de minuit » |
+| `<GarlandLights>` + `.mv-garland` — chaînette + ampoules verre/laiton (interaction « vague ») | colonne logo du pied de page |
+| `<FilmStripLights>` — pellicule photo + ampoules | nav « Le programme » |
+| `<ReelOrnament>` — bobine de film | bande « Séance de minuit » |
+| `<GiftBow>` — ruban satin | cartes seance, cadeau de minuit |
+| champ d'étoiles `.mv-stars` + étoiles du voile hero (`html.is-seasonal .moveo-hero-veil::after`) | CTA, intro catalogue, hero |
+| CSS associé (keyframes mv-sway/mv-pool/mv-pluck/mv-gar-wave/mv-twinkle…, breakpoints, `prefers-reduced-motion`) | globals.css |
+
+### Neige renforcée
+`Snowfall.tsx` : densité ×2,5 (desktop pane7 / drift16 / speck40 ; mobile 3/9/20),
+alpha remontés (pane .06–.12, drift .12–.22, speck .28–.52) — la neige se **voit**
+sans couvrir le catalogue. `prefers-reduced-motion` → image figée inchangée.
+
+### Garde-fous préservés
+- Tout reste conditionné à `is-seasonal` (1 déc. → 6 jan. ou MOVEO_SEASONAL) ;
+- aucune réintroduction d'emoji/clipart (SVG originaux) ;
+- la hiérarchie « moins de texte » du hero (§14) est intacte : les ornements
+  vivent dans le champ sombre droit, jamais sur le titre ;
+- zéro bouton d'entrée, aucune sonnerie permanente (le pincement d'ornement
+  émet un `tick` discret uniquement au clic).
+
+### Portes
+eslint 0 · tsc 0 · tests 720/720 · build 0 · qa-immersive 22/22 ·
+inventaire DOM : snow ✓ frostPane ✓ frost×2 ✓ fir×3 ✓ tickets×8 ✓ band ✓ club ✓
+(`pageerrors: none`), captures `qa/deco-home.jpg`, `deco-mid.jpg`,
+`deco-footer.jpg`, `deco-mobile.jpg`.
