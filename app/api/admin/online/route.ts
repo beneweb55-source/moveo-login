@@ -29,7 +29,7 @@ const REAP_INTERVAL_MS = 60_000;
 let lastReapAt = 0;
 
 export async function GET() {
-  const adminUser = await checkAdminAccess('access_admin_panel');
+  const adminUser = await checkAdminAccess('view_stats');
   if (!adminUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   try {

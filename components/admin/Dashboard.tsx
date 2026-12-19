@@ -2,347 +2,91 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Image from 'next/image';
-import { Users, Clock, Film, UserPlus, Activity, Eye, RefreshCw, ShieldAlert, AlertTriangle } from 'lucide-react';
-import { RANKS } from '@/utils/ranks';
+import { Activity, Clock3, Film, Users, UserRound, Globe2, Radio, RefreshCw, AlertTriangle, ShieldAlert } from 'lucide-react';
+import { formatWatchTime } from '@/utils/formatDuration';
 import { useLanguage } from '@/context/LanguageContext';
-import { formatSignedWatchTime, formatWatchTime } from '@/utils/formatDuration';
 
-/**
- * The shape `GET /api/admin/stats` returns, checked before it is rendered.
- *
- * WHY THE CHECK AND NOT `data as any`. The component used to store whatever came
- * back and read fields off it, so the day a field is renamed on the server the
- * card prints `undefined` — a displayed value that is not a value, quietly, with
- * no error anywhere. This is not hypothetical: the same change that renames
- * `totalMoviesWatched` to `totalTitlesWatched` is the one adding this check,
- * precisely because the two sides are only connected by a string.
- *
- * A payload that fails the check is an ERROR STATE, not an empty dashboard. The
- * alternative — defaulting each field to 0 — would render a screen full of zeros
- * that looks like "nobody has watched anything", which is the confident wrong
- * answer §3 forbids.
- */
-type StatsPayload = {
-  totalUsers: number;
-  totalWatchTime: number;
-  adjustedWatchTime: number;
-  totalTitlesWatched: number;
-  topTitles: Array<{
-    media_id: number;
-    media_type: string;
-    total_minutes: number;
-    viewer_count: number;
-    title: string;
-    poster_path: string | null;
-    overview: string;
-  }>;
-  newUsersThisWeek: number;
-  usersByRank: Record<string, number>;
-};
-
-/**
- * Whether one row of the most-watched list carries numbers this card can print.
- *
- * WHY THE ROWS ARE CHECKED AND NOT ONLY THE ARRAY. `Array.isArray` was the whole
- * of the old check, and it accepted the payload that produced the defect this
- * guard now closes: rows whose `total_minutes` were STRINGS, because Postgres
- * returns `bigint` for a `SUM` and the driver renders `bigint` as text. The card
- * then printed "0min" beside real totals — a wrong number, displayed with no
- * error, on the strength of a check that had said the payload was fine.
- *
- * The route converts those two fields now, so this is the second lock on the same
- * door. It is worth a second lock because the failure it catches is silent by
- * construction: if the conversion is ever lost, the honest outcome is this card
- * saying it cannot show the page, not this card inventing a zero.
- */
-const isTopTitleRow = (value: unknown): boolean => {
-  if (!value || typeof value !== 'object') return false;
-  const row = value as Record<string, unknown>;
-  return (
-    typeof row.media_type === 'string' &&
-    typeof row.total_minutes === 'number' &&
-    Number.isFinite(row.total_minutes) &&
-    typeof row.viewer_count === 'number' &&
-    Number.isFinite(row.viewer_count)
-  );
-};
-
-const isStatsPayload = (value: unknown): value is StatsPayload => {
-  if (!value || typeof value !== 'object') return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.totalUsers === 'number' &&
-    typeof candidate.totalWatchTime === 'number' &&
-    typeof candidate.adjustedWatchTime === 'number' &&
-    typeof candidate.totalTitlesWatched === 'number' &&
-    typeof candidate.newUsersThisWeek === 'number' &&
-    Array.isArray(candidate.topTitles) &&
-    candidate.topTitles.every(isTopTitleRow) &&
-    !!candidate.usersByRank &&
-    typeof candidate.usersByRank === 'object'
-  );
-};
-
-/**
- * What went wrong, in the two kinds that need different words.
- *
- * `forbidden` is a 401/403: the request was understood and refused, and trying
- * again will be refused again — the admin needs to know it is a permission, not
- * a glitch. `unavailable` is everything else (5xx, a dropped connection, a
- * payload that did not match): the server did not answer correctly, and retrying
- * is exactly what might work.
- *
- * Both used to render as the same generic `t.admin.error`, so an admin whose role
- * lacked `view_stats` saw a screen that looked like a crash.
- */
-type StatsError = 'forbidden' | 'unavailable';
+type Title = { media_id: number; media_type: string; total_minutes: number; viewer_count: number; title: string; poster_path: string | null; overview: string };
+type Stats = { totalUsers: number; totalWatchTime: number; adjustedWatchTime: number; totalTitlesWatched: number; topTitles: Title[]; newUsersThisWeek: number; usersByRank: Record<string, number> };
+type Presence = { totalOnline: number; registeredCount: number; anonymousCount: number; registeredUsers: any[]; anonymousUsers: any[] };
 
 export default function Dashboard() {
   const { t } = useLanguage();
-  const [stats, setStats] = useState<StatsPayload | null>(null);
-  const [error, setError] = useState<StatsError | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [presence, setPresence] = useState<Presence | null>(null);
+  const [error, setError] = useState<'forbidden' | 'unavailable' | null>(null);
+  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+  const [retry, setRetry] = useState(0);
 
-  // Bumping this re-runs the effect below. It is a plain counter rather than a
-  // "reload" boolean because two retries in a row must both run: a boolean
-  // toggled to the same value is not a change and the effect would not re-run.
-  const [attempt, setAttempt] = useState(0);
+  const loadStats = useCallback(async () => {
+    try {
+      const response = await fetch('/api/admin/stats');
+      if (response.status === 401 || response.status === 403) { setError('forbidden'); return; }
+      if (!response.ok) throw new Error('Stats unavailable');
+      const data = await response.json();
+      if (typeof data.totalUsers !== 'number' || !Array.isArray(data.topTitles)) throw new Error('Invalid stats');
+      setStats(data); setError(null);
+    } catch { setError('unavailable'); }
+  }, []);
 
   useEffect(() => {
-    // A response that lands after this effect was torn down must not set state:
-    // the retry button makes overlapping requests possible, and without this the
-    // SLOWER of two answers wins, which is how a stale error overwrites a fresh
-    // success.
-    let cancelled = false;
-
-    const fetchStats = async () => {
-      setLoading(true);
-      setError(null);
+    let disposed = false;
+    const pollPresence = async () => {
       try {
-        const res = await fetch('/api/admin/stats');
-        if (cancelled) return;
-
-        if (res.status === 401 || res.status === 403) {
-          setStats(null);
-          setError('forbidden');
-          return;
-        }
-        if (!res.ok) {
-          setStats(null);
-          setError('unavailable');
-          return;
-        }
-
-        const data = await res.json();
-        if (cancelled) return;
-
-        if (!isStatsPayload(data)) {
-          // Worth a log line: this is the signal that the route and this
-          // component have drifted apart.
-          console.error('[admin/dashboard] unexpected /api/admin/stats payload', data);
-          setStats(null);
-          setError('unavailable');
-          return;
-        }
-
-        setStats(data);
-      } catch (fetchError) {
-        if (cancelled) return;
-        console.error('Failed to fetch stats', fetchError);
-        setStats(null);
-        setError('unavailable');
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+        const response = await fetch('/api/admin/online', { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!disposed) { setPresence(data); setUpdatedAt(new Date()); }
+      } catch { /* Keep the last known values; the timestamp signals their age. */ }
     };
+    void loadStats(); void pollPresence();
+    const liveTimer = window.setInterval(pollPresence, 10_000);
+    const statsTimer = window.setInterval(loadStats, 60_000);
+    return () => { disposed = true; window.clearInterval(liveTimer); window.clearInterval(statsTimer); };
+  }, [loadStats, retry]);
 
-    fetchStats();
-    return () => {
-      cancelled = true;
-    };
-  }, [attempt]);
+  const people = [...(presence?.registeredUsers ?? []).map((u) => ({ ...u, guest: false })), ...(presence?.anonymousUsers ?? []).map((u) => ({ ...u, guest: true }))]
+    .sort((a, b) => new Date(b.last_ping).getTime() - new Date(a.last_ping).getTime());
 
-  const retry = useCallback(() => setAttempt((previous) => previous + 1), []);
+  if (error === 'forbidden') return <div className="rounded-2xl border border-amber-400/20 bg-[#11151b] p-7 text-amber-200"><ShieldAlert className="mb-3"/><h2 className="font-semibold">{t.admin.unauthorized}</h2><p className="mt-1 text-sm text-white/60">{t.admin.dashboardPermissionDenied}</p></div>;
+  if (error === 'unavailable' && !stats) return <div className="rounded-2xl border border-white/10 bg-[#11151b] p-7"><AlertTriangle className="mb-3 text-amber-400"/><p className="text-white">{t.admin.statsUnavailable}</p><button onClick={() => setRetry(v => v + 1)} className="mt-4 flex items-center gap-2 rounded-lg bg-white/10 px-4 py-2 text-sm text-white"><RefreshCw size={15}/>{t.admin.retry}</button></div>;
 
-  // ─── THE STATES, AND THEY ARE DISTINCT ────────────────────────────────────
-  //
-  // Loading, refused, broken. The old code had one: `if (!stats)` rendered the
-  // generic error, which conflated "the request is still in flight" with "you
-  // are not allowed" with "the database is down".
-  if (loading) return <div className="text-zinc-400">{t.admin.loading}</div>;
+  const cards = [
+    { label: 'En ligne maintenant', value: presence?.totalOnline ?? '—', note: 'Actualisation toutes les 10 s', Icon: Radio, accent: 'text-emerald-300', live: true },
+    { label: 'Comptes connectés', value: presence?.registeredCount ?? '—', note: `${presence?.anonymousCount ?? '—'} visiteurs`, Icon: Users, accent: 'text-sky-300' },
+    { label: 'Comptes Moveo', value: stats?.totalUsers.toLocaleString() ?? '—', note: `+${stats?.newUsersThisWeek ?? '—'} cette semaine`, Icon: UserRound, accent: 'text-violet-300' },
+    { label: 'Temps de visionnage', value: stats ? formatWatchTime(stats.totalWatchTime) : '—', note: `${stats?.totalTitlesWatched.toLocaleString() ?? '—'} titres vus`, Icon: Clock3, accent: 'text-amber-300' },
+  ];
 
-  if (error === 'forbidden') {
-    return (
-      <div className="bg-[#111] border border-amber-500/20 rounded-xl p-6 sm:p-8 flex items-start gap-4">
-        <ShieldAlert className="w-6 h-6 text-amber-500 shrink-0 mt-0.5" />
-        <div>
-          <h3 className="text-white font-bold mb-1">{t.admin.unauthorized}</h3>
-          <p className="text-sm text-zinc-400">{t.admin.dashboardPermissionDenied}</p>
+  return <main className="space-y-7 text-white">
+    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div><p className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-emerald-300">MOVEo · OVERVIEW</p><h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t.admin.dashboard}</h1><p className="mt-2 text-sm text-white/50">L’essentiel de l’activité, en direct.</p></div>
+      <div className="flex items-center gap-2 self-start rounded-full border border-white/10 bg-white/[.04] px-3 py-2 text-xs text-white/60 sm:self-auto"><span className={`h-2 w-2 rounded-full ${presence ? 'animate-pulse bg-emerald-400' : 'bg-amber-400'}`}/>{presence ? `Mis à jour ${updatedAt?.toLocaleTimeString()}` : 'Connexion en cours'}</div>
+    </header>
+
+    <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {cards.map(({ label, value, note, Icon, accent, live }) => <article key={label} className="group rounded-2xl border border-white/[.08] bg-gradient-to-br from-[#171c25] to-[#11151b] p-5 shadow-lg shadow-black/10 transition hover:border-white/15">
+        <div className="flex items-center justify-between"><span className="text-sm text-white/55">{label}</span><Icon size={18} className={accent}/></div><div className="mt-5 flex items-baseline gap-2"><strong className="text-3xl font-semibold tracking-tight">{value}</strong>{live && presence && <span className="text-[10px] font-medium uppercase tracking-wider text-emerald-300">LIVE</span>}</div><p className="mt-2 text-xs text-white/40">{note}</p>
+      </article>)}
+    </section>
+
+    <section className="grid gap-5 xl:grid-cols-[1.15fr_.85fr]">
+      <article className="overflow-hidden rounded-2xl border border-white/[.08] bg-[#11151b]">
+        <div className="flex items-center justify-between border-b border-white/[.07] px-5 py-4"><div><h2 className="font-semibold">Présence en temps réel</h2><p className="mt-1 text-xs text-white/40">Utilisateurs actifs · activité récente de moins de 2 minutes</p></div><Activity className="text-emerald-300" size={19}/></div>
+        <div className="max-h-[440px] divide-y divide-white/[.05] overflow-y-auto">
+          {people.map((person, i) => <div key={person.session_id ?? `${person.user_id}-${i}`} className="flex items-center gap-3 px-5 py-3.5">
+            {person.guest ? <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/[.06]"><Globe2 size={16} className="text-white/50"/></div> : person.avatar_url ? <Image src={person.avatar_url} width={36} height={36} alt="" className="h-9 w-9 rounded-full object-cover" unoptimized/> : <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky-400/10 text-xs font-semibold text-sky-200">{(person.name || '?').slice(0,1).toUpperCase()}</div>}
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{person.guest ? 'Visiteur' : person.name || 'Compte Moveo'}</p><p className="truncate text-xs text-white/40">{person.guest ? 'Visiteur non connecté' : person.email || person.role_name || 'Membre'}</p>{person.current_movie_title && <p className="mt-1 truncate text-xs text-emerald-200/80">Regarde · {person.current_movie_title}</p>}</div>
+            <span className="shrink-0 text-xs tabular-nums text-white/40">{person.last_ping ? new Date(person.last_ping).toLocaleTimeString() : '—'}</span>
+          </div>)}
+          {people.length === 0 && <div className="px-5 py-12 text-center"><Users className="mx-auto mb-3 text-white/20"/><p className="text-sm text-white/50">{presence ? 'Aucun utilisateur actif pour le moment.' : 'Chargement des connexions…'}</p></div>}
         </div>
-      </div>
-    );
-  }
+      </article>
 
-  if (error === 'unavailable' || !stats) {
-    return (
-      <div className="bg-[#111] border border-red-500/20 rounded-xl p-6 sm:p-8 flex items-start gap-4">
-        <AlertTriangle className="w-6 h-6 text-red-500 shrink-0 mt-0.5" />
-        <div className="min-w-0">
-          <h3 className="text-white font-bold mb-1">{t.admin.error}</h3>
-          <p className="text-sm text-zinc-400 mb-4">{t.admin.statsUnavailable}</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-sm font-medium text-white transition-colors"
-          >
-            <RefreshCw className="w-4 h-4" />
-            {t.admin.retry}
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const StatCard = ({ title, value, icon: Icon, color, note }: any) => (
-    <div className="bg-[#111] border border-white/10 rounded-xl p-4 sm:p-6 flex items-center gap-4">
-      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shrink-0 ${color}`}>
-        <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-      </div>
-      <div className="min-w-0">
-        <h3 className="text-zinc-400 text-[10px] sm:text-sm font-medium uppercase tracking-wider truncate">{title}</h3>
-        <p className="text-xl sm:text-3xl font-bold text-white truncate">{value}</p>
-        {note && <p className="text-[10px] sm:text-xs text-zinc-500 mt-0.5">{note}</p>}
-      </div>
-    </div>
-  );
-
-  // Shown whenever an adjustment EXISTS — a credit OR a debit.
-  //
-  // The condition used to be `> 0`, and the real database holds a NEGATIVE
-  // adjustment: a debit of several hours. The headline total excludes it, which is
-  // correct — it is not viewing time — and the `> 0` meant the card also said
-  // nothing about it, so the exclusion was invisible in exactly the case a reader
-  // would want to know about. The route's own comment already describes this note
-  // as appearing "when it is not zero"; the code is what disagreed with it.
-  //
-  // A permanent "Manual credits excluded (0min)" would be noise that trains the
-  // reader to skip the line, which is why nothing is shown at zero.
-  //
-  // The SIGNED formatter is required here and is not decoration: with
-  // `formatWatchTime`, which clamps a negative to `0min` on purpose, this note
-  // would read "Manual credits excluded (0min)" over a seven-hour debit — the
-  // silence replaced by a fabricated zero, which is worse than the silence.
-  const creditNote =
-    stats.adjustedWatchTime !== 0
-      ? t.interpolate(t.admin.manualCreditsExcluded, { minutes: formatSignedWatchTime(stats.adjustedWatchTime) })
-      : undefined;
-
-  return (
-    <div className="space-y-6 sm:space-y-8">
-      <div>
-        <h2 className="text-2xl sm:text-3xl font-bold text-white mb-2">{t.admin.dashboard}</h2>
-        <p className="text-sm text-zinc-400">{t.admin.dashboardDescription}</p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <StatCard title={t.admin.totalUsers} value={stats.totalUsers} icon={Users} color="bg-blue-500/20 text-blue-500" />
-        <StatCard title={t.admin.totalWatchTime} value={formatWatchTime(stats.totalWatchTime)} icon={Clock} color="bg-purple-500/20 text-purple-500" note={creditNote} />
-        <StatCard title={t.admin.newUsers} value={stats.newUsersThisWeek} icon={UserPlus} color="bg-emerald-500/20 text-emerald-500" />
-        <StatCard title={t.admin.titlesWatched} value={stats.totalTitlesWatched} icon={Film} color="bg-rose-500/20 text-rose-500" />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-        {/* Most watched titles — films AND series, ordered by minutes */}
-        <div className="bg-[#111] border border-white/10 rounded-xl p-4 sm:p-6">
-          <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-2">
-            <Film className="w-5 h-5 text-rose-500" />
-            {t.admin.topTitles}
-          </h3>
-          <div className="space-y-3 sm:space-y-4">
-            {stats.topTitles.map((entry, index: number) => (
-              <div key={`${entry.media_type}:${entry.media_id}`} className="flex items-center justify-between p-3 sm:p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors">
-                <div className="flex items-center gap-3 sm:gap-4 min-w-0">
-                  <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-rose-500/20 text-rose-500 flex items-center justify-center text-xs sm:text-sm font-bold shrink-0">
-                    {index + 1}
-                  </div>
-                  {entry.poster_path ? (
-                    <div className="relative w-10 h-14 sm:w-12 sm:h-18 shrink-0">
-                      <Image
-                        src={`https://image.tmdb.org/t/p/w92${entry.poster_path}`}
-                        alt={entry.title}
-                        fill
-                        className="object-cover rounded shadow-lg"
-                        referrerPolicy="no-referrer"
-                      />
-                    </div>
-                  ) : (
-                    <div className="w-10 h-14 sm:w-12 sm:h-18 bg-zinc-800 rounded flex items-center justify-center text-[8px] sm:text-[10px] text-zinc-500 text-center p-1 shrink-0">
-                      No Img
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="font-bold text-white text-sm sm:text-lg leading-tight truncate">{entry.title}</p>
-                    <p className="text-[10px] sm:text-xs text-zinc-400 line-clamp-1 sm:line-clamp-2 max-w-md mt-0.5 sm:mt-1 italic">
-                      {entry.overview}
-                    </p>
-                    <p className="text-[10px] sm:text-xs text-rose-400 mt-1 sm:mt-2 flex items-center gap-1 font-medium">
-                       <Eye className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> {entry.viewer_count} {t.admin.peopleWatched}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right shrink-0 ml-2 sm:ml-4">
-                  {/* No `|| 0` on either number: the payload guard has already proved
-                      they are finite numbers, and defaulting a missing value to zero
-                      here is the very pattern that let "0min" be displayed beside a
-                      real total. */}
-                  <p className="font-bold text-white text-sm sm:text-xl">{formatWatchTime(entry.total_minutes)}</p>
-                  <p className="text-[10px] sm:text-xs text-zinc-500">{t.admin.hoursWatched}</p>
-                </div>
-              </div>
-            ))}
-            {stats.topTitles.length === 0 && (
-              <p className="text-zinc-500 italic text-center py-8">{t.admin.noData}.</p>
-            )}
-          </div>
-        </div>
-
-        {/* Users by Rank */}
-        <div className="bg-[#111] border border-white/10 rounded-xl p-4 sm:p-6">
-          <h3 className="text-lg sm:text-xl font-bold text-white mb-6 flex items-center gap-2">
-            <Activity className="w-5 h-5 text-emerald-500" />
-            {t.admin.rankDistribution}
-          </h3>
-          <div className="space-y-3 sm:space-y-4">
-            {Object.entries(stats.usersByRank).map(([rank, count]: [string, any]) => {
-               const rankObj = RANKS.find(r => r.name === rank);
-               if (!rankObj) return null;
-               const RankIcon = rankObj.icon;
-
-               return (
-                <div key={rank} className="flex items-center justify-between p-3 sm:p-4 bg-white/5 rounded-lg hover:bg-white/10 transition-colors">
-                  <div
-                    className="flex items-center gap-2 px-2 sm:px-3 py-1 rounded-full w-fit shadow-sm"
-                    style={{
-                      backgroundColor: `${rankObj.color}1A`,
-                      color: rankObj.color,
-                      boxShadow: `0 0 10px ${rankObj.color}33`
-                    }}
-                  >
-                    <RankIcon className="w-2.5 h-2.5 sm:w-3 sm:h-3" style={{ color: rankObj.color }} />
-                    <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest leading-none">
-                      {rankObj.name}
-                    </span>
-                  </div>
-                  <span className="bg-white/10 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold text-white">{count}</span>
-                </div>
-              );
-            })}
-            {Object.keys(stats.usersByRank).length === 0 && (
-              <p className="text-zinc-500 italic">{t.admin.noData}.</p>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+      <article className="rounded-2xl border border-white/[.08] bg-[#11151b] p-5"><div className="mb-5 flex items-center justify-between"><div><h2 className="font-semibold">Les plus regardés</h2><p className="mt-1 text-xs text-white/40">Tous les formats confondus</p></div><Film className="text-violet-300" size={19}/></div>
+        <div className="space-y-3">{(stats?.topTitles ?? []).map((title, index) => <div key={`${title.media_type}:${title.media_id}`} className="flex items-center gap-3 rounded-xl bg-white/[.03] p-3"><span className="w-5 text-xs text-white/30">{String(index + 1).padStart(2, '0')}</span>{title.poster_path ? <Image src={`https://image.tmdb.org/t/p/w92${title.poster_path}`} width={34} height={48} alt="" className="h-12 w-[34px] rounded object-cover" unoptimized/> : <div className="h-12 w-[34px] rounded bg-white/10"/>}<div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{title.title}</p><p className="mt-1 text-xs text-white/40">{title.viewer_count} spectateurs</p></div><span className="shrink-0 text-xs text-white/60">{formatWatchTime(title.total_minutes)}</span></div>)}{!stats && <div className="py-10 text-center text-sm text-white/40">Chargement des statistiques…</div>}{stats?.topTitles.length === 0 && <div className="py-10 text-center text-sm text-white/40">Aucune donnée de visionnage pour le moment.</div>}</div>
+      </article>
+    </section>
+    {error === 'unavailable' && <p className="text-xs text-amber-300">Les statistiques ne sont pas à jour. Les données de présence continuent de se rafraîchir.</p>}
+  </main>;
 }
