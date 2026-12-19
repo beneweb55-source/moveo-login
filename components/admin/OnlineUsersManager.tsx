@@ -102,7 +102,7 @@ export default function OnlineUsersManager() {
           
           <div className="space-y-4">
             {onlineData?.registeredUsers?.map((user: any) => (
-              <div key={user.session_id} className="bg-[#1A1A1A] border border-white/5 rounded-lg p-3 sm:p-4 flex items-start gap-3 sm:gap-4">
+              <div key={`${user.user_id ?? 'visitor'}-${user.created_at ?? user.last_ping}`} className="bg-[#1A1A1A] border border-white/5 rounded-lg p-3 sm:p-4 flex items-start gap-3 sm:gap-4">
                 {user.avatar_url ? (
                   <div className="relative w-8 h-8 sm:w-10 sm:h-10 shrink-0">
                     <Image 
@@ -143,7 +143,7 @@ export default function OnlineUsersManager() {
                   {user.current_movie_title && (
                     <div className="mt-3 p-2 bg-white/5 rounded border border-white/5 flex items-center gap-2">
                       <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
-                      <span className="text-[10px] text-zinc-500 shrink-0">{t.admin.watching}</span>
+                      <span className="text-[10px] text-zinc-500 shrink-0">Titre déclaré (non vérifié)</span>
                       <span className="text-xs font-medium text-white truncate">{user.current_movie_title}</span>
                     </div>
                   )}
@@ -165,7 +165,7 @@ export default function OnlineUsersManager() {
           
           <div className="space-y-4">
             {onlineData?.anonymousUsers?.map((user: any) => (
-              <div key={user.session_id} className="bg-[#1A1A1A] border border-white/5 rounded-lg p-3 sm:p-4 flex items-start gap-3 sm:gap-4">
+              <div key={`${user.user_id ?? 'visitor'}-${user.created_at ?? user.last_ping}`} className="bg-[#1A1A1A] border border-white/5 rounded-lg p-3 sm:p-4 flex items-start gap-3 sm:gap-4">
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-zinc-800 flex items-center justify-center shrink-0">
                   <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-zinc-500" />
                 </div>
@@ -173,7 +173,7 @@ export default function OnlineUsersManager() {
                   <div className="flex flex-col sm:flex-row justify-between items-start gap-1 sm:gap-4">
                     <div className="min-w-0 flex-1">
                       <p className="font-bold text-zinc-300 text-sm">{t.admin.visitor}</p>
-                      <p className="text-[10px] text-zinc-600 font-mono truncate">{user.session_id.substring(0, 8)}...</p>
+                      <p className="text-[10px] text-zinc-600 font-mono truncate">Session anonyme · identifiant masqué</p>
                     </div>
                     <span className="text-[10px] text-zinc-500 flex items-center gap-1 shrink-0">
                       <Clock className="w-3 h-3" />
@@ -184,7 +184,7 @@ export default function OnlineUsersManager() {
                   {user.current_movie_title && (
                     <div className="mt-3 p-2 bg-white/5 rounded border border-white/5 flex items-center gap-2">
                       <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse shrink-0" />
-                      <span className="text-[10px] text-zinc-500 shrink-0">{t.admin.watching}</span>
+                      <span className="text-[10px] text-zinc-500 shrink-0">Titre déclaré (non vérifié)</span>
                       <span className="text-xs font-medium text-white truncate">{user.current_movie_title}</span>
                     </div>
                   )}

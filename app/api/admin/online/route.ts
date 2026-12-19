@@ -44,15 +44,25 @@ export async function GET() {
 
     // Get online users. The predicate is what makes the answer correct; the
     // DELETE above is only there to keep the table small.
+    // Return only fields that this screen can use. Never SELECT `o.*`: the
+    // legacy table includes IP/geolocation and a browsing history JSON blob.
+    // `view_stats` grants aggregate/live counts; personal identifiers additionally
+    // require `view_users` and are redacted in SQL otherwise.
+    const canViewUsers = adminUser.permissions?.includes('view_users') === true;
     const onlineUsersRes = await pool.query(`
-      SELECT o.*, u.name, u.email, u.avatar_url, r.name as role_name, r.color as role_color,
-             COALESCE((SELECT SUM(minutes_watched) FROM watch_history WHERE user_id = u.id), 0) as total_watch_time
+      SELECT o.user_id, o.last_ping, o.created_at,
+             o.current_movie_id, o.current_movie_title,
+             CASE WHEN $1::boolean THEN u.name ELSE NULL END AS name,
+             CASE WHEN $1::boolean THEN u.email ELSE NULL END AS email,
+             CASE WHEN $1::boolean THEN u.avatar_url ELSE NULL END AS avatar_url,
+             CASE WHEN $1::boolean THEN r.name ELSE NULL END AS role_name,
+             CASE WHEN $1::boolean THEN r.color ELSE NULL END AS role_color
       FROM online_users o
       LEFT JOIN users u ON o.user_id = u.id
       LEFT JOIN roles r ON u.role_id = r.id
       WHERE o.last_ping >= NOW() - INTERVAL '${STALE_AFTER}'
       ORDER BY o.last_ping DESC
-    `);
+    `, [canViewUsers]);
 
     const onlineUsers = onlineUsersRes.rows;
     const registeredUsers = onlineUsers.filter((u: any) => u.user_id);
@@ -63,8 +73,18 @@ export async function GET() {
       registeredCount: registeredUsers.length,
       anonymousCount: anonymousUsers.length,
       registeredUsers,
-      anonymousUsers
-    });
+      anonymousUsers,
+      // This table is a best-effort heartbeat projection, not a session ledger:
+      // authenticated accounts collapse to one row and anonymous visitors are
+      // distinguished only by the first-party session cookie.
+      measurement: {
+        source: 'online_users heartbeat',
+        staleAfterSeconds: 120,
+        authenticatedIdentity: 'one active row per account',
+        anonymousIdentity: 'first-party browser session',
+        playbackVerified: false,
+      },
+    }, { headers: { 'Cache-Control': 'private, no-store, max-age=0' } });
   } catch (error) {
     console.error('[admin/online] GET failed:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

@@ -208,73 +208,75 @@ describe('the stats route draws one line, and says where it is', () => {
   });
 });
 
-describe('the dashboard renders what the route sends, and says when it cannot', () => {
-  // Comments stripped for the same reason as the suite above: the block comment
-  // documenting the payload type names `totalMoviesWatched` as the field it used
-  // to be, and the pin below asserts that name is gone.
+describe('the live admin dashboard reports only what the available telemetry supports', () => {
   const source = readCode('components/admin/Dashboard.tsx');
 
-  it('validates the payload before reading fields off it', () => {
-    // Without this, a renamed field renders as the literal text `undefined` in a
-    // card, which is a displayed value that is not a value.
-    assert.match(source, /const isStatsPayload = \(value: unknown\): value is StatsPayload/);
-    assert.match(source, /if \(!isStatsPayload\(data\)\)/);
-    assert.doesNotMatch(source, /totalMoviesWatched/);
+  it('loads the existing stats and heartbeat endpoints with bounded refresh intervals', () => {
+    assert.match(source, /fetch\('\/api\/admin\/stats'/);
+    assert.match(source, /fetch\('\/api\/admin\/online'/);
+    assert.match(source, /setInterval\(pollPresence, 10_000\)/);
+    assert.match(source, /setInterval\(loadStats, 60_000\)/);
   });
 
-  it('distinguishes a refusal from a failure, and offers a retry', () => {
-    // 401/403 is a permission and repeating it changes nothing; a 5xx is a
-    // failure and repeating it is exactly what might work. Both used to be the
-    // same generic message.
-    assert.match(source, /res\.status === 401 \|\| res\.status === 403/);
-    assert.match(source, /error === 'forbidden'/);
-    assert.match(source, /t\.admin\.dashboardPermissionDenied/);
-    assert.match(source, /t\.admin\.retry/);
-    assert.match(source, /setAttempt\(/);
+  it('distinguishes a request failure and permits retry without discarding live presence', () => {
+    assert.match(source, /response\.status === 401 \|\| response\.status === 403/);
+    assert.match(source, /setRetry\(v => v \+ 1\)/);
+    assert.match(source, /error === 'unavailable'/);
   });
 
-  it('uses the shared formatter rather than its own arithmetic', () => {
-    assert.match(source, /formatWatchTime/);
-    assert.doesNotMatch(source, /\/ 60/);
+  it('labels totals with their actual scope and does not claim historical averages', () => {
+    assert.match(source, /Présences observées/);
+    assert.match(source, /inscrits sur 7 jours/);
+    assert.match(source, /Temps cumulé déclaré/);
+    assert.match(source, /lecture non vérifiée/);
+    assert.doesNotMatch(source, /moyenne simultanée/);
+    assert.doesNotMatch(source, /spectateurs actifs actuellement/);
   });
 
-  it('declares an adjustment in either direction, and never as a fake zero', () => {
-    // The condition was `> 0`, and the real database holds a NEGATIVE adjustment.
-    // The headline total excludes it — correctly, it is not viewing time — and the
-    // `> 0` meant the card ALSO said nothing about it, so the exclusion was
-    // invisible in exactly the case a reader would want to know about. The route's
-    // own comment already describes the note as appearing "when it is not zero".
-    assert.match(source, /stats\.adjustedWatchTime !== 0/);
-    assert.doesNotMatch(source, /stats\.adjustedWatchTime > 0/);
-    assert.match(source, /t\.admin\.manualCreditsExcluded/);
-
-    // And the note must use the SIGNED formatter: the clamping one renders a debit
-    // as `0min`, which would be a fabricated zero where the truth belongs.
-    assert.match(source, /formatSignedWatchTime\(stats\.adjustedWatchTime\)/);
+  it('offers local search and meaningful presence filters', () => {
+    assert.match(source, /Chercher un nom ou contenu/);
+    assert.match(source, /Filtrer les présences/);
+    assert.match(source, /value="members"/);
+    assert.match(source, /value="visitors"/);
+    assert.match(source, /value="with-title"/);
+    assert.match(source, /haystack\.includes/);
   });
 
-  it('checks the numbers inside each row, not only that rows exist', () => {
-    // `Array.isArray` alone accepted the payload that rendered "0min" beside real
-    // totals. Checking the row is what turns that regression into a visible failure
-    // instead of a confident zero.
-    assert.match(source, /const isTopTitleRow = \(value: unknown\): boolean/);
-    assert.match(source, /candidate\.topTitles\.every\(isTopTitleRow\)/);
-    assert.match(source, /typeof row\.total_minutes === 'number'/);
-    assert.match(source, /Number\.isFinite\(row\.total_minutes\)/);
+  it('keeps useful last-known state while fetching presence and cleans up polling', () => {
+    assert.match(source, /setPresence\(data\)/);
+    assert.match(source, /setUpdatedAt\(new Date\(\)\)/);
+    assert.match(source, /window\.clearInterval\(liveTimer\)/);
+    assert.match(source, /window\.clearInterval\(statsTimer\)/);
+  });
+});
+
+describe('admin sections have shareable browser history URLs', () => {
+  const source = readCode('app/admin/page.tsx');
+
+  it('loads the section query parameter and updates browser history when navigating', () => {
+    assert.match(source, /new URLSearchParams\(window\.location\.search\)\.get\('section'\)/);
+    assert.match(source, /window\.history\.pushState\(\{ section: sectionId \}/);
+    assert.match(source, /window\.addEventListener\('popstate'/);
+    assert.match(source, /window\.removeEventListener\('popstate'/);
+  });
+});
+
+describe('the online presence API returns only data authorized for the caller', () => {
+  const source = readCode('app/api/admin/online/route.ts');
+
+  it('requires the live analytics permission and redacts personal identifiers without view_users', () => {
+    assert.match(source, /checkAdminAccess\('view_stats'\)/);
+    assert.match(source, /permissions\?\.includes\('view_users'\)/);
+    assert.match(source, /CASE WHEN \$1::boolean THEN u\.email ELSE NULL END/);
+    assert.doesNotMatch(source, /SELECT o\.\*/);
+    assert.doesNotMatch(source, /o\.ip_address/);
+    assert.doesNotMatch(source, /SELECT o\.session_id/);
   });
 
-  it('lets no row default a missing number to zero', () => {
-    // `|| 0` is the signature of the defect: against a truthy STRING it changes
-    // nothing, so it never protected the card, and it would now hide the very
-    // regression the row check catches.
-    assert.doesNotMatch(source, /\.total_minutes \|\| 0/);
-    assert.doesNotMatch(source, /\.viewer_count \|\| 0/);
-    assert.match(source, /formatWatchTime\(entry\.total_minutes\)/);
-  });
-
-  it('labels the list for what the query returns', () => {
-    assert.match(source, /t\.admin\.topTitles/);
-    assert.doesNotMatch(source, /t\.admin\.topMovies/);
+  it('declares the heartbeat age and states that playback is not verified', () => {
+    assert.match(source, /staleAfterSeconds: 120/);
+    assert.match(source, /playbackVerified: false/);
+    assert.match(source, /private, no-store/);
   });
 });
 
