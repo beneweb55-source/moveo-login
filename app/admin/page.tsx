@@ -23,11 +23,28 @@ import { useLanguage } from '@/context/LanguageContext';
 
 export default function AdminPage() {
   const { t } = useLanguage();
-  const [activeSection, setActiveSection] = useState('dashboard');
+  const [activeSection, setActiveSection] = useState(() => {
+    if (typeof window === 'undefined') return 'dashboard';
+    return new URLSearchParams(window.location.search).get('section') || 'dashboard';
+  });
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    const syncFromUrl = () => setActiveSection(new URLSearchParams(window.location.search).get('section') || 'dashboard');
+    window.addEventListener('popstate', syncFromUrl);
+    return () => window.removeEventListener('popstate', syncFromUrl);
+  }, []);
+
+  const navigateSection = (sectionId: string) => {
+    setActiveSection(sectionId);
+    const url = new URL(window.location.href);
+    if (sectionId === 'dashboard') url.searchParams.delete('section');
+    else url.searchParams.set('section', sectionId);
+    window.history.pushState({ section: sectionId }, '', `${url.pathname}${url.search}${url.hash}`);
+  };
 
   useEffect(() => {
     const checkAccess = async () => {
@@ -99,7 +116,7 @@ export default function AdminPage() {
     { id: 'content', label: t.admin.content, icon: LayoutTemplate, permissions: ['edit_hero', 'pin_sections'] },
     { id: 'moderation', label: t.admin.moderation, icon: Flag, permissions: ['view_reports'] },
     { id: 'watchtime', label: t.admin.watchTime, icon: Clock, permissions: ['manage_watch_time'], allOf: ['view_users'] },
-    { id: 'online', label: t.admin.online, icon: Activity, permissions: ['access_admin_panel'] },
+    { id: 'online', label: t.admin.online, icon: Activity, permissions: ['view_stats'] },
     { id: 'system', label: t.admin.system, icon: Zap, permissions: ['access_admin_panel'] },
   ];
 
@@ -161,7 +178,7 @@ export default function AdminPage() {
                     type="button"
                     aria-current={isActive ? 'page' : undefined}
                     onClick={() => {
-                      setActiveSection(section.id);
+                      navigateSection(section.id);
                       setIsSidebarOpen(false);
                     }}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-300 ${
