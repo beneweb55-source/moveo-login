@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { fetchDataFromApi } from "@/utils/api";
 import ContentWrapper from "@/components/ContentWrapper";
-import VideoPlayer from "@/components/VideoPlayer";
+import PlayerSurface from "@/components/player/PlayerSurface";
 import StartedEpisodes from "@/components/StartedEpisodes";
 import ActionButtons from "@/components/ActionButtons";
 import CastList from "@/components/CastList";
@@ -877,7 +877,7 @@ export default function TvDetails() {
                 />
 
                 <div className="bg-[#141414] rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
-                    <VideoPlayer 
+                    <PlayerSurface 
                         key={playerKey}
                         id={id as string} 
                         type="tv" 

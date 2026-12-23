@@ -11,3 +11,4 @@ coverage/
 .wrangler/
 .dev.vars
 cloudflare-env.d.ts
+public/e2e-media/
