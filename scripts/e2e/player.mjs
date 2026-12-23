@@ -30,7 +30,7 @@ const check = async (name, fn) => {
     console.log('PASS', name);
   } catch (error) {
     results.push(['FAIL', name]);
-    console.log('FAIL', name, '—', String(error.message).split('\n')[0]);
+    console.log('FAIL', name, '—', String(error.message).split('\n').slice(0, 30).join(' | '));
   }
 };
 
@@ -63,6 +63,8 @@ const playing = async (page) => {
 };
 const settings = async (page, tab) => {
   if (!(await page.getByTestId('player-settings').count())) {
+    // Two positions: an unmoved pointer emits no event and leaves controls hidden.
+    await page.mouse.move(290, 290);
     await page.mouse.move(300, 300);
     await page.getByTestId('native-player').getByRole('button', { name: 'Réglages' }).click();
   }
@@ -177,6 +179,8 @@ await check('timeline seek and decoded preview thumbnail', async () => {
   await page.mouse.move(box.x + box.width * 0.6, box.y + box.height / 2);
   await page.locator('[data-testid="seek-preview"]:not(.hidden)').waitFor({ timeout: 20_000 });
   await page.screenshot({ path: `${SHOTS}/desktop-thumbnail.png` });
+  // Longer than the auto-hide delay: a resting pointer must keep the controls.
+  await page.waitForTimeout(4000);
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height / 2);
   near(await video(page, (v) => v.currentTime), 90, 1.5, 'seek');
 });

@@ -297,12 +297,18 @@ function Player({
 
   // Controls hide after 3 s of inactivity while playing.
   const hideTimer = useRef<number | undefined>(undefined);
+  const controlsRef = useRef<HTMLDivElement>(null);
   const wake = useCallback(() => {
     setControls(true);
     window.clearTimeout(hideTimer.current);
-    hideTimer.current = window.setTimeout(() => {
-      if (videoRef.current && !videoRef.current.paused) setControls(false);
-    }, 3000);
+    const hide = () => {
+      // A mouse resting on the bar keeps it: hidden controls let the next
+      // click fall through to the video, pausing instead of seeking.
+      if (window.matchMedia('(hover: hover)').matches && controlsRef.current?.matches(':hover')) {
+        hideTimer.current = window.setTimeout(hide, 3000);
+      } else if (videoRef.current && !videoRef.current.paused) setControls(false);
+    };
+    hideTimer.current = window.setTimeout(hide, 3000);
   }, []);
   useEffect(() => { wake(); return () => window.clearTimeout(hideTimer.current); }, [playing, wake]);
   const controlsVisible = !locked && (controls || !playing || panel !== null);
@@ -604,6 +610,7 @@ function Player({
       )}
 
       <div
+        ref={controlsRef}
         className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-2 pb-1 pt-6 transition-opacity sm:px-3 ${controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       >
         <SeekBar videoRef={videoRef} hlsRef={engine.hlsRef} source={source} currentTime={time} duration={duration} segments={segments} onSeek={seek} />
