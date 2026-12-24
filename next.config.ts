@@ -75,8 +75,8 @@ const VIDEO_FRAME_DOMAINS = [
   // « Ce contenu est bloqué. Pour résoudre le problème, contactez le propriétaire
   // du site. » document (ERR_BLOCKED_BY_CSP). Nothing was wrong at Frembed: the
   // frame was blocked by our own policy, one hop after we let it start.
+  'https://frembed.blog',
   'https://frembed.cv',
-  'https://frembed.rest',
   // Official documented embed origins for the additional providers.
   'https://api.moviez.ac',
   'https://api.nyxora.tv',
